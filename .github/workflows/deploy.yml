@@ -64,6 +64,11 @@ jobs:
       - name: Deploy bundle (medallion wheel + scheduled job, no Run)
         run: databricks bundle deploy --target prod
 
+      # bundle deploy uploads the app's code but only creates a new app deployment when the app
+      # resource itself changes; `bundle run` deploys the uploaded code and (re)starts the app.
+      - name: Deploy the Databricks App (indicadores-bcb) from the uploaded code
+        run: databricks bundle run app_indicadores_bcb --target prod
+
   # dbt docs + metrics.json on GitHub Pages (also daily, on its own schedule).
   site:
     needs: deploy
