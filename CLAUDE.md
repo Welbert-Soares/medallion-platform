@@ -76,7 +76,7 @@ the overview, the job diagram and the `make` targets.
   generates after it (`medallion`), so no `--project-dir` / `--profile` flags. Local `dbt parse` and
   CI cannot catch connection or runtime breakage here; only a Run does.
 - Deploy (`.github/workflows/deploy.yml`, on merge to `main`): Catalog Structure apply → secret
-  scopes → CSV upload to `/Volumes/medallion_raw/sources/files/` → `bundle deploy`; then calls
+  scopes → CSV upload to `/Volumes/medallion_raw/sources/files/` → `bundle deploy` → `bundle run app_indicadores_bcb` (new app deployment from the uploaded code); then calls
   `site.yml`. No Run is triggered.
 - Site (`.github/workflows/site.yml`; after every deploy, daily at 06:30 BRT, or by hand): `dbt docs
   generate --static` + `medallion-export-metrics` (`metrics.json` from `run_metrics` + row counts of
