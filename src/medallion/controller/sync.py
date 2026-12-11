@@ -23,9 +23,11 @@ INGESTION_COLUMNS: dict[str, str] = {
     # api
     "source_url": "STRING",
     "source_params": "STRING",
+    "source_headers": "STRING",
     "source_flatten_method": "STRING",
     "source_data_key": "STRING",
     "source_no_data_http_codes": "STRING",
+    "source_fingerprint": "BOOLEAN",
     "source_window_start_param": "STRING",
     "source_window_end_param": "STRING",
     "source_window_start_date": "DATE",
@@ -62,7 +64,7 @@ CONNECTION_COLUMNS: dict[str, str] = {
     "synced_at": "TIMESTAMP NOT NULL",
 }
 
-_JSON_KEYS = {"params", "no_data_http_codes"}
+_JSON_KEYS = {"params", "headers", "no_data_http_codes"}
 
 Row = dict[str, object]
 

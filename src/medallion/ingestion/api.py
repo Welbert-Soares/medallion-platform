@@ -1,5 +1,6 @@
 """Calling a JSON API and turning its response into records; Spark-free so it is testable."""
 
+import hashlib
 import json
 import urllib.error
 import urllib.parse
@@ -18,19 +19,20 @@ class HttpStatusError(Exception):
 
 
 class HttpJson(Protocol):
-    def get(self, url: str, params: Mapping[str, object]) -> Any:
+    def get(self, url: str, params: Mapping[str, object], headers: Mapping[str, str]) -> Any:
         """Parsed JSON body; raises HttpStatusError on a non-2xx status."""
         ...
 
 
 class UrllibHttpJson:
-    def __init__(self, timeout: float = 60):
+    def __init__(self, timeout: float = 120):
         self.timeout = timeout
 
-    def get(self, url: str, params: Mapping[str, object]) -> Any:
+    def get(self, url: str, params: Mapping[str, object], headers: Mapping[str, str]) -> Any:
         query = urllib.parse.urlencode({k: _param(v) for k, v in params.items()})
+        request = urllib.request.Request(f"{url}?{query}", headers=dict(headers))
         try:
-            with urllib.request.urlopen(f"{url}?{query}", timeout=self.timeout) as response:
+            with urllib.request.urlopen(request, timeout=self.timeout) as response:
                 return json.load(response)
         except urllib.error.HTTPError as e:
             raise HttpStatusError(e.code, url) from e
@@ -46,7 +48,7 @@ def request_params(source: ApiSource, window: DateWindow | None) -> dict[str, ob
 
 def fetch_records(source: ApiSource, window: DateWindow | None, http: HttpJson) -> list[dict]:
     try:
-        payload = http.get(source.url, request_params(source, window))
+        payload = http.get(source.url, request_params(source, window), source.headers)
     except HttpStatusError as e:
         if e.status in source.no_data_http_codes:
             return []
@@ -54,7 +56,17 @@ def fetch_records(source: ApiSource, window: DateWindow | None, http: HttpJson) 
     return flatten_response(payload, source.flatten_method, source.data_key)
 
 
+def records_fingerprint(records: list[dict]) -> str:
+    """Hash of a snapshot's records, independent of their order (SPARQL results have none)."""
+    lines = sorted(json.dumps(r, sort_keys=True, ensure_ascii=False, default=str) for r in records)
+    return f"sha256:{hashlib.sha256(chr(10).join(lines).encode()).hexdigest()}"
+
+
 def flatten_response(payload: Any, method: str, data_key: str | None) -> list[dict]:
+    if method == "sparql":  # every variable of head.vars, as text; unbound ones are None
+        names = payload["head"]["vars"]
+        return [{n: b[n]["value"] if n in b else None for n in names}
+                for b in payload["results"]["bindings"]]
     data = payload[data_key] if data_key else payload
     if method == "zip_arrays":  # {"time": [...], "temp": [...]} → one record per position
         keys = list(data)

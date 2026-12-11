@@ -1,0 +1,153 @@
+source_system: wikidata
+
+# Wikidata Query Service (SPARQL): https://query.wikidata.org/sparql — pública, sem autenticação.
+# Cada Ingestion é uma consulta inteira (snapshot) em torno dos protagonistas listados no VALUES;
+# a resposta vira o Watermark (hash) e só é gravada de novo no Raw quando muda.
+# Rótulos e descrições em português, com inglês como reserva (serviço wikibase:label "pt,en").
+#
+# Para adicionar um protagonista, acrescente o QID dele a todo VALUES ?protagonista abaixo
+# (hoje: wd:Q7251, Alan Turing).
+#
+# A política da Wikimedia pede um User-Agent próprio de clientes automatizados; este é genérico.
+# O limite do serviço é 60 s por consulta: mantenha cada uma focada nos protagonistas.
+
+ingestions:
+  - name: wikidata_personagens
+    raw_table: personagens
+    description: "Protagonistas e pessoas ligadas a eles (orientadores, alunos, influências, família), com dados biográficos"
+    active: true
+    source:
+      type: api
+      url: "https://query.wikidata.org/sparql"
+      headers:
+        User-Agent: "medallion-platform/1.0 (educational data pipeline; python-urllib)"
+        Accept: "application/sparql-results+json"
+      flatten_method: sparql
+      fingerprint: true
+      params:
+        format: json
+        query: |
+          SELECT ?protagonista ?pessoa ?relacao
+            (SAMPLE(?nome_) AS ?nome) (SAMPLE(?descricao_) AS ?descricao)
+            (MIN(?nascimento_) AS ?nascimento) (MIN(?morte_) AS ?morte)
+            (SAMPLE(?local_nascimento_) AS ?local_nascimento) (SAMPLE(?local_morte_) AS ?local_morte)
+            (GROUP_CONCAT(DISTINCT ?nacionalidade_; separator=", ") AS ?nacionalidades)
+            (GROUP_CONCAT(DISTINCT ?ocupacao_; separator=", ") AS ?ocupacoes)
+            (SAMPLE(?artigo_pt_) AS ?artigo_pt) (SAMPLE(?artigo_en_) AS ?artigo_en)
+          WHERE {
+            VALUES ?protagonista { wd:Q7251 }
+            {
+              # Um bloco do UNION não enxerga o VALUES de fora: repita aqui a mesma lista.
+              VALUES ?protagonista { wd:Q7251 }
+              BIND(?protagonista AS ?pessoa)
+              BIND("protagonista" AS ?relacao)
+            } UNION {
+              VALUES (?prop ?relacao) {
+                (wdt:P184 "orientador_doutorado") (wdt:P1066 "professor") (wdt:P185 "orientando_doutorado")
+                (wdt:P802 "aluno") (wdt:P737 "influenciado_por") (wdt:P1327 "parceiro")
+                (wdt:P3342 "pessoa_significativa") (wdt:P22 "pai") (wdt:P25 "mae")
+                (wdt:P3373 "irmao") (wdt:P26 "conjuge")
+              }
+              ?protagonista ?prop ?pessoa .
+            } UNION {
+              VALUES (?prop ?relacao) {
+                (wdt:P737 "influenciou") (wdt:P184 "orientando_doutorado") (wdt:P1066 "aluno")
+              }
+              ?pessoa ?prop ?protagonista .
+            }
+            ?pessoa wdt:P31 wd:Q5 .
+            OPTIONAL { ?pessoa wdt:P569 ?nascimento_ }
+            OPTIONAL { ?pessoa wdt:P570 ?morte_ }
+            OPTIONAL { ?pessoa wdt:P19 ?ln }
+            OPTIONAL { ?pessoa wdt:P20 ?lm }
+            OPTIONAL { ?pessoa wdt:P27 ?nac }
+            OPTIONAL { ?pessoa wdt:P106 ?ocup }
+            OPTIONAL { ?artigo_pt_ schema:about ?pessoa ; schema:isPartOf <https://pt.wikipedia.org/> }
+            OPTIONAL { ?artigo_en_ schema:about ?pessoa ; schema:isPartOf <https://en.wikipedia.org/> }
+            SERVICE wikibase:label {
+              bd:serviceParam wikibase:language "pt,en" .
+              ?pessoa rdfs:label ?nome_ . ?pessoa schema:description ?descricao_ .
+              ?ln rdfs:label ?local_nascimento_ . ?lm rdfs:label ?local_morte_ .
+              ?nac rdfs:label ?nacionalidade_ . ?ocup rdfs:label ?ocupacao_ .
+            }
+          }
+          GROUP BY ?protagonista ?pessoa ?relacao
+
+  - name: wikidata_trajetoria
+    raw_table: trajetoria
+    description: "Fatos da vida dos protagonistas (formação, trabalho, prêmios, obras, eventos), com datas quando houver"
+    active: true
+    source:
+      type: api
+      url: "https://query.wikidata.org/sparql"
+      headers:
+        User-Agent: "medallion-platform/1.0 (educational data pipeline; python-urllib)"
+        Accept: "application/sparql-results+json"
+      flatten_method: sparql
+      fingerprint: true
+      params:
+        format: json
+        # Uma linha por declaração do Wikidata. P800 (obras) não tem data na declaração: a data
+        # vem da própria obra (descoberta, criação ou publicação).
+        query: |
+          SELECT ?protagonista ?declaracao ?propriedade ?valor
+            (SAMPLE(?propriedade_nome_) AS ?propriedade_nome)
+            (SAMPLE(?valor_nome_) AS ?valor_nome) (SAMPLE(?valor_descricao_) AS ?valor_descricao)
+            (MIN(?inicio_) AS ?inicio) (MAX(?fim_) AS ?fim) (MIN(?data_) AS ?data)
+            (MIN(?data_obra_) AS ?data_obra)
+          WHERE {
+            VALUES ?protagonista { wd:Q7251 }
+            VALUES ?propriedade {
+              wd:P69 wd:P108 wd:P166 wd:P463 wd:P39 wd:P793 wd:P551 wd:P1344
+              wd:P800 wd:P101 wd:P106 wd:P512 wd:P1411
+            }
+            ?propriedade wikibase:claim ?claim ; wikibase:statementProperty ?ps .
+            ?protagonista ?claim ?declaracao .
+            ?declaracao ?ps ?valor .
+            OPTIONAL { ?declaracao pq:P580 ?inicio_ }
+            OPTIONAL { ?declaracao pq:P582 ?fim_ }
+            OPTIONAL { ?declaracao pq:P585 ?data_ }
+            OPTIONAL {
+              ?valor wdt:P575|wdt:P571|wdt:P577 ?data_obra_ .
+              FILTER(?propriedade = wd:P800)
+            }
+            SERVICE wikibase:label {
+              bd:serviceParam wikibase:language "pt,en" .
+              ?propriedade rdfs:label ?propriedade_nome_ .
+              ?valor rdfs:label ?valor_nome_ . ?valor schema:description ?valor_descricao_ .
+            }
+          }
+          GROUP BY ?protagonista ?declaracao ?propriedade ?valor
+
+  - name: wikidata_legado
+    raw_table: legado
+    description: "O que leva o nome dos protagonistas (conceitos, prêmios, prédios, lugares)"
+    active: true
+    source:
+      type: api
+      url: "https://query.wikidata.org/sparql"
+      headers:
+        User-Agent: "medallion-platform/1.0 (educational data pipeline; python-urllib)"
+        Accept: "application/sparql-results+json"
+      flatten_method: sparql
+      fingerprint: true
+      params:
+        format: json
+        query: |
+          SELECT ?protagonista ?item
+            (SAMPLE(?nome_) AS ?nome) (SAMPLE(?descricao_) AS ?descricao)
+            (GROUP_CONCAT(DISTINCT ?tipo_; separator=", ") AS ?tipos)
+            (MIN(?data_) AS ?data) (SAMPLE(?artigo_pt_) AS ?artigo_pt)
+          WHERE {
+            VALUES ?protagonista { wd:Q7251 }
+            ?item wdt:P138 ?protagonista .
+            OPTIONAL { ?item wdt:P31 ?t }
+            OPTIONAL { ?item wdt:P571|wdt:P575|wdt:P577|wdt:P585 ?data_ }
+            OPTIONAL { ?artigo_pt_ schema:about ?item ; schema:isPartOf <https://pt.wikipedia.org/> }
+            SERVICE wikibase:label {
+              bd:serviceParam wikibase:language "pt,en" .
+              ?item rdfs:label ?nome_ . ?item schema:description ?descricao_ .
+              ?t rdfs:label ?tipo_ .
+            }
+          }
+          GROUP BY ?protagonista ?item

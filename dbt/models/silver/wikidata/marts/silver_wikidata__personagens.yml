@@ -1,0 +1,46 @@
+version: 2
+
+models:
+  - name: silver_wikidata__personagens
+    description: "Uma linha por pessoa (protagonista ou ligada a um), com os dados biográficos."
+    columns:
+      - name: pessoa_id
+        description: "QID da pessoa no Wikidata."
+        data_tests:
+          - not_null
+          - unique
+      - name: nome
+        description: "Nome em português (inglês se não houver)."
+        data_tests:
+          - not_null
+      - name: descricao
+        description: "Descrição curta do Wikidata."
+      - name: data_nascimento
+        description: "Data de nascimento."
+      - name: data_morte
+        description: "Data de morte."
+      - name: idade_ao_morrer
+        description: "Idade em anos completos na data de morte."
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, max_value: 125}
+      - name: local_nascimento
+        description: "Local de nascimento."
+      - name: local_morte
+        description: "Local de morte."
+      - name: nacionalidades
+        description: "Países de cidadania, separados por vírgula."
+      - name: ocupacoes
+        description: "Ocupações, separadas por vírgula."
+      - name: artigo_wikipedia_pt
+        description: "URL do artigo na Wikipédia em português."
+      - name: artigo_wikipedia_en
+        description: "URL do artigo na Wikipédia em inglês."
+      - name: url_wikidata
+        description: "Página da pessoa no Wikidata."
+      - name: eh_protagonista
+        description: "Se a pessoa é um dos protagonistas consultados."
+        data_tests:
+          - not_null
+      - name: etl_created_date
+      - name: etl_updated_date

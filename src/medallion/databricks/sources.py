@@ -4,9 +4,10 @@ import hashlib
 import re
 
 from pyspark.sql import DataFrame, SparkSession
+from pyspark.sql.types import StringType, StructField, StructType
 
 from medallion.controller.config.model import ApiSource, CsvSource, Ingestion
-from medallion.ingestion.api import HttpJson, UrllibHttpJson, fetch_records
+from medallion.ingestion.api import HttpJson, UrllibHttpJson, fetch_records, records_fingerprint
 from medallion.ingestion.run import ReadResult
 from medallion.ingestion.window import DateWindow
 
@@ -58,15 +59,32 @@ class ApiReader:
     def __init__(self, spark: SparkSession, http: HttpJson | None = None):
         self.spark = spark
         self.http = http or UrllibHttpJson()
+        # A fingerprinted snapshot is fetched once, for its fingerprint, and read from here.
+        self._fetched: dict[str, list[dict]] = {}
 
     def fingerprint(self, ingestion: Ingestion) -> str | None:
-        return None
+        source = self._source(ingestion)
+        if not source.fingerprint:
+            return None
+        records = self._fetched[ingestion.name] = fetch_records(source, None, self.http)
+        return records_fingerprint(records)
 
     def read(self, ingestion: Ingestion, watermark: str | None, window: DateWindow | None
              ) -> ReadResult:
-        if not isinstance(ingestion.source, ApiSource):
-            raise TypeError(f"{ingestion.name} is not an api ingestion")
-        records = fetch_records(ingestion.source, window, self.http)
+        source = self._source(ingestion)
+        records = self._fetched.pop(ingestion.name, None)
+        if records is None:
+            records = fetch_records(source, window, self.http)
         if not records:
             return ReadResult(None, 0)
-        return ReadResult(normalize_column_names(self.spark.createDataFrame(records)), len(records))
+        # SPARQL values are all text, and a variable unbound in every row cannot be inferred.
+        schema = (StructType([StructField(k, StringType()) for k in records[0]])
+                  if source.flatten_method == "sparql" else None)
+        df = self.spark.createDataFrame(records, schema=schema)
+        return ReadResult(normalize_column_names(df), len(records))
+
+    @staticmethod
+    def _source(ingestion: Ingestion) -> ApiSource:
+        if not isinstance(ingestion.source, ApiSource):
+            raise TypeError(f"{ingestion.name} is not an api ingestion")
+        return ingestion.source

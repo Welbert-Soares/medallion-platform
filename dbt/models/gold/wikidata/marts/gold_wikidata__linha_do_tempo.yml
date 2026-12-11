@@ -1,0 +1,74 @@
+version: 2
+
+models:
+  - name: gold_wikidata__linha_do_tempo
+    description: >
+      Linha do tempo da vida e do legado de cada protagonista da história (hoje Alan Turing, o
+      pai da computação), a partir do Wikidata: nascimento, morte, formação, trabalhos, prêmios,
+      obras e ideias, eventos marcantes e o que leva o nome dele. Uma linha por fato; fatos sem
+      data no Wikidata têm data_inicio nula. A coluna resumo traz cada fato numa frase pronta.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: evento_id
+        description: "Chave do fato."
+        data_type: string
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+      - name: protagonista_id
+        description: "QID do protagonista no Wikidata (Q7251 = Alan Turing)."
+        data_type: string
+        constraints:
+          - type: not_null
+      - name: protagonista_nome
+        description: "Nome do protagonista."
+        data_type: string
+        constraints:
+          - type: not_null
+      - name: categoria
+        description: >
+          Tipo do fato: nascimento, morte, formação, trabalho, prêmio, membro de, cargo, evento
+          marcante, residência, participou de, obra, área de atuação, ocupação, título acadêmico,
+          indicação a prêmio ou legado (algo que leva o nome do protagonista).
+        data_type: string
+        constraints:
+          - type: not_null
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['nascimento', 'morte', 'formação', 'trabalho', 'prêmio', 'membro de',
+                         'cargo', 'evento marcante', 'residência', 'participou de', 'obra',
+                         'área de atuação', 'ocupação', 'título acadêmico', 'indicação a prêmio',
+                         'legado']
+      - name: titulo
+        description: "O fato em poucas palavras: a universidade, o empregador, o prêmio, a obra..."
+        data_type: string
+      - name: descricao
+        description: "Descrição curta do Wikidata sobre o título; em nascimento e morte, o local."
+        data_type: string
+      - name: data_inicio
+        description: "Quando o fato aconteceu ou começou. Nula se o Wikidata não registra data."
+        data_type: date
+      - name: data_fim
+        description: "Quando o período terminou (formação, trabalho, cargo)."
+        data_type: date
+      - name: ano
+        description: "Ano de data_inicio."
+        data_type: int
+      - name: idade_protagonista
+        description: "Idade do protagonista em data_inicio, se ele estava vivo então."
+        data_type: int
+      - name: resumo
+        description: "O fato numa frase em português, pronta para ser citada por um agente."
+        data_type: string
+        constraints:
+          - type: not_null
+      - name: url_wikidata
+        description: "Página no Wikidata do item do fato (ou do protagonista, em nascimento e morte)."
+        data_type: string
+      - name: updated_at
+        description: "Quando a linha foi calculada."
+        data_type: timestamp

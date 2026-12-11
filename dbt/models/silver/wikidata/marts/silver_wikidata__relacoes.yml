@@ -1,0 +1,34 @@
+version: 2
+
+models:
+  - name: silver_wikidata__relacoes
+    description: "Como cada pessoa se liga a um protagonista (orientador, aluno, influência, família)."
+    columns:
+      - name: relacao_id
+        description: "Chave: protagonista, pessoa e relação."
+        data_tests:
+          - not_null
+          - unique
+      - name: protagonista_id
+        description: "QID do protagonista."
+        data_tests:
+          - not_null
+      - name: pessoa_id
+        description: "QID da pessoa ligada a ele."
+        data_tests:
+          - not_null
+      - name: relacao
+        description: "Código da relação."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [orientador_doutorado, orientando_doutorado, professor, aluno,
+                         influenciado_por, influenciou, parceiro, pessoa_significativa,
+                         pai, mae, irmao, conjuge]
+      - name: relacao_descricao
+        description: "A relação por extenso, do ponto de vista do protagonista."
+        data_tests:
+          - not_null
+      - name: etl_created_date
+      - name: etl_updated_date

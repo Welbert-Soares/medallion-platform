@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: bronze_wikidata__personagens
+    description: "Protagonistas e pessoas ligadas a eles, uma linha por relação, tipado e sem duplicatas."
+    columns:
+      - name: personagem_relacao_id
+        description: "Chave: protagonista, pessoa e relação (Q7251|Q92741|orientador_doutorado)."
+        data_tests:
+          - not_null
+          - unique
+      - name: protagonista_id
+        description: "QID do protagonista no Wikidata."
+        data_tests:
+          - not_null
+      - name: pessoa_id
+        description: "QID da pessoa no Wikidata."
+        data_tests:
+          - not_null
+      - name: relacao
+        description: "Como a pessoa se liga ao protagonista; 'protagonista' para ele mesmo."
+        data_tests:
+          - not_null
+      - name: nome
+        description: "Nome em português (inglês se não houver)."
+      - name: descricao
+        description: "Descrição curta do Wikidata, em português (inglês se não houver)."
+      - name: data_nascimento
+        description: "Data de nascimento."
+      - name: data_morte
+        description: "Data de morte."
+      - name: local_nascimento
+        description: "Local de nascimento."
+      - name: local_morte
+        description: "Local de morte."
+      - name: nacionalidades
+        description: "Países de cidadania, separados por vírgula."
+      - name: ocupacoes
+        description: "Ocupações, separadas por vírgula."
+      - name: artigo_wikipedia_pt
+        description: "URL do artigo na Wikipédia em português."
+      - name: artigo_wikipedia_en
+        description: "URL do artigo na Wikipédia em inglês."
+      - name: etl_created_date
+        description: "Data de criação do registro no bronze."
+      - name: etl_updated_date
+        description: "Data da última atualização do registro no bronze."

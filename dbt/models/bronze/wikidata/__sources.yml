@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: wikidata
+    database: medallion_raw
+    schema: wikidata
+    loader: generic_ingestion (controller)
+    # Sem freshness: cada consulta é um snapshot que só é gravado quando a resposta muda.
+    description: |
+      Consultas SPARQL ao Wikidata (query.wikidata.org) em torno dos protagonistas declarados em
+      config/platform/ingestions/wikidata.yml. Todas as colunas chegam como texto: entidades e
+      declarações como URI, datas como xsd:dateTime; o bronze as tipa. Rótulos em português, com
+      inglês como reserva.
+
+    tables:
+      - name: personagens
+        description: "Uma linha por protagonista, pessoa ligada a ele e tipo de relação, com dados biográficos."
+      - name: trajetoria
+        description: "Uma linha por declaração do Wikidata sobre o protagonista (formação, trabalho, prêmios, obras...)."
+      - name: legado
+        description: "Uma linha por item que leva o nome do protagonista (Wikidata P138)."

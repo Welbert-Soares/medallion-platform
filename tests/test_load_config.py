@@ -1,5 +1,6 @@
 """Seam 1: `load_config(directory)` — YAML fixtures in, domain objects or validation errors out."""
 
+import re
 import copy
 from datetime import date
 from pathlib import Path
@@ -310,7 +311,7 @@ def test_repository_config_mirrors_current_platform():
         ("silver", "medallion_silver"), ("gold", "medallion_gold")}
     assert (structure.controller.catalog, structure.controller.schema_.name) == (
         "medallion_controller", "controller")
-    assert {s.name for s in structure.source_systems} == {"weather", "ibge", "orders", "bcb"}
+    assert {s.name for s in structure.source_systems} == {"weather", "ibge", "orders", "bcb", "wikidata"}
     assert {config.raw_table_of(i): (i.source.type, i.active) for i in config.ingestions} == {
         "medallion_raw.weather.sao_paulo": ("api", True),
         "medallion_raw.ibge.municipios": ("csv", True),
@@ -318,6 +319,9 @@ def test_repository_config_mirrors_current_platform():
         "medallion_raw.bcb.selic_meta": ("api", True),
         "medallion_raw.bcb.dolar_ptax": ("api", True),
         "medallion_raw.bcb.ipca": ("api", True),
+        "medallion_raw.wikidata.personagens": ("api", True),
+        "medallion_raw.wikidata.trajetoria": ("api", True),
+        "medallion_raw.wikidata.legado": ("api", True),
     }
     weather = config.ingestion("weather_sao_paulo").source
     assert weather.url == "https://archive-api.open-meteo.com/v1/archive"
@@ -325,6 +329,20 @@ def test_repository_config_mirrors_current_platform():
     ipca = config.ingestion("bcb_ipca").source
     assert (ipca.window.date_format, ipca.window.lookback_days) == ("%d/%m/%Y", 70)
     assert ipca.no_data_http_codes == (404,)
+
+
+def test_wikidata_queries_share_one_list_of_protagonists():
+    """Adding a protagonist means editing every VALUES list; a forgotten one is caught here."""
+    config = load_config(REPO_ROOT / "config" / "platform", CLOCK)
+    wikidata = [i for i in config.ingestions if i.source_system == "wikidata"]
+    lists = set()
+    for ingestion in wikidata:
+        source = ingestion.source
+        assert (source.flatten_method, source.fingerprint) == ("sparql", True)
+        assert "User-Agent" in source.headers
+        lists |= set(re.findall(r"VALUES \?protagonista \{([^}]*)\}", source.params["query"]))
+    assert len(wikidata) == 3
+    assert len(lists) == 1, f"different protagonist lists: {lists}"
 
 
 def test_validate_command_succeeds_on_valid_config(tmp_path, capsys):

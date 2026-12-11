@@ -1,0 +1,80 @@
+version: 2
+
+models:
+  - name: gold_wikidata__perfil_personagens
+    description: >
+      Perfil de cada protagonista da história (hoje Alan Turing, o pai da computação) e de cada
+      pessoa ligada a ele no Wikidata: orientadores, alunos, quem o influenciou, quem ele
+      influenciou e família. Uma linha por protagonista e pessoa; a linha em que pessoa_id =
+      protagonista_id é o próprio protagonista. Textos em português, com inglês como reserva.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: perfil_id
+        description: "Chave: protagonista_id|pessoa_id."
+        data_type: string
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+      - name: protagonista_id
+        description: "QID do protagonista no Wikidata (Q7251 = Alan Turing)."
+        data_type: string
+        constraints:
+          - type: not_null
+      - name: protagonista_nome
+        description: "Nome do protagonista."
+        data_type: string
+        constraints:
+          - type: not_null
+      - name: pessoa_id
+        description: "QID da pessoa descrita na linha."
+        data_type: string
+        constraints:
+          - type: not_null
+      - name: nome
+        description: "Nome da pessoa."
+        data_type: string
+        constraints:
+          - type: not_null
+      - name: descricao
+        description: "Quem é a pessoa, numa frase curta (descrição do Wikidata)."
+        data_type: string
+      - name: relacoes
+        description: "Como a pessoa se liga ao protagonista, por extenso; várias separadas por ';'."
+        data_type: string
+        constraints:
+          - type: not_null
+      - name: data_nascimento
+        description: "Data de nascimento."
+        data_type: date
+      - name: data_morte
+        description: "Data de morte."
+        data_type: date
+      - name: idade_ao_morrer
+        description: "Idade em anos completos ao morrer."
+        data_type: int
+      - name: local_nascimento
+        description: "Cidade ou lugar de nascimento."
+        data_type: string
+      - name: local_morte
+        description: "Cidade ou lugar de morte."
+        data_type: string
+      - name: nacionalidades
+        description: "Países de cidadania, separados por vírgula."
+        data_type: string
+      - name: ocupacoes
+        description: "Ocupações (matemático, criptógrafo...), separadas por vírgula."
+        data_type: string
+      - name: artigo_wikipedia_pt
+        description: "URL do artigo na Wikipédia em português, quando existe."
+        data_type: string
+      - name: url_wikidata
+        description: "Página da pessoa no Wikidata."
+        data_type: string
+        constraints:
+          - type: not_null
+      - name: updated_at
+        description: "Quando a linha foi calculada."
+        data_type: timestamp

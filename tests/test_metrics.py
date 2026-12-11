@@ -36,7 +36,7 @@ def test_table_is_the_gold_platform_schema():
 def test_platform_shape_comes_from_config():
     platform = platform_metrics(CONFIG, [], NOW)["platform"]
 
-    assert platform["source_systems"] == 4
+    assert platform["source_systems"] == 5
     assert platform["ingestions_active"] == sum(i.active for i in CONFIG.ingestions)
     assert platform["layers"] == ["raw", "bronze", "silver", "gold"]
     assert platform["dbt"] is None  # no manifest given
