@@ -138,3 +138,15 @@ resources:
             environment_version: "4"
             dependencies:
               - dbt-databricks>=1.10,<2.0
+
+  # Genie Agent over the Banco Central indicators. Its tables, column descriptions, instructions
+  # and example SQL live in the JSON file, which every deploy pushes to the workspace: edit them
+  # there, not in the UI, or the next deploy overwrites the UI changes.
+  genie_spaces:
+    indicadores_bcb:
+      title: Indicadores do Banco Central
+      description: >-
+        Perguntas em português sobre IPCA, meta Selic e dólar PTAX (Banco Central, SGS) desde
+        2020: inflação acumulada, juro real, decisões do Copom e variação do câmbio.
+      warehouse_id: ${var.warehouse_id}
+      file_path: genie/indicadores_bcb.geniespace.json

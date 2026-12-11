@@ -1,0 +1,347 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "0fa1f1cefaef5576bf015c7d91f11fc8",
+        "question": [
+          "Qual é o juro real hoje?"
+        ]
+      },
+      {
+        "id": "842dca2f782a5a51a7edc9f5947cd7d0",
+        "question": [
+          "Em que mês o dólar subiu mais?"
+        ]
+      },
+      {
+        "id": "a374dd1dd48953fa80da2ab189d3a167",
+        "question": [
+          "Quantas vezes o Copom mudou a Selic desde 2020?"
+        ]
+      },
+      {
+        "id": "ebfcc57338ea51e890ce24f4ef52a2d2",
+        "question": [
+          "Qual foi a Selic média em 2023?"
+        ]
+      },
+      {
+        "id": "f9312dc4c4a3549e810a6981427baaac",
+        "question": [
+          "Qual foi a inflação acumulada em cada ano?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "medallion_gold.bcb.indicadores_mensais",
+        "description": [
+          "Uma linha por mês, de jan/2020 até o último IPCA divulgado: IPCA do mês, meta Selic no último dia do mês e dólar PTAX médio do mês. Use para perguntas mensais, anuais e que cruzam inflação, juros e câmbio."
+        ],
+        "column_configs": [
+          {
+            "column_name": "dias_uteis_com_cotacao",
+            "description": [
+              "Quantos dias úteis do mês tiveram cotação PTAX."
+            ]
+          },
+          {
+            "column_name": "dolar_ptax_medio",
+            "description": [
+              "Média do dólar PTAX de venda nos dias úteis do mês, em R$ por US$."
+            ],
+            "synonyms": [
+              "dólar",
+              "dolar",
+              "câmbio",
+              "cambio",
+              "PTAX",
+              "dólar médio"
+            ]
+          },
+          {
+            "column_name": "ipca_mensal",
+            "description": [
+              "Variação do IPCA no mês, em %. Para acumular meses, componha: (produto de (1 + ipca_mensal/100)) - 1; nunca some."
+            ],
+            "synonyms": [
+              "inflação",
+              "inflacao",
+              "IPCA",
+              "inflação do mês"
+            ]
+          },
+          {
+            "column_name": "reference_month",
+            "description": [
+              "Mês de referência, sempre o 1º dia do mês."
+            ],
+            "synonyms": [
+              "mês",
+              "mes",
+              "competência",
+              "data"
+            ]
+          },
+          {
+            "column_name": "selic_meta_fim_mes",
+            "description": [
+              "Meta da Selic vigente no último dia do mês, em % ao ano."
+            ],
+            "synonyms": [
+              "Selic",
+              "juros",
+              "taxa básica de juros",
+              "meta Selic"
+            ]
+          },
+          {
+            "column_name": "updated_at",
+            "exclude": true
+          }
+        ]
+      },
+      {
+        "identifier": "medallion_silver.bcb.dolar_ptax",
+        "description": [
+          "Dólar PTAX de venda do Banco Central, uma linha por dia útil, desde 02/01/2020. Use para a cotação de um dia específico, máximas e mínimas diárias."
+        ],
+        "column_configs": [
+          {
+            "column_name": "cotacao_venda_brl",
+            "description": [
+              "Cotação PTAX de venda do dia, em R$ por US$."
+            ],
+            "synonyms": [
+              "dólar",
+              "dolar",
+              "câmbio",
+              "PTAX",
+              "cotação"
+            ]
+          },
+          {
+            "column_name": "etl_created_date",
+            "exclude": true
+          },
+          {
+            "column_name": "etl_updated_date",
+            "exclude": true
+          },
+          {
+            "column_name": "reference_date",
+            "description": [
+              "Dia útil da cotação."
+            ],
+            "synonyms": [
+              "data",
+              "dia"
+            ]
+          }
+        ]
+      },
+      {
+        "identifier": "medallion_silver.bcb.selic_meta",
+        "description": [
+          "Meta da Selic definida pelo Copom, uma linha por dia corrido (inclui fins de semana), desde 01/01/2020. Use para a Selic de um dia específico, médias diárias e para as decisões do Copom (dias em que a meta mudou)."
+        ],
+        "column_configs": [
+          {
+            "column_name": "etl_created_date",
+            "exclude": true
+          },
+          {
+            "column_name": "etl_updated_date",
+            "exclude": true
+          },
+          {
+            "column_name": "reference_date",
+            "description": [
+              "Dia de vigência da meta."
+            ],
+            "synonyms": [
+              "data",
+              "dia"
+            ]
+          },
+          {
+            "column_name": "taxa_percentual_aa",
+            "description": [
+              "Meta da Selic vigente no dia, em % ao ano."
+            ],
+            "synonyms": [
+              "Selic",
+              "meta Selic",
+              "juros",
+              "taxa básica de juros"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "393ae98c782d5e458f3d01018f4bc263",
+        "content": [
+          "## PURPOSE\n- Responder perguntas sobre IPCA, meta Selic e dólar PTAX do Banco Central (séries do SGS), de 2020 até hoje.\n- Usuário brasileiro, sem obrigação de saber SQL. Responda sempre em português do Brasil.\n\n## DISAMBIGUATION\n- \"Inflação\" significa IPCA. \"Juros\" ou \"taxa de juros\" significa a meta Selic. \"Dólar\" ou \"câmbio\" significa o dólar PTAX de venda.\n- \"Inflação do ano\" ou \"acumulada\" é a composição dos IPCAs mensais, nunca a soma.\n- \"Hoje\" ou \"atual\" é o mês mais recente da tabela mensal, ou o dia mais recente da tabela diária.\n- Para perguntas sobre um dia específico, use as tabelas diárias. Para meses e anos, use a tabela mensal, exceto a Selic média, que vem da tabela diária.\n\n## DATA QUALITY NOTES\n- O IPCA sai com cerca de um mês de atraso, então a tabela mensal termina no último IPCA divulgado e o ano corrente é parcial.\n- A Selic diária repete a meta em todos os dias corridos; o dólar só tem dias úteis.\n\n## CONSTRAINTS\n- Não invente motivos ou contexto econômico que não estão nos dados. Se perguntarem \"por quê\", diga que os dados só mostram os números.\n\n## Instructions you must follow when providing summaries\n- Arredonde percentuais para 2 casas e o dólar para 4 casas, em formato brasileiro (vírgula decimal).\n- Sempre diga o período usado e avise quando o ano estiver incompleto."
+        ]
+      }
+    ],
+    "example_question_sqls": [
+      {
+        "id": "94c087e44ca3563f885017d84ae873da",
+        "question": [
+          "Qual é o juro real (Selic contra IPCA de 12 meses) nos últimos meses?"
+        ],
+        "sql": [
+          "WITH m AS (SELECT i.reference_month, i.selic_meta_fim_mes, exp(sum(ln(1 + i.ipca_mensal / 100)) OVER (ORDER BY i.reference_month ROWS BETWEEN 11 PRECEDING AND CURRENT ROW)) - 1 AS ipca_12m, count(*) OVER (ORDER BY i.reference_month ROWS BETWEEN 11 PRECEDING AND CURRENT ROW) AS meses FROM medallion_gold.bcb.indicadores_mensais i) SELECT m.reference_month, round(m.ipca_12m * 100, 2) AS ipca_12m_pct, m.selic_meta_fim_mes, round(((1 + m.selic_meta_fim_mes / 100) / (1 + m.ipca_12m) - 1) * 100, 2) AS juro_real_pct FROM m WHERE m.meses = 12 ORDER BY m.reference_month DESC LIMIT 12"
+        ],
+        "usage_guidance": [
+          "Juro real ex-post: (1 + Selic) / (1 + IPCA 12 meses) - 1. Só meses com 12 meses de IPCA."
+        ]
+      },
+      {
+        "id": "9997e93ab00a5466b3920891b50cd8a4",
+        "question": [
+          "Em que dia o dólar fechou mais alto em cada ano?"
+        ],
+        "sql": [
+          "SELECT year(d.reference_date) AS ano, max(d.cotacao_venda_brl) AS dolar_maximo, max_by(d.reference_date, d.cotacao_venda_brl) AS dia_do_maximo, min(d.cotacao_venda_brl) AS dolar_minimo, min_by(d.reference_date, d.cotacao_venda_brl) AS dia_do_minimo FROM medallion_silver.bcb.dolar_ptax d GROUP BY year(d.reference_date) ORDER BY ano"
+        ],
+        "usage_guidance": [
+          "Máximas e mínimas diárias vêm da tabela diária do dólar."
+        ]
+      },
+      {
+        "id": "9dafbb2dc19b54a8bffa42b60517bb79",
+        "question": [
+          "Em quais meses o dólar mais subiu?"
+        ],
+        "sql": [
+          "SELECT m.reference_month, m.dolar_ptax_medio, round((m.dolar_ptax_medio / lag(m.dolar_ptax_medio) OVER (ORDER BY m.reference_month) - 1) * 100, 2) AS variacao_mensal_pct FROM medallion_gold.bcb.indicadores_mensais m ORDER BY variacao_mensal_pct DESC NULLS LAST LIMIT 5"
+        ],
+        "usage_guidance": [
+          "Variação mês contra mês do dólar médio. Para quedas, ordene ASC."
+        ]
+      },
+      {
+        "id": "9fe975fd08fb50bf97fdd1b8765c570d",
+        "question": [
+          "Qual foi a inflação (IPCA) acumulada em cada ano?"
+        ],
+        "sql": [
+          "SELECT year(m.reference_month) AS ano, count(*) AS meses, round((exp(sum(ln(1 + m.ipca_mensal / 100))) - 1) * 100, 2) AS ipca_acumulado_pct FROM medallion_gold.bcb.indicadores_mensais m GROUP BY year(m.reference_month) ORDER BY ano"
+        ],
+        "usage_guidance": [
+          "Acumular IPCA por composição, nunca por soma. Informe quantos meses o ano tem."
+        ]
+      },
+      {
+        "id": "b6eb55ab06915175bd0489de9be8c2c7",
+        "question": [
+          "Quando o Copom mudou a Selic e de quanto foi cada mudança?"
+        ],
+        "sql": [
+          "WITH s AS (SELECT sm.reference_date, sm.taxa_percentual_aa, lag(sm.taxa_percentual_aa) OVER (ORDER BY sm.reference_date) AS selic_anterior FROM medallion_silver.bcb.selic_meta sm) SELECT s.reference_date AS inicio_vigencia, s.selic_anterior, s.taxa_percentual_aa AS selic_nova, s.taxa_percentual_aa - s.selic_anterior AS variacao_pp FROM s WHERE s.selic_anterior IS NOT NULL AND s.taxa_percentual_aa <> s.selic_anterior ORDER BY s.reference_date"
+        ],
+        "usage_guidance": [
+          "Decisões do Copom que mudaram a meta. Decisões de manutenção não aparecem nos dados."
+        ]
+      },
+      {
+        "id": "e2abd806dd125d37838d8c2f0c79d0eb",
+        "question": [
+          "Qual foi a Selic média em cada ano?"
+        ],
+        "sql": [
+          "SELECT year(sm.reference_date) AS ano, round(avg(sm.taxa_percentual_aa), 2) AS selic_media_pct, min(sm.taxa_percentual_aa) AS selic_min_pct, max(sm.taxa_percentual_aa) AS selic_max_pct FROM medallion_silver.bcb.selic_meta sm GROUP BY year(sm.reference_date) ORDER BY ano"
+        ],
+        "usage_guidance": [
+          "Selic média = média diária da meta em dias corridos, da tabela diária, não da mensal."
+        ]
+      }
+    ],
+    "sql_snippets": {
+      "measures": [
+        {
+          "id": "da5015ea530052d29ea6883b2b1f1ceb",
+          "alias": "ipca_acumulado_pct",
+          "display_name": "IPCA acumulado (%)",
+          "sql": [
+            "(exp(sum(ln(1 + indicadores_mensais.ipca_mensal / 100))) - 1) * 100"
+          ],
+          "synonyms": [
+            "inflação acumulada",
+            "IPCA acumulado",
+            "inflação no período"
+          ]
+        }
+      ]
+    }
+  },
+  "benchmarks": {
+    "questions": [
+      {
+        "id": "058bc362fc365e7f8f54a54e47a8ee26",
+        "question": [
+          "Quantas vezes a Selic mudou em 2025?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH s AS (SELECT sm.reference_date, sm.taxa_percentual_aa, lag(sm.taxa_percentual_aa) OVER (ORDER BY sm.reference_date) AS anterior FROM medallion_silver.bcb.selic_meta sm) SELECT count(*) AS mudancas FROM s WHERE year(s.reference_date) = 2025 AND s.taxa_percentual_aa <> s.anterior"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "3c50ddbdc217590c9fb1bd67f667e837",
+        "question": [
+          "Qual foi o IPCA acumulado em 2021?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT round((exp(sum(ln(1 + m.ipca_mensal / 100))) - 1) * 100, 2) AS ipca_acumulado_pct FROM medallion_gold.bcb.indicadores_mensais m WHERE year(m.reference_month) = 2021"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "8ca53efc006e5c738071c72d5ba7773d",
+        "question": [
+          "Qual era a meta da Selic em 15 de março de 2022?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT sm.taxa_percentual_aa FROM medallion_silver.bcb.selic_meta sm WHERE sm.reference_date = DATE'2022-03-15'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "d374ef5ff9f75a2fae07b1dc0f92f122",
+        "question": [
+          "Qual foi o dólar médio em março de 2020?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT m.dolar_ptax_medio FROM medallion_gold.bcb.indicadores_mensais m WHERE m.reference_month = DATE'2020-03-01'"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

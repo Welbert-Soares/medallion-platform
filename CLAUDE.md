@@ -21,6 +21,11 @@ the overview, the job diagram and the `make` targets.
   shared macros in `dbt/macros/`.
 - `databricks.yml` — bundle: wheel artifact and the `medallion` job. Its dbt tasks sit between
   generated markers: regenerate with `make bundle` (`medallion-bundle-tasks`), never by hand.
+  It also declares the Genie Agents (`genie_spaces`).
+- `genie/` — one `<name>.geniespace.json` per Genie Agent (tables, column descriptions,
+  instructions, example SQL, benchmarks). Deploy overwrites UI edits, so change the JSON; ids are
+  32-hex and every id list sorted by id (`tests/test_genie_spaces.py`). Validate new SQL on real
+  data first.
 - `tests/` — pytest; in-memory port fakes in `tests/fakes/`.
 
 ## Rules that are easy to break
