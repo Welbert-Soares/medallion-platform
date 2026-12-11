@@ -58,11 +58,41 @@ jobs:
                 threads: 4
           EOF
 
+      # The warehouse auto-stops; opening a session while it is stopped or still starting often
+      # fails at once with "BAD_REQUEST: Cannot create the resource, please try again later",
+      # which the connector does not retry. Start it and wait until RUNNING, retrying that.
+      - name: Start the SQL warehouse and wait until it is running
+        env:
+          WAREHOUSE_ID: ${{ steps.warehouse.outputs.id }}
+        run: |
+          python3 - << 'EOF'
+          import os, time
+          from datetime import timedelta
+          from databricks.sdk import WorkspaceClient
+
+          w, wid = WorkspaceClient(), os.environ["WAREHOUSE_ID"]
+          for attempt in range(1, 6):
+              try:
+                  w.warehouses.start_and_wait(wid, timeout=timedelta(minutes=10))
+                  print(f"warehouse {wid} is {w.warehouses.get(wid).state.value}")
+                  break
+              except Exception as e:
+                  print(f"attempt {attempt}/5: {e}")
+                  if attempt == 5:
+                      raise
+                  time.sleep(60 * attempt)
+          EOF
+
       - name: dbt docs generate (single static page)
         working-directory: dbt
         run: |
           dbt deps --no-use-colors
-          dbt docs generate --static --no-use-colors
+          for attempt in 1 2 3; do
+            dbt docs generate --static --no-use-colors && break
+            [ "$attempt" = 3 ] && exit 1
+            echo "::warning::dbt docs generate failed (attempt $attempt/3), retrying in $((attempt * 60))s"
+            sleep $((attempt * 60))
+          done
           mkdir -p ../site && cp target/static_index.html ../site/index.html
 
       - name: metrics.json
