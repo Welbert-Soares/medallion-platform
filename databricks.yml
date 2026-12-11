@@ -99,6 +99,17 @@ resources:
             warehouse_id: ${var.warehouse_id}
             catalog: medallion_bronze
             schema: ibge
+        - task_key: dbt_bcb
+          depends_on:
+            - task_key: ingest
+          run_if: ALL_DONE
+          environment_key: dbt
+          dbt_task:
+            project_directory: ./dbt
+            commands: ["dbt deps", "dbt build --select tag:bcb", "dbt source freshness --select source:bcb"]
+            warehouse_id: ${var.warehouse_id}
+            catalog: medallion_bronze
+            schema: bcb
         # END GENERATED dbt tasks
 
         # Platform metrics (medallion_gold.platform.run_metrics) from the Controller's execution

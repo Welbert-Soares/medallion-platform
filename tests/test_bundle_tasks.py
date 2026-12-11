@@ -28,7 +28,7 @@ def test_only_source_systems_with_bronze_models_get_a_task(tmp_path):
 
 
 def test_tasks_follow_catalog_structure_order(tmp_path):
-    for system in ("ibge", "orders", "weather"):
+    for system in ("bcb", "ibge", "orders", "weather"):
         (tmp_path / "bronze" / system).mkdir(parents=True)
 
     declared = [s.name for s in CONFIG.catalog_structure.source_systems]

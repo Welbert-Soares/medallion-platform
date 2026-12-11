@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: silver_bcb__ipca
+    description: "Variação mensal do IPCA, em %."
+    columns:
+      - name: reference_date
+        description: "Data de referência (1º dia do mês)."
+        data_tests:
+          - not_null
+          - unique
+      - name: variacao_percentual
+        description: "Variação mensal do IPCA, em %."
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments: {min_value: -5, max_value: 5}
+      - name: etl_created_date
+      - name: etl_updated_date

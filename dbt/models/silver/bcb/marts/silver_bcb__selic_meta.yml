@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: silver_bcb__selic_meta
+    description: "Meta da taxa Selic definida pelo Copom, em % ao ano."
+    columns:
+      - name: reference_date
+        description: "Data de referência."
+        data_tests:
+          - not_null
+          - unique
+      - name: taxa_percentual_aa
+        description: "Meta da taxa Selic definida pelo Copom, em % ao ano."
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, max_value: 50}
+      - name: etl_created_date
+      - name: etl_updated_date

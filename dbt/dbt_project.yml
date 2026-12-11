@@ -39,6 +39,10 @@ models:
 
     bronze:
       +database: medallion_bronze
+      bcb:
+        +schema: bcb
+        +tags: ["bcb"]
+        +databricks_tags: {project: bronze_bcb}
       ibge:
         +schema: ibge
         +tags: ["ibge"]
@@ -50,6 +54,10 @@ models:
 
     silver:
       +database: medallion_silver
+      bcb:
+        +schema: bcb
+        +tags: ["bcb"]
+        +databricks_tags: {project: silver_bcb}
       ibge:
         +schema: ibge
         +tags: ["ibge"]
@@ -61,6 +69,10 @@ models:
 
     gold:
       +database: medallion_gold
+      bcb:
+        +schema: bcb
+        +tags: ["bcb"]
+        +databricks_tags: {project: gold_bcb}
       # Not a Source System: a declared gold schema (catalog_structure.yml) with its own job task.
       platform:
         +schema: platform

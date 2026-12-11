@@ -1,0 +1,43 @@
+version: 2
+
+models:
+  - name: gold_bcb__indicadores_mensais
+    description: "Indicadores macroeconômicos mensais: IPCA do mês, meta Selic no fim do mês e dólar PTAX médio."
+    config:
+      # Contract for consumers: the build fails if a column's name or type drifts.
+      contract:
+        enforced: true
+    columns:
+      - name: reference_month
+        description: "Mês de referência (1º dia do mês)."
+        data_type: date
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+      - name: ipca_mensal
+        description: "Variação do IPCA no mês, em %."
+        data_type: decimal(6,2)
+        constraints:
+          - type: not_null
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: -5, max_value: 5}
+      - name: selic_meta_fim_mes
+        description: "Meta da Selic no último dia com valor do mês, em % a.a."
+        data_type: decimal(6,2)
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 0, max_value: 50}
+      - name: dolar_ptax_medio
+        description: "Média do dólar PTAX venda nos dias úteis do mês, em R$/US$."
+        data_type: decimal(10,4)
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 1, max_value: 20}
+      - name: dias_uteis_com_cotacao
+        description: "Dias com cotação PTAX no mês."
+        data_type: int
+      - name: updated_at
+        description: "Quando a linha foi calculada."
+        data_type: timestamp

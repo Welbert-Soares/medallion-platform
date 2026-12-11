@@ -310,15 +310,21 @@ def test_repository_config_mirrors_current_platform():
         ("silver", "medallion_silver"), ("gold", "medallion_gold")}
     assert (structure.controller.catalog, structure.controller.schema_.name) == (
         "medallion_controller", "controller")
-    assert {s.name for s in structure.source_systems} == {"weather", "ibge", "orders"}
+    assert {s.name for s in structure.source_systems} == {"weather", "ibge", "orders", "bcb"}
     assert {config.raw_table_of(i): (i.source.type, i.active) for i in config.ingestions} == {
         "medallion_raw.weather.sao_paulo": ("api", True),
         "medallion_raw.ibge.municipios": ("csv", True),
         "medallion_raw.orders.orders": ("sql", False),
+        "medallion_raw.bcb.selic_meta": ("api", True),
+        "medallion_raw.bcb.dolar_ptax": ("api", True),
+        "medallion_raw.bcb.ipca": ("api", True),
     }
     weather = config.ingestion("weather_sao_paulo").source
     assert weather.url == "https://archive-api.open-meteo.com/v1/archive"
     assert (weather.window.start_date, weather.window.lag_days) == (date(2026, 1, 1), 5)
+    ipca = config.ingestion("bcb_ipca").source
+    assert (ipca.window.date_format, ipca.window.lookback_days) == ("%d/%m/%Y", 70)
+    assert ipca.no_data_http_codes == (404,)
 
 
 def test_validate_command_succeeds_on_valid_config(tmp_path, capsys):

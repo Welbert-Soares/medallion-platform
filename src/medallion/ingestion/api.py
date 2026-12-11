@@ -1,6 +1,7 @@
 """Calling a JSON API and turning its response into records; Spark-free so it is testable."""
 
 import json
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Mapping
@@ -10,8 +11,16 @@ from medallion.controller.config.model import ApiSource
 from medallion.ingestion.window import DateWindow
 
 
+class HttpStatusError(Exception):
+    def __init__(self, status: int, url: str):
+        self.status = status
+        super().__init__(f"HTTP {status} from {url}")
+
+
 class HttpJson(Protocol):
-    def get(self, url: str, params: Mapping[str, object]) -> Any: ...
+    def get(self, url: str, params: Mapping[str, object]) -> Any:
+        """Parsed JSON body; raises HttpStatusError on a non-2xx status."""
+        ...
 
 
 class UrllibHttpJson:
@@ -20,20 +29,28 @@ class UrllibHttpJson:
 
     def get(self, url: str, params: Mapping[str, object]) -> Any:
         query = urllib.parse.urlencode({k: _param(v) for k, v in params.items()})
-        with urllib.request.urlopen(f"{url}?{query}", timeout=self.timeout) as response:
-            return json.load(response)
+        try:
+            with urllib.request.urlopen(f"{url}?{query}", timeout=self.timeout) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as e:
+            raise HttpStatusError(e.code, url) from e
 
 
 def request_params(source: ApiSource, window: DateWindow | None) -> dict[str, object]:
     params: dict[str, object] = dict(source.params)
     if source.window and window:
-        params[source.window.start_param] = window.start.isoformat()
-        params[source.window.end_param] = window.end.isoformat()
+        params[source.window.start_param] = window.start.strftime(source.window.date_format)
+        params[source.window.end_param] = window.end.strftime(source.window.date_format)
     return params
 
 
 def fetch_records(source: ApiSource, window: DateWindow | None, http: HttpJson) -> list[dict]:
-    payload = http.get(source.url, request_params(source, window))
+    try:
+        payload = http.get(source.url, request_params(source, window))
+    except HttpStatusError as e:
+        if e.status in source.no_data_http_codes:
+            return []
+        raise
     return flatten_response(payload, source.flatten_method, source.data_key)
 
 
