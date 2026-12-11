@@ -5,7 +5,7 @@ from datetime import date
 import pytest
 
 from medallion.controller.config import ApiSource
-from medallion.ingestion.api import fetch_records, flatten_response
+from medallion.ingestion.api import HttpStatusError, fetch_records, flatten_response
 from medallion.ingestion.window import DateWindow
 
 
@@ -67,3 +67,45 @@ def test_zip_arrays_turns_parallel_arrays_into_records():
 ])
 def test_flatten_methods(payload, method, key, expected):
     assert flatten_response(payload, method, key) == expected
+
+
+# ── BCB SGS: dd/MM/yyyy dates, and an empty window answered with HTTP 404 ──────
+
+SGS = ApiSource.model_validate({
+    "type": "api", "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados",
+    "params": {"formato": "json"}, "no_data_http_codes": [404],
+    "window": {"start_param": "dataInicial", "end_param": "dataFinal",
+               "date_format": "%d/%m/%Y", "start_date": "2020-01-01"}})
+
+
+class FailingHttp:
+    def __init__(self, status):
+        self.status = status
+
+    def get(self, url, params):
+        raise HttpStatusError(self.status, url)
+
+
+def test_window_dates_follow_the_declared_format():
+    http = FakeHttp([{"data": "01/12/2026", "valor": "5.5686"}])
+
+    records = fetch_records(SGS, DateWindow(date(2026, 12, 1), date(2026, 12, 5)), http)
+
+    assert http.calls[0][1] == {"formato": "json", "dataInicial": "01/12/2026",
+                                "dataFinal": "05/12/2026"}
+    assert records == [{"data": "01/12/2026", "valor": "5.5686"}]
+
+
+def test_declared_no_data_code_reads_as_no_records():
+    window = DateWindow(date(2026, 12, 5), date(2026, 12, 6))
+
+    assert fetch_records(SGS, window, FailingHttp(404)) == []
+
+
+def test_other_http_errors_still_fail():
+    window = DateWindow(date(2026, 12, 5), date(2026, 12, 6))
+
+    with pytest.raises(HttpStatusError):
+        fetch_records(SGS, window, FailingHttp(500))
+    with pytest.raises(HttpStatusError):
+        fetch_records(ARCHIVE, window, FailingHttp(404))  # 404 not declared there

@@ -141,6 +141,12 @@ class ApiWindow(_Model):
     end_param: NonEmpty
     start_date: date
     lag_days: int = Field(default=0, ge=0)
+    # Re-read this many days before the Watermark: for values published after the date they
+    # carry (a monthly index dated on the 1st, released weeks later). Raw takes the overlap as
+    # duplicates; bronze deduplicates them (ADR 0002).
+    lookback_days: int = Field(default=0, ge=0)
+    # strftime format of the dates sent in start_param / end_param.
+    date_format: NonEmpty = "%Y-%m-%d"
 
 
 class ApiSource(_Model):
@@ -150,6 +156,8 @@ class ApiSource(_Model):
     flatten_method: Literal["default", "zip_arrays", "json_normalize"] = "default"
     data_key: str | None = None
     window: ApiWindow | None = None
+    # HTTP codes the API answers with when a window holds no data (e.g. 404): read as no records.
+    no_data_http_codes: tuple[int, ...] = ()
 
 
 class CsvSource(_Model):

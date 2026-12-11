@@ -257,6 +257,40 @@ def test_api_without_window_is_read_as_a_snapshot():
     assert (run.status, run.watermark_after) == ("success", None)
 
 
+def lookback_harness(watermark, lookback_days):
+    source = {**WEATHER.source.model_dump(by_alias=True)}
+    source["window"] = {**source["window"], "lookback_days": lookback_days}
+    ingestion = Ingestion.model_validate({**WEATHER.model_dump(by_alias=True), "source": source})
+    states = [previous_state("weather_sao_paulo", watermark)] if watermark else []
+    return Harness(ingestion, states, reader=FakeReader(ROWS))
+
+
+def test_lookback_rereads_days_before_the_watermark():
+    h = lookback_harness("2026-09-27", lookback_days=70)
+
+    run = h.run()
+
+    assert h.reader.reads[0][1] == DateWindow(date(2026, 7, 20), date(2026, 9, 28))
+    assert run.watermark_after == "2026-09-28"
+
+
+def test_lookback_never_starts_before_the_declared_start_date():
+    h = lookback_harness("2026-01-10", lookback_days=70)
+
+    h.run()
+
+    assert h.reader.reads[0][1].start == date(2026, 1, 1)
+
+
+def test_lookback_reads_again_even_when_up_to_date():
+    h = lookback_harness("2026-09-28", lookback_days=3)
+
+    run = h.run()
+
+    assert h.reader.reads[0][1] == DateWindow(date(2026, 9, 26), date(2026, 9, 28))
+    assert run.status == "success"
+
+
 def test_invalid_watermark_fails_without_calling_the_source():
     h = api_harness(watermark="not-a-date")
 

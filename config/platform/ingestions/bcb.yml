@@ -1,0 +1,61 @@
+source_system: bcb
+
+# Séries temporais do Banco Central (SGS): https://api.bcb.gov.br/dados/serie/bcdata.sgs.<código>/dados
+# Pública, sem autenticação. Datas em dd/MM/yyyy; janela sem valores responde HTTP 404, lido como vazio.
+# Séries diárias aceitam no máximo 10 anos por consulta.
+
+ingestions:
+  - name: bcb_selic_meta
+    raw_table: selic_meta
+    description: "Meta da taxa Selic definida pelo Copom (% a.a.), um valor por dia corrido — SGS 432"
+    active: true
+    source:
+      type: api
+      url: "https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados"
+      params:
+        formato: json
+      no_data_http_codes: [404]
+      window:
+        start_param: dataInicial
+        end_param: dataFinal
+        date_format: "%d/%m/%Y"
+        start_date: 2020-01-01
+        lag_days: 1
+
+  - name: bcb_dolar_ptax
+    raw_table: dolar_ptax
+    description: "Dólar comercial PTAX, cotação de venda (R$/US$), dias úteis — SGS 1"
+    active: true
+    source:
+      type: api
+      url: "https://api.bcb.gov.br/dados/serie/bcdata.sgs.1/dados"
+      params:
+        formato: json
+      # Fins de semana e feriados não têm cotação: a janela vem vazia (404).
+      no_data_http_codes: [404]
+      window:
+        start_param: dataInicial
+        end_param: dataFinal
+        date_format: "%d/%m/%Y"
+        start_date: 2020-01-01
+        lag_days: 1
+
+  - name: bcb_ipca
+    raw_table: ipca
+    description: "IPCA, variação mensal (%) — SGS 433"
+    active: true
+    source:
+      type: api
+      url: "https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados"
+      params:
+        formato: json
+      no_data_http_codes: [404]
+      window:
+        start_param: dataInicial
+        end_param: dataFinal
+        date_format: "%d/%m/%Y"
+        start_date: 2020-01-01
+        lag_days: 1
+        # O IPCA do mês M leva a data 01/M mas sai por volta do dia 10 de M+1: cada Run relê
+        # os últimos 70 dias para pegá-lo; o bronze descarta as repetições.
+        lookback_days: 70

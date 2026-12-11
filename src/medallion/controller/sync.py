@@ -25,10 +25,13 @@ INGESTION_COLUMNS: dict[str, str] = {
     "source_params": "STRING",
     "source_flatten_method": "STRING",
     "source_data_key": "STRING",
+    "source_no_data_http_codes": "STRING",
     "source_window_start_param": "STRING",
     "source_window_end_param": "STRING",
     "source_window_start_date": "DATE",
     "source_window_lag_days": "INT",
+    "source_window_lookback_days": "INT",
+    "source_window_date_format": "STRING",
     # csv
     "source_path": "STRING",
     "source_delimiter": "STRING",
@@ -59,7 +62,7 @@ CONNECTION_COLUMNS: dict[str, str] = {
     "synced_at": "TIMESTAMP NOT NULL",
 }
 
-_JSON_KEYS = {"params"}
+_JSON_KEYS = {"params", "no_data_http_codes"}
 
 Row = dict[str, object]
 

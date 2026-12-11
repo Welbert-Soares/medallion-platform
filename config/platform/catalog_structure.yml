@@ -56,3 +56,5 @@ source_systems:
     comment: "IBGE geographic reference data"
   - name: orders
     comment: "Orders — demo PostgreSQL"
+  - name: bcb
+    comment: "Banco Central do Brasil — séries temporais do SGS (Selic, dólar PTAX, IPCA)"

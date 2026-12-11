@@ -1,0 +1,29 @@
+version: 2
+
+sources:
+  - name: bcb
+    database: medallion_raw
+    schema: bcb
+    loader: generic_ingestion (controller)
+    config:
+      # Selic meta (um valor por dia corrido) e IPCA (relido a cada Run pelo lookback) chegam
+      # em todo Run; um raw que não cresce em 2 dias quer dizer que as Ingestions pararam.
+      loaded_at_field: _ingested_at
+      freshness:
+        warn_after: {count: 30, period: hour}
+        error_after: {count: 2, period: day}
+    description: |
+      Séries temporais do Banco Central do Brasil (SGS), API pública sem autenticação.
+      Cada Run lê a janela incremental desde o último Watermark; as colunas chegam como texto
+      (`data` em dd/MM/yyyy, `valor`) e o bronze as tipa.
+
+    tables:
+      - name: selic_meta
+        description: "Meta da taxa Selic (% a.a.), um valor por dia corrido — SGS 432."
+      - name: dolar_ptax
+        description: "Dólar PTAX venda (R$/US$), dias úteis — SGS 1."
+        config:
+          # Sem cotação em fins de semana e feriados: o raw fica dias sem crescer.
+          freshness: null
+      - name: ipca
+        description: "IPCA, variação mensal (%) — SGS 433. Data = 1º dia do mês de referência."

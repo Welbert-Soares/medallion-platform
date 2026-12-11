@@ -1,0 +1,21 @@
+version: 2
+
+models:
+  - name: bronze_bcb__dolar_ptax
+    description: "Dólar PTAX, cotação de venda em R$ por US$ — SGS, tipado e sem duplicatas."
+    columns:
+      - name: data
+        description: "Data de referência do valor."
+        data_tests:
+          - not_null
+          - unique
+      - name: valor
+        description: "Dólar PTAX, cotação de venda em R$ por US$."
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments: {min_value: 1, max_value: 20}
+      - name: etl_created_date
+        description: "Data de criação do registro no bronze."
+      - name: etl_updated_date
+        description: "Data da última atualização do registro no bronze."

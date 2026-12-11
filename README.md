@@ -5,8 +5,9 @@ Plataforma de dados **orientada a metadados** no Databricks. Para trazer um dado
 como chegou numa camada **raw** imutável e o refina com dbt através de **bronze → silver → gold**.
 Nenhum código novo é necessário para uma fonte de API, CSV ou banco relacional.
 
-Hoje ela roda todo dia às 06:00 (America/Sao_Paulo) com três Source Systems: clima horário de São
-Paulo (API Open-Meteo), municípios do IBGE (CSV) e pedidos de um Postgres (JDBC, inativo; veja
+Hoje ela roda todo dia às 06:00 (America/Sao_Paulo) com quatro Source Systems: clima horário de São
+Paulo (API Open-Meteo), indicadores do Banco Central (API SGS: meta Selic, dólar PTAX e IPCA),
+municípios do IBGE (CSV) e pedidos de um Postgres (JDBC, inativo; veja
 [Conexões](docs/connections.md)).
 
 ## Destaques técnicos
@@ -16,7 +17,8 @@ Paulo (API Open-Meteo), municípios do IBGE (CSV) e pedidos de um Postgres (JDBC
   cada deploy, inclusive revogando permissões dadas à mão ([ADR 0004](docs/adr/0004-catalog-structure-reconciles-grants.md)).
 - **Ingestão incremental com Watermark.** Cada Ingestion lembra até onde já leu (maior valor da
   coluna incremental ou impressão digital do arquivo) e a próxima Run lê só o que é novo. APIs com
-  dado atrasado usam uma janela com `lag_days`.
+  dado atrasado usam uma janela com `lag_days`; valores publicados depois da data que carregam
+  (o IPCA do mês sai no mês seguinte) são relidos com `lookback_days`.
 - **Raw imutável.** Toda carga é apenas acrescentada e carimbada com a Run que a produziu;
   reprocessar gera duplicatas na raw de propósito, e a bronze deduplica com MERGE incremental. Assim
   qualquer camada pode ser reconstruída a partir da raw ([ADR 0002](docs/adr/0002-raw-is-append-only.md)).
@@ -48,6 +50,7 @@ Paulo (API Open-Meteo), municípios do IBGE (CSV) e pedidos de um Postgres (JDBC
 flowchart LR
     subgraph fontes[Source Systems]
         api[API Open-Meteo]
+        bcb[API BCB SGS]
         csv[CSV IBGE]
         db[(Postgres)]
     end
@@ -66,7 +69,7 @@ flowchart LR
     end
 
     yaml[config/platform/*.yml] -->|sync_config| cfg
-    api & csv & db --> ingest[[ingest]]
+    api & bcb & csv & db --> ingest[[ingest]]
     yaml -->|Ingestions ativas| ingest
     ingest <-->|lê e avança a Watermark| state
     ingest -->|registra a Ingestion Run| log
@@ -93,6 +96,7 @@ flowchart LR
     sync[sync_config] --> ingest["ingest<br/>(for-each nas Ingestions ativas)"]
     ingest --> di["dbt_ibge<br/>bronze → silver"]
     ingest --> dw["dbt_weather<br/>bronze → silver → gold"]
+    ingest --> dbcb["dbt_bcb<br/>bronze → silver → gold"]
     ingest --> dp["dbt_platform<br/>métricas da Run"]
     ingest --> ok[ingestions_succeeded]
 ```
