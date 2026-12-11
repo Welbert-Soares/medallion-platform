@@ -13,6 +13,14 @@ followed by a chat with the Genie Agent "Indicadores do Banco Central" (`genie/i
   (starts or continues a Genie conversation) and `GET /api/chat/<conversa>/<mensagem>` (polled by the
   browser until the answer is ready, since Genie can take up to a minute).
 
+## Look and motion
+
+Same visual language as the portfolio (Welbert-Soares/welbert-soares-data-engineer): emerald `primary`
+tokens, Geist (bundled by the `geist` package, so the build fetches no fonts), class-based dark mode with an
+anti-flash script, GSAP for load and scroll reveals and the KPI count-up, Framer Motion (`LazyMotion` + `m.*`)
+for card hover (`y: -4`) and chat messages. Everything stays static under "reduce motion". Chart colors live
+in `app/globals.css` (`--chart-*`), checked for color blindness in both themes.
+
 ## Local run
 
 ```bash

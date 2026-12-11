@@ -1,6 +1,9 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState } from "react";
+import { AnimatePresence, m } from "framer-motion";
+import { FaPaperPlane, FaRobot } from "react-icons/fa";
+import { fadeInUp } from "@/lib/animacoes";
 import type { Resposta } from "@/lib/genie";
 
 type Mensagem =
@@ -87,83 +90,104 @@ export function Chat() {
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-xl border border-borda bg-surface-1 p-4 sm:p-6" aria-label="Chat com o agente">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h2 className="text-lg font-semibold">Pergunte ao agente</h2>
-          <p className="text-sm text-texto-2">
+    <section id="chat" aria-label="Chat com o agente" className="bg-gradient-to-br from-primary/5 to-primary/10 py-20 dark:from-primary/10 dark:to-primary/5">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-10 text-center">
+          <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
+            <FaRobot aria-hidden="true" className="h-6 w-6 text-primary" />
+          </div>
+          <h2 className="text-3xl font-bold md:text-5xl">
+            Pergunte ao <span className="text-primary">agente</span>
+          </h2>
+          <p className="mx-auto mt-4 max-w-2xl text-lg text-gray-600 dark:text-gray-300">
             O agente &ldquo;Indicadores do Banco Central&rdquo; responde em português consultando as mesmas tabelas do painel.
           </p>
+          <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
+            {usuario ? `Conectado como ${usuario}. ` : ""}As consultas rodam com a identidade do app.
+          </p>
         </div>
-        <div className="flex flex-col items-end gap-1 text-xs text-texto-2">
-          {usuario && <span className="rounded-full bg-surface-0 px-2 py-0.5">{usuario}</span>}
-          <span>As consultas rodam com a identidade do app.</span>
-        </div>
-      </div>
 
-      {mensagens.length === 0 && (
-        <div className="flex flex-col gap-2">
-          <p className="text-sm text-texto-2">Experimente:</p>
-          <div className="flex flex-wrap gap-2">
-            {SUGESTOES.map((s) => (
-              <button key={s} onClick={() => enviar(s)} className="rounded-full border border-borda px-3 py-1.5 text-sm hover:bg-surface-0">
-                {s}
-              </button>
-            ))}
+        <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 dark:bg-dark/50">
+          <AnimatePresence initial={false}>
+            {mensagens.length === 0 && (
+              <m.div key="sugestoes" {...fadeInUp} exit={{ opacity: 0, y: -10 }} className="flex flex-col gap-3 pb-4">
+                <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Experimente perguntar:</p>
+                <div className="flex flex-wrap gap-2">
+                  {SUGESTOES.map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => enviar(s)}
+                      className="rounded-full bg-gray-100 px-4 py-2 text-left text-sm text-gray-700 transition-colors duration-200 hover:bg-primary/10 hover:text-primary dark:bg-gray-800 dark:text-gray-200"
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </m.div>
+            )}
+          </AnimatePresence>
+
+          <div className="flex flex-col gap-4" aria-live="polite">
+            <AnimatePresence initial={false}>
+              {mensagens.map((msg) =>
+                msg.autor === "usuario" ? (
+                  <m.div
+                    key={msg.id}
+                    {...fadeInUp}
+                    className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-primary-strong px-4 py-2.5 text-sm text-white"
+                  >
+                    {msg.texto}
+                  </m.div>
+                ) : (
+                  <m.div key={msg.id} {...fadeInUp} className="max-w-full">
+                    <RespostaAgente resposta={msg.resposta} onSugestao={enviar} ocupado={ocupado} />
+                  </m.div>
+                ),
+              )}
+            </AnimatePresence>
+            <div ref={fim} />
           </div>
-        </div>
-      )}
 
-      <div className="flex flex-col gap-4">
-        {mensagens.map((m) =>
-          m.autor === "usuario" ? (
-            <div key={m.id} className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-texto px-4 py-2 text-sm text-surface-1">
-              {m.texto}
-            </div>
-          ) : (
-            <RespostaAgente key={m.id} resposta={m.resposta} onSugestao={enviar} ocupado={ocupado} />
-          ),
-        )}
-        <div ref={fim} />
-      </div>
-
-      <form
-        className="flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          enviar(texto);
-        }}
-      >
-        <label htmlFor="pergunta" className="sr-only">Sua pergunta</label>
-        <input
-          id="pergunta"
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-          placeholder="Ex.: qual foi a Selic média em 2023?"
-          maxLength={1000}
-          className="flex-1 rounded-lg border border-borda bg-surface-1 px-3 py-2 text-sm outline-none focus:border-serie-1"
-        />
-        <button
-          type="submit"
-          disabled={ocupado || !texto.trim()}
-          className="rounded-lg bg-serie-1 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
-        >
-          {ocupado ? "Aguarde…" : "Perguntar"}
-        </button>
-        {conversa && (
-          <button
-            type="button"
-            disabled={ocupado}
-            onClick={() => {
-              setConversa(null);
-              setMensagens([]);
+          <form
+            className="mt-4 flex gap-2 border-t border-gray-100 pt-4 dark:border-gray-800"
+            onSubmit={(e) => {
+              e.preventDefault();
+              enviar(texto);
             }}
-            className="rounded-lg border border-borda px-3 py-2 text-sm hover:bg-surface-0 disabled:opacity-50"
           >
-            Nova conversa
-          </button>
-        )}
-      </form>
+            <label htmlFor="pergunta" className="sr-only">Sua pergunta</label>
+            <input
+              id="pergunta"
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              placeholder="Ex.: qual foi a Selic média em 2023?"
+              maxLength={1000}
+              className="flex-1 rounded-md border border-gray-200 bg-white px-3 py-2 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900"
+            />
+            <button
+              type="submit"
+              disabled={ocupado || !texto.trim()}
+              className="inline-flex items-center gap-2 rounded-md bg-primary-strong px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-primary-stronger disabled:opacity-50"
+            >
+              <FaPaperPlane aria-hidden="true" className={`h-3.5 w-3.5 transition-transform duration-300 ${ocupado ? "translate-x-1 -translate-y-1" : ""}`} />
+              {ocupado ? "Aguarde…" : "Perguntar"}
+            </button>
+            {conversa && (
+              <button
+                type="button"
+                disabled={ocupado}
+                onClick={() => {
+                  setConversa(null);
+                  setMensagens([]);
+                }}
+                className="rounded-md border border-gray-200 px-3 py-2 text-sm transition-colors hover:border-primary hover:text-primary disabled:opacity-50 dark:border-gray-700"
+              >
+                Nova conversa
+              </button>
+            )}
+          </form>
+        </div>
+      </div>
     </section>
   );
 }
@@ -171,32 +195,36 @@ export function Chat() {
 function RespostaAgente({ resposta, onSugestao, ocupado }: { resposta: Resposta; onSugestao: (s: string) => void; ocupado: boolean }) {
   if (resposta.status === "pendente") {
     return (
-      <div className="flex items-center gap-2 text-sm text-texto-2" role="status">
-        <span className="h-2 w-2 animate-pulse rounded-full bg-serie-1" />
+      <div className="flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400" role="status">
+        <span className="flex gap-1" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <span key={i} className="h-2 w-2 rounded-full bg-primary" style={{ animation: `digitando 1.2s ${i * 0.15}s infinite ease-in-out` }} />
+          ))}
+        </span>
         {resposta.etapa}…
       </div>
     );
   }
   if (resposta.status === "erro") {
     return (
-      <div className="max-w-[85%] rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm" role="alert">
+      <div className="max-w-[85%] rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm dark:border-red-900 dark:bg-red-950/40" role="alert">
         Não consegui responder: {resposta.erro}
       </div>
     );
   }
   return (
-    <div className="flex max-w-full flex-col gap-3 rounded-2xl rounded-bl-sm border border-borda px-4 py-3 text-sm">
-      {resposta.texto ? <TextoFormatado texto={resposta.texto} /> : <p className="text-texto-2">O agente não trouxe texto, só o resultado abaixo.</p>}
+    <div className="flex max-w-full flex-col gap-3 rounded-2xl rounded-bl-sm border border-gray-100 bg-gray-50 px-4 py-3 text-sm dark:border-gray-800 dark:bg-gray-900/60">
+      {resposta.texto ? <TextoFormatado texto={resposta.texto} /> : <p className="text-gray-500 dark:text-gray-400">O agente não trouxe texto, só o resultado abaixo.</p>}
 
       {resposta.colunas.length > 0 && (
-        <div className="max-h-72 overflow-auto rounded-lg border border-borda">
+        <div className="max-h-72 overflow-auto rounded-lg border border-gray-200 dark:border-gray-700">
           <table className="w-full text-left text-xs">
-            <thead className="sticky top-0 bg-surface-0">
+            <thead className="sticky top-0 bg-gray-100 dark:bg-gray-800">
               <tr>{resposta.colunas.map((c) => <th key={c} className="px-3 py-2 font-medium">{c}</th>)}</tr>
             </thead>
             <tbody>
               {resposta.linhas.map((l, i) => (
-                <tr key={i} className="border-t border-borda">
+                <tr key={i} className="border-t border-gray-200 dark:border-gray-700">
                   {resposta.colunas.map((c) => (
                     <td key={c} className="px-3 py-1.5 whitespace-nowrap">
                       {celula(l[c])}
@@ -207,25 +235,25 @@ function RespostaAgente({ resposta, onSugestao, ocupado }: { resposta: Resposta;
             </tbody>
           </table>
           {resposta.totalLinhas > resposta.linhas.length && (
-            <p className="px-3 py-2 text-xs text-texto-2">Mostrando {resposta.linhas.length} de {resposta.totalLinhas} linhas.</p>
+            <p className="px-3 py-2 text-xs text-gray-500 dark:text-gray-400">Mostrando {resposta.linhas.length} de {resposta.totalLinhas} linhas.</p>
           )}
         </div>
       )}
 
       {resposta.sql && (
-        <details className="rounded-lg bg-surface-0 px-3 py-2">
-          <summary className="cursor-pointer text-xs font-medium text-texto-2">SQL gerado pelo agente</summary>
-          {resposta.descricao && <p className="mt-2 text-xs text-texto-2">{resposta.descricao}</p>}
+        <details className="rounded-lg bg-gray-100 dark:bg-gray-800 px-3 py-2">
+          <summary className="cursor-pointer text-xs font-medium text-gray-500 dark:text-gray-400">SQL gerado pelo agente</summary>
+          {resposta.descricao && <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">{resposta.descricao}</p>}
           <pre className="mt-2 overflow-x-auto text-xs whitespace-pre-wrap">{resposta.sql}</pre>
         </details>
       )}
 
-      <p className="text-xs text-texto-2">Resposta gerada por IA a partir dos dados do painel. Confira os números antes de usar.</p>
+      <p className="text-xs text-gray-500 dark:text-gray-400">Resposta gerada por IA a partir dos dados do painel. Confira os números antes de usar.</p>
 
       {resposta.sugestoes.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {resposta.sugestoes.map((s) => (
-            <button key={s} disabled={ocupado} onClick={() => onSugestao(s)} className="rounded-full border border-borda px-3 py-1 text-xs hover:bg-surface-0 disabled:opacity-50">
+            <button key={s} disabled={ocupado} onClick={() => onSugestao(s)} className="rounded-full border border-gray-200 dark:border-gray-700 px-3 py-1 text-xs hover:bg-primary/10 hover:text-primary disabled:opacity-50">
               {s}
             </button>
           ))}

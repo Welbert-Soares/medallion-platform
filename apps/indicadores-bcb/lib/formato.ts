@@ -1,7 +1,10 @@
 // Brazilian number and date formatting, as the agent's curation asks for.
 
+export const num = (v: number, casas: number) =>
+  v.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+
 export const pct = (v: number | null | undefined, casas = 2) =>
-  v === null || v === undefined ? "–" : `${v.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas })}%`;
+  v === null || v === undefined ? "–" : `${num(v, casas)}%`;
 
 export const reais = (v: number | null | undefined) =>
   v === null || v === undefined ? "–" : `R$ ${v.toLocaleString("pt-BR", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}`;
