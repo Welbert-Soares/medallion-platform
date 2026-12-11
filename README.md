@@ -160,6 +160,17 @@ A plataforma mede a si mesma com as próprias ferramentas
   e-mail. Foi assim que apareceu um buraco real: de 08/10 a 02/11, o agendamento não disparou nenhuma
   Run.
 
+## Genie Agent dos indicadores do BCB
+
+O agente **Indicadores do Banco Central** responde em português perguntas sobre IPCA, meta Selic e
+dólar PTAX ("qual foi a Selic média em 2023?", "em que mês o dólar subiu mais?", "qual é o juro real
+hoje?"). Ele lê a gold `medallion_gold.bcb.indicadores_mensais` e as diárias da silver
+(`selic_meta`, `dolar_ptax`). É declarado no bundle (`genie_spaces` em `databricks.yml`) e a
+curadoria fica em [`genie/indicadores_bcb.geniespace.json`](genie/indicadores_bcb.geniespace.json):
+descrições e sinônimos das colunas, instruções, consultas de exemplo validadas nos dados e
+perguntas de benchmark. O deploy publica o agente; mudanças feitas na UI são sobrescritas no
+deploy seguinte, então a curadoria muda pelo JSON.
+
 ## CI/CD com GitHub Actions
 
 Nada chega ao workspace sem passar pelo GitHub Actions. Um pull request só mostra o que **mudaria**; o
