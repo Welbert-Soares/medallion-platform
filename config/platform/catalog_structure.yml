@@ -29,12 +29,22 @@ layers:
     grants:
       - principal: account users
         privileges: [BROWSE]
+      # Service principal of the Databricks App indicadores-bcb (bundle resource
+      # apps.app_indicadores_bcb). SELECT on its BCB tables comes from the app's own resources;
+      # USE SCHEMA sits here because Source System schemas declare no grants of their own.
+      - principal: a40207e3-dd4c-4acf-8e48-dfd0413052e6
+        privileges: [USE CATALOG, USE SCHEMA]
   - name: gold
     catalog: medallion_gold
     comment: "Gold — KPIs and analytics-ready models"
     grants:
       - principal: account users
         privileges: [BROWSE]
+      # Service principal of the Databricks App indicadores-bcb (bundle resource
+      # apps.app_indicadores_bcb). SELECT on its BCB tables comes from the app's own resources;
+      # USE SCHEMA sits here because Source System schemas declare no grants of their own.
+      - principal: a40207e3-dd4c-4acf-8e48-dfd0413052e6
+        privileges: [USE CATALOG, USE SCHEMA]
     schemas:
       - name: platform
         comment: "The platform observing itself: metrics over the Controller's execution log"

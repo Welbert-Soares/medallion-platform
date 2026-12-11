@@ -225,13 +225,17 @@ def test_empty_plan_describes_itself():
 
 
 def test_repository_grants_reproduce_current_access():
-    """Snapshot of the workspace on 2026-10-03: owner + `account users: BROWSE` on every catalog."""
+    """Snapshot of the workspace: owner + `account users: BROWSE` on every catalog (2026-10-03),
+    plus the indicadores-bcb app's service principal using silver and gold (2026-12-11)."""
     config = load_config(REPO_ROOT / "config" / "platform", FixedClock(date(2026, 10, 3)))
     structure = config.catalog_structure
     browse = {"account users": frozenset({"BROWSE"})}
     current = {catalog(c): ObjectState(grants=browse) for c in (
         "medallion_raw", "medallion_bronze", "medallion_silver", "medallion_gold",
         "medallion_controller")}
+    app = {"a40207e3-dd4c-4acf-8e48-dfd0413052e6": frozenset({"USE_CATALOG", "USE_SCHEMA"})}
+    for c in ("medallion_silver", "medallion_gold"):
+        current[catalog(c)] = ObjectState(grants=browse | app)
     for name in ("medallion_raw.weather", "medallion_raw.ibge", "medallion_raw.orders",
                  "medallion_raw.sources", "medallion_bronze.weather", "medallion_bronze.ibge",
                  "medallion_silver.weather", "medallion_silver.ibge", "medallion_gold.weather",
