@@ -146,7 +146,7 @@
       {
         "identifier": "medallion_silver.bcb.selic_meta",
         "description": [
-          "Meta da Selic definida pelo Copom, uma linha por dia corrido (inclui fins de semana), desde 01/01/2020. Use para a Selic de um dia específico, médias diárias e para as decisões do Copom (dias em que a meta mudou)."
+          "Meta da Selic definida pelo Copom, uma linha por dia corrido (inclui fins de semana), desde 01/01/2020. Use para a Selic de um dia específico, médias diárias e para as decisões do Copom (dias em que a meta mudou). Para saber desde quando ou por quanto tempo uma meta valeu, agrupe os dias seguidos em períodos de vigência, sem listar dia a dia."
         ],
         "column_configs": [
           {
@@ -193,6 +193,18 @@
       }
     ],
     "example_question_sqls": [
+      {
+        "id": "4d23315f5bed5b6b95629071915613d8",
+        "question": [
+          "Quais foram os períodos de vigência de cada meta da Selic?"
+        ],
+        "sql": [
+          "WITH s AS (SELECT sm.reference_date, sm.taxa_percentual_aa, CASE WHEN sm.taxa_percentual_aa = lag(sm.taxa_percentual_aa) OVER (ORDER BY sm.reference_date) THEN 0 ELSE 1 END AS mudou FROM medallion_silver.bcb.selic_meta sm), p AS (SELECT s.reference_date, s.taxa_percentual_aa, sum(s.mudou) OVER (ORDER BY s.reference_date) AS periodo FROM s) SELECT p.taxa_percentual_aa AS selic_pct, min(p.reference_date) AS inicio_vigencia, max(p.reference_date) AS fim_vigencia, count(*) AS dias FROM p GROUP BY p.periodo, p.taxa_percentual_aa ORDER BY inicio_vigencia"
+        ],
+        "usage_guidance": [
+          "Agrupa dias seguidos com a mesma meta em um período, com início, fim e duração. Use para 'desde quando', 'até quando' e 'por quanto tempo' a Selic ficou num nível; nunca liste dia a dia."
+        ]
+      },
       {
         "id": "94c087e44ca3563f885017d84ae873da",
         "question": [
@@ -287,6 +299,34 @@
   "benchmarks": {
     "questions": [
       {
+        "id": "02af185f8059586fbb39f933ba822a5a",
+        "question": [
+          "Qual foi a Selic média no primeiro semestre de 2025?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT round(avg(sm.taxa_percentual_aa), 2) AS selic_media_pct FROM medallion_silver.bcb.selic_meta sm WHERE sm.reference_date BETWEEN DATE'2025-01-01' AND DATE'2025-06-30'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "02f7b7a270105d8696fe9f30e78835bc",
+        "question": [
+          "Qual ano teve o dólar médio mais alto?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT year(d.reference_date) AS ano FROM medallion_silver.bcb.dolar_ptax d GROUP BY year(d.reference_date) ORDER BY avg(d.cotacao_venda_brl) DESC LIMIT 1"
+            ]
+          }
+        ]
+      },
+      {
         "id": "058bc362fc365e7f8f54a54e47a8ee26",
         "question": [
           "Quantas vezes a Selic mudou em 2025?"
@@ -296,6 +336,76 @@
             "format": "SQL",
             "content": [
               "WITH s AS (SELECT sm.reference_date, sm.taxa_percentual_aa, lag(sm.taxa_percentual_aa) OVER (ORDER BY sm.reference_date) AS anterior FROM medallion_silver.bcb.selic_meta sm) SELECT count(*) AS mudancas FROM s WHERE year(s.reference_date) = 2025 AND s.taxa_percentual_aa <> s.anterior"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "07ed66b2129d58098919d70d04796956",
+        "question": [
+          "Em quantos meses de 2021 o IPCA passou de 1%?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT count(*) AS meses FROM medallion_gold.bcb.indicadores_mensais m WHERE year(m.reference_month) = 2021 AND m.ipca_mensal > 1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "16a5ade47535508a9c94f6866aebd336",
+        "question": [
+          "Em quais meses o juro real ficou negativo?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH w AS (SELECT m.reference_month, m.selic_meta_fim_mes, exp(sum(ln(1 + m.ipca_mensal / 100)) OVER (ORDER BY m.reference_month ROWS BETWEEN 11 PRECEDING AND CURRENT ROW)) - 1 AS ipca_12m, count(*) OVER (ORDER BY m.reference_month ROWS BETWEEN 11 PRECEDING AND CURRENT ROW) AS meses FROM medallion_gold.bcb.indicadores_mensais m) SELECT w.reference_month FROM w WHERE w.meses = 12 AND (1 + w.selic_meta_fim_mes / 100) / (1 + w.ipca_12m) - 1 < 0 ORDER BY w.reference_month"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "16cfb7424d775357a8eaf93ee648d87e",
+        "question": [
+          "Qual foi a inflação acumulada de janeiro a junho de 2026?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT round((exp(sum(ln(1 + m.ipca_mensal / 100))) - 1) * 100, 2) AS ipca_acumulado_pct FROM medallion_gold.bcb.indicadores_mensais m WHERE m.reference_month BETWEEN DATE'2026-01-01' AND DATE'2026-06-01'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "1f09597bda245edd859f3e83e3e39400",
+        "question": [
+          "Qual é a Selic hoje?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT sm.reference_date, sm.taxa_percentual_aa FROM medallion_silver.bcb.selic_meta sm ORDER BY sm.reference_date DESC LIMIT 1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "29271b172d8e55e3813aeae256c207a6",
+        "question": [
+          "Em quantos meses houve deflação?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT count(*) AS meses_com_deflacao FROM medallion_gold.bcb.indicadores_mensais m WHERE m.ipca_mensal < 0"
             ]
           }
         ]
@@ -315,6 +425,104 @@
         ]
       },
       {
+        "id": "54d5477379a05f83bd959c833111212e",
+        "question": [
+          "Quantas vezes o Copom subiu a Selic desde 2020?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH s AS (SELECT sm.reference_date, sm.taxa_percentual_aa, lag(sm.taxa_percentual_aa) OVER (ORDER BY sm.reference_date) AS anterior FROM medallion_silver.bcb.selic_meta sm) SELECT count(*) AS altas FROM s WHERE s.taxa_percentual_aa > s.anterior"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "5b0d22341c5f595a8e8c1264f5e5aa50",
+        "question": [
+          "Qual foi a menor Selic do período e entre quais datas ela vigorou?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT sm.taxa_percentual_aa AS selic_minima, min(sm.reference_date) AS inicio, max(sm.reference_date) AS fim FROM medallion_silver.bcb.selic_meta sm WHERE sm.taxa_percentual_aa = (SELECT min(x.taxa_percentual_aa) FROM medallion_silver.bcb.selic_meta x) GROUP BY sm.taxa_percentual_aa"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "73def256c08f5980aaa40090447aa037",
+        "question": [
+          "Em que mês de 2022 a inflação foi mais alta?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT m.reference_month, m.ipca_mensal FROM medallion_gold.bcb.indicadores_mensais m WHERE year(m.reference_month) = 2022 ORDER BY m.ipca_mensal DESC LIMIT 1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "7e236e831eb85279b163ab1e18a1d0af",
+        "question": [
+          "Qual foi o maior aumento da Selic de uma só vez, e em quais datas ele aconteceu?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH s AS (SELECT sm.reference_date, sm.taxa_percentual_aa, lag(sm.taxa_percentual_aa) OVER (ORDER BY sm.reference_date) AS anterior FROM medallion_silver.bcb.selic_meta sm) SELECT s.reference_date, s.taxa_percentual_aa - s.anterior AS variacao_pp FROM s WHERE s.taxa_percentual_aa - s.anterior = (SELECT max(t.taxa_percentual_aa - t.anterior) FROM s t) ORDER BY s.reference_date"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "804680ad52b65bf58aa8ca87e2b0e813",
+        "question": [
+          "Qual foi a Selic mais alta desde 2020 e quando ela passou a valer?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT sm.taxa_percentual_aa AS selic_maxima, min(sm.reference_date) AS desde FROM medallion_silver.bcb.selic_meta sm WHERE sm.taxa_percentual_aa = (SELECT max(x.taxa_percentual_aa) FROM medallion_silver.bcb.selic_meta x) GROUP BY sm.taxa_percentual_aa"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "82f740ab060054429849e57650548a30",
+        "question": [
+          "Qual foi o dólar PTAX em 2 de janeiro de 2024?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT d.cotacao_venda_brl FROM medallion_silver.bcb.dolar_ptax d WHERE d.reference_date = DATE'2024-01-02'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "8c2562edbbaf5c16ba08996ca49dccd5",
+        "question": [
+          "Qual foi a maior queda mensal do dólar médio?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT x.reference_month, x.variacao_pct FROM (SELECT m.reference_month, round((m.dolar_ptax_medio / lag(m.dolar_ptax_medio) OVER (ORDER BY m.reference_month) - 1) * 100, 2) AS variacao_pct FROM medallion_gold.bcb.indicadores_mensais m) x ORDER BY x.variacao_pct ASC NULLS LAST LIMIT 1"
+            ]
+          }
+        ]
+      },
+      {
         "id": "8ca53efc006e5c738071c72d5ba7773d",
         "question": [
           "Qual era a meta da Selic em 15 de março de 2022?"
@@ -329,6 +537,62 @@
         ]
       },
       {
+        "id": "b3d1befdcc955be6808b6db62bd16885",
+        "question": [
+          "Qual é a inflação acumulada em 12 meses mais recente?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH w AS (SELECT m.reference_month, exp(sum(ln(1 + m.ipca_mensal / 100)) OVER (ORDER BY m.reference_month ROWS BETWEEN 11 PRECEDING AND CURRENT ROW)) - 1 AS ipca_12m FROM medallion_gold.bcb.indicadores_mensais m) SELECT w.reference_month, round(w.ipca_12m * 100, 2) AS ipca_12m_pct FROM w ORDER BY w.reference_month DESC LIMIT 1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "c91935c1a65350d7951a496edb6503a5",
+        "question": [
+          "Qual foi o maior IPCA mensal desde 2020 e em que mês aconteceu?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT m.reference_month, m.ipca_mensal FROM medallion_gold.bcb.indicadores_mensais m ORDER BY m.ipca_mensal DESC LIMIT 1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ca2381ebc0575d74954cdd5709e1e1a4",
+        "question": [
+          "Mostre a Selic no fim de cada mês de 2023."
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT m.reference_month, m.selic_meta_fim_mes FROM medallion_gold.bcb.indicadores_mensais m WHERE year(m.reference_month) = 2023 ORDER BY m.reference_month"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "d09e5043922e500a9bbe30be763df936",
+        "question": [
+          "Quanto o dólar variou em 2024, do primeiro ao último dia útil do ano?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT round((max_by(d.cotacao_venda_brl, d.reference_date) / min_by(d.cotacao_venda_brl, d.reference_date) - 1) * 100, 2) AS variacao_pct FROM medallion_silver.bcb.dolar_ptax d WHERE year(d.reference_date) = 2024"
+            ]
+          }
+        ]
+      },
+      {
         "id": "d374ef5ff9f75a2fae07b1dc0f92f122",
         "question": [
           "Qual foi o dólar médio em março de 2020?"
@@ -338,6 +602,90 @@
             "format": "SQL",
             "content": [
               "SELECT m.dolar_ptax_medio FROM medallion_gold.bcb.indicadores_mensais m WHERE m.reference_month = DATE'2020-03-01'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "de989c4e4a7e5da198e87b6272fbf1c5",
+        "question": [
+          "Qual foi o juro real em dezembro de 2024?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "WITH w AS (SELECT m.reference_month, m.selic_meta_fim_mes, exp(sum(ln(1 + m.ipca_mensal / 100)) OVER (ORDER BY m.reference_month ROWS BETWEEN 11 PRECEDING AND CURRENT ROW)) - 1 AS ipca_12m FROM medallion_gold.bcb.indicadores_mensais m) SELECT round(((1 + w.selic_meta_fim_mes / 100) / (1 + w.ipca_12m) - 1) * 100, 2) AS juro_real_pct FROM w WHERE w.reference_month = DATE'2024-12-01'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "e00944e6a65758bf870d44c3b550ff1c",
+        "question": [
+          "Compare a inflação acumulada de 2022 com a de 2023."
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT year(m.reference_month) AS ano, round((exp(sum(ln(1 + m.ipca_mensal / 100))) - 1) * 100, 2) AS ipca_acumulado_pct FROM medallion_gold.bcb.indicadores_mensais m WHERE year(m.reference_month) IN (2022, 2023) GROUP BY year(m.reference_month) ORDER BY ano"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "e5b5ec9b74445afc854548c3f9a5c60e",
+        "question": [
+          "Qual era a Selic no dia em que o dólar bateu a máxima de 2024?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT sm.reference_date, sm.taxa_percentual_aa FROM medallion_silver.bcb.selic_meta sm WHERE sm.reference_date = (SELECT max_by(d.reference_date, d.cotacao_venda_brl) FROM medallion_silver.bcb.dolar_ptax d WHERE year(d.reference_date) = 2024)"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "eab2083031f55edea88f0640d1752179",
+        "question": [
+          "Qual foi a última cotação do dólar disponível?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT d.reference_date, d.cotacao_venda_brl FROM medallion_silver.bcb.dolar_ptax d ORDER BY d.reference_date DESC LIMIT 1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fa3210bc25fd59078cf39500ad619dc5",
+        "question": [
+          "Qual é a inflação acumulada desde janeiro de 2020 até o último mês disponível?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT round((exp(sum(ln(1 + m.ipca_mensal / 100))) - 1) * 100, 2) AS ipca_acumulado_pct FROM medallion_gold.bcb.indicadores_mensais m"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fbc7d5e1767f5d1f905f8ac86e7e402b",
+        "question": [
+          "Quantos dias úteis tiveram cotação do dólar em 2023?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT count(*) AS dias_com_cotacao FROM medallion_silver.bcb.dolar_ptax d WHERE year(d.reference_date) = 2023"
             ]
           }
         ]
