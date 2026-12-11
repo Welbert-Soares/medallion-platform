@@ -29,6 +29,10 @@ venv/
 dist/
 *.egg-info/
 
+# Databricks Apps (Node)
+node_modules/
+.next/
+
 # OS
 .DS_Store
 Thumbs.db

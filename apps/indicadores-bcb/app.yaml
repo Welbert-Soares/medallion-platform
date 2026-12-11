@@ -1,0 +1,10 @@
+# Runtime config of the Databricks App (the bundle in ../../databricks.yml declares its resources).
+# Databricks Apps runs `npm install` and `npm run build`, then this command.
+command: ["npm", "run", "start"]
+env:
+  - name: DATABRICKS_WAREHOUSE_ID
+    valueFrom: sql-warehouse
+  - name: GENIE_SPACE_ID
+    valueFrom: genie-space
+  - name: NEXT_TELEMETRY_DISABLED
+    value: "1"

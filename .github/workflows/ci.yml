@@ -64,6 +64,34 @@ jobs:
           dbt deps --profiles-dir ~/.dbt --no-use-colors
           dbt parse --profiles-dir ~/.dbt --no-use-colors
 
+  app:
+    # The Databricks App (apps/indicadores-bcb) builds on deploy inside the workspace, where a broken
+    # build only shows up as a stopped app: lint and build it here first.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/indicadores-bcb
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/indicadores-bcb/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build (type check included)
+        run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
   bundle:
     # Needs workspace credentials, which GitHub never passes to PRs from forks or from Dependabot:
     # skip it there instead of failing (a skipped job still satisfies a required status check).
