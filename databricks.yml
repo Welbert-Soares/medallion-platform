@@ -139,6 +139,48 @@ resources:
             dependencies:
               - dbt-databricks>=1.10,<2.0
 
+  # Databricks App (Next.js + Tailwind, apps/indicadores-bcb): KPIs and charts of the Banco Central
+  # indicators, then a chat with the Genie Agent below. It runs as its own service principal: these
+  # resources grant it the warehouse, the agent and SELECT on the tables it reads. Runtime command
+  # and env live in its app.yaml.
+  apps:
+    app_indicadores_bcb:
+      name: indicadores-bcb
+      description: Indicadores do Banco Central (Selic, IPCA, dólar PTAX) com chat do agente Genie
+      source_code_path: ./apps/indicadores-bcb
+      lifecycle:
+        started: true
+      resources:
+        - name: sql-warehouse
+          sql_warehouse:
+            id: ${var.warehouse_id}
+            permission: CAN_USE
+        - name: genie-space
+          genie_space:
+            name: Indicadores do Banco Central
+            space_id: ${resources.genie_spaces.indicadores_bcb.id}
+            permission: CAN_RUN
+        - name: indicadores-mensais
+          uc_securable:
+            securable_type: TABLE
+            securable_full_name: medallion_gold.bcb.indicadores_mensais
+            permission: SELECT
+        - name: selic-meta
+          uc_securable:
+            securable_type: TABLE
+            securable_full_name: medallion_silver.bcb.selic_meta
+            permission: SELECT
+        - name: dolar-ptax
+          uc_securable:
+            securable_type: TABLE
+            securable_full_name: medallion_silver.bcb.dolar_ptax
+            permission: SELECT
+        - name: ipca
+          uc_securable:
+            securable_type: TABLE
+            securable_full_name: medallion_silver.bcb.ipca
+            permission: SELECT
+
   # Genie Agent over the Banco Central indicators. Its tables, column descriptions, instructions
   # and example SQL live in the JSON file, which every deploy pushes to the workspace: edit them
   # there, not in the UI, or the next deploy overwrites the UI changes.

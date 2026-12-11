@@ -26,6 +26,8 @@ the overview, the job diagram and the `make` targets.
   instructions, example SQL, benchmarks). Deploy overwrites UI edits, so change the JSON; ids are
   32-hex and every id list sorted by id (`tests/test_genie_spaces.py`). Validate new SQL on real
   data first.
+- `apps/indicadores-bcb/` — Databricks App (Next.js + Tailwind): BCB KPIs/charts + chat with the Genie
+  Agent, declared in the bundle (`apps`). CI lints and builds it.
 - `tests/` — pytest; in-memory port fakes in `tests/fakes/`.
 
 ## Rules that are easy to break

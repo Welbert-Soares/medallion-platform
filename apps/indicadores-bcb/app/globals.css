@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+/* Chart and UI roles (dataviz reference palette, light mode). */
+:root {
+  --surface-0: #f6f7f9;
+  --surface-1: #ffffff;
+  --border: #e3e5e8;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --series-1: #257de0; /* blue: Selic, dólar */
+  --series-2: #f47230; /* orange: IPCA */
+  --grid: #ececec;
+}
+
+@theme inline {
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-borda: var(--border);
+  --color-texto: var(--text-primary);
+  --color-texto-2: var(--text-secondary);
+  --color-serie-1: var(--series-1);
+  --color-serie-2: var(--series-2);
+}
+
+body {
+  background: var(--surface-0);
+  color: var(--text-primary);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}

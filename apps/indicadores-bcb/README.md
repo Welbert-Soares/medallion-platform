@@ -1,0 +1,23 @@
+# indicadores-bcb (Databricks App)
+
+Next.js + Tailwind app: KPIs and charts of the Banco Central indicators (meta Selic, IPCA, dólar PTAX)
+followed by a chat with the Genie Agent "Indicadores do Banco Central" (`genie/indicadores_bcb.geniespace.json`).
+
+- Declared in `../../databricks.yml` (`resources.apps.app_indicadores_bcb`); the deploy workflow creates and
+  starts it (`lifecycle.started`). Runtime command and env: `app.yaml`.
+- Runs as the app's own service principal. Its resources grant it the SQL warehouse (`CAN_USE`), the
+  Genie Agent (`CAN_RUN`) and `SELECT` on the four BCB tables.
+- KPIs use the same definitions as the agent's curation: IPCA 12 meses compounds the monthly IPCAs;
+  juro real ex-post = (1 + Selic) / (1 + IPCA 12m) − 1.
+- Server routes: `GET /api/indicadores` (three warehouse queries, cached 10 min), `POST /api/chat`
+  (starts or continues a Genie conversation) and `GET /api/chat/<conversa>/<mensagem>` (polled by the
+  browser until the answer is ready, since Genie can take up to a minute).
+
+## Local run
+
+```bash
+npm install
+export DATABRICKS_HOST=https://<workspace> DATABRICKS_TOKEN=<PAT with sql + genie scopes>
+export DATABRICKS_WAREHOUSE_ID=<warehouse id> GENIE_SPACE_ID=<space id>
+npm run dev
+```
