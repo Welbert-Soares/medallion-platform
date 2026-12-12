@@ -161,6 +161,10 @@ resources:
       source_code_path: ./apps/indicadores-bcb
       lifecycle:
         started: true
+      # Any workspace user may open the app; its queries still run as the app's service principal.
+      permissions:
+        - group_name: users
+          level: CAN_USE
       resources:
         - name: sql-warehouse
           sql_warehouse:

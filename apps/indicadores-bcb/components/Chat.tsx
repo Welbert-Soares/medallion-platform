@@ -185,15 +185,15 @@ export function Chat() {
               onChange={(e) => setTexto(e.target.value)}
               placeholder="Ex.: qual foi a Selic média em 2023?"
               maxLength={1000}
-              className="flex-1 rounded-md border border-gray-200 bg-white px-3 py-2 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900"
+              className="min-w-0 flex-1 rounded-md border border-gray-200 bg-white px-3 py-2 text-base outline-none sm:text-sm transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900"
             />
             <button
               type="submit"
               disabled={ocupado || !texto.trim()}
-              className="inline-flex items-center gap-2 rounded-md bg-primary-strong px-4 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-primary-stronger disabled:opacity-50"
+              className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-2 rounded-md bg-primary-strong px-3 py-2 text-sm font-medium sm:px-4 text-white transition-colors duration-200 hover:bg-primary-stronger disabled:opacity-50"
             >
               <FaPaperPlane aria-hidden="true" className={`h-3.5 w-3.5 transition-transform duration-300 ${ocupado ? "translate-x-1 -translate-y-1" : ""}`} />
-              {ocupado ? "Aguarde…" : "Perguntar"}
+              <span className="sr-only sm:not-sr-only">{ocupado ? "Aguarde…" : "Perguntar"}</span>
             </button>
             {conversa && (
               <button

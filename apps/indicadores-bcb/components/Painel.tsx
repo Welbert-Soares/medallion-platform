@@ -165,8 +165,8 @@ export function Painel() {
                 Perguntar ao agente <span aria-hidden="true">→</span>
               </a>
             </div>
-            <div data-hero-arte className="hidden md:block">
-              <Lottie src="/animations/grafico-crescendo.json" className="mx-auto aspect-square w-full max-w-sm" />
+            <div data-hero-arte className="order-first md:order-none">
+              <Lottie src="/animations/grafico-crescendo.json" className="-mb-4 aspect-square w-full max-w-[9rem] md:mx-auto md:mb-0 md:max-w-sm" />
             </div>
           </div>
 
@@ -211,7 +211,7 @@ export function Painel() {
                   <span data-palavra className="inline-block text-primary">série</span>{" "}
                   <span data-palavra className="inline-block">completa</span>
                 </h2>
-                <p className="mt-2 text-gray-600 dark:text-gray-300">Passe o mouse nos gráficos para ver cada valor.</p>
+                <p className="mt-2 text-gray-600 dark:text-gray-300">Toque ou passe o mouse nos gráficos para ver cada valor.</p>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Período dos gráficos">
