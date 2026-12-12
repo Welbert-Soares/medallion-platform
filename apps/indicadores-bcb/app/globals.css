@@ -57,3 +57,9 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Tapping a chart focuses it (Recharts keyboard layer); keep the ring for keyboard focus only. */
+.recharts-wrapper:focus:not(:focus-visible),
+.recharts-surface:focus:not(:focus-visible) {
+  outline: none;
+}
