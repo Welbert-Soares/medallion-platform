@@ -23,8 +23,11 @@ class HttpStatusError(Exception):
         self.status = status
         self.retry_after = retry_after  # seconds, from the Retry-After header
         message = f"HTTP {status} from {url}"
-        if detail:  # the start of the body: APIs say there why they refused
-            message += f": {' '.join(detail.split())[:300]}"
+        if detail:  # the body: APIs say there why they refused
+            text = " ".join(detail.split())
+            # Some put the reason last, after echoing the request (Wikidata: the query, then the
+            # Java exception), so a long body keeps its start and its end.
+            message += f": {text if len(text) <= 500 else text[:150] + ' … ' + text[-350:]}"
         super().__init__(message)
 
 
@@ -125,7 +128,7 @@ def _seconds(value: str | None) -> float | None:
 
 def _body_start(error: urllib.error.HTTPError) -> str | None:
     try:
-        return error.read(2000).decode("utf-8", "replace") or None
+        return error.read(65536).decode("utf-8", "replace") or None
     except Exception:
         return None
 
