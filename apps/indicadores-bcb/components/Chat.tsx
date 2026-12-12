@@ -6,6 +6,7 @@ import { FaPaperPlane } from "react-icons/fa";
 import { fadeInUp } from "@/lib/animacoes";
 import { MOTION, gsap, useGSAP } from "@/lib/gsap";
 import { Lottie } from "./Lottie";
+import { useTurnstile } from "@/lib/useTurnstile";
 import type { Resposta } from "@/lib/genie";
 
 type Mensagem =
@@ -23,6 +24,8 @@ const SUGESTOES = [
 const celula = (v: string | number | null) =>
   v === null ? "–" : typeof v === "number" ? v.toLocaleString("pt-BR", { maximumFractionDigits: 4, useGrouping: !Number.isInteger(v) }) : v;
 
+const PUBLICO = process.env.NEXT_PUBLIC_SITE_PUBLICO === "1";
+
 const INTERVALO_MS = 1500;
 const LIMITE_MS = 3 * 60 * 1000;
 
@@ -38,6 +41,7 @@ export function Chat() {
   const [conversa, setConversa] = useState<string | null>(null);
   const [usuario, setUsuario] = useState<string | null>(null);
   const fim = useRef<HTMLDivElement>(null);
+  const { caixa: caixaTurnstile, obterToken } = useTurnstile();
   const secao = useRef<HTMLElement>(null);
 
   // On scroll: the title rises word by word, then the chat card grows into place.
@@ -90,7 +94,7 @@ export function Chat() {
       const r = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pergunta, conversationId: conversa ?? undefined }),
+        body: JSON.stringify({ pergunta, conversationId: conversa ?? undefined, turnstile: await obterToken() }),
       });
       const inicio = await r.json();
       if (!r.ok) throw new Error(inicio.erro ?? `Erro ${r.status}`);
@@ -127,6 +131,7 @@ export function Chat() {
           </p>
           <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
             {usuario ? `Conectado como ${usuario}. ` : ""}As consultas rodam com a identidade do app.
+            {PUBLICO ? " Site público, com limite de perguntas por visitante." : ""}
           </p>
         </div>
 
@@ -209,6 +214,7 @@ export function Chat() {
               </button>
             )}
           </form>
+          <div ref={caixaTurnstile} className="mt-3 flex justify-center empty:hidden" />
         </div>
       </div>
     </section>

@@ -207,3 +207,10 @@ resources:
         2020: inflação acumulada, juro real, decisões do Copom e variação do câmbio.
       warehouse_id: ${var.warehouse_id}
       file_path: genie/indicadores_bcb.geniespace.json
+      # The app's service principal also gets CAN_RUN from its genie-space resource; listing it
+      # here keeps it when the bundle sets this ACL. site-indicadores-bcb is the public site.
+      permissions:
+        - service_principal_name: a40207e3-dd4c-4acf-8e48-dfd0413052e6
+          level: CAN_RUN
+        - service_principal_name: 16a27c15-82a8-4bdb-8ee8-42b8ac58f1f2
+          level: CAN_RUN

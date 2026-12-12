@@ -5,7 +5,7 @@ import { toRows, type Row, type StatementResponse } from "./sql";
 // The browser starts a message, then polls it: Genie takes 10-60 s, more than a proxy
 // should hold a single request open.
 
-function spaceId(): string {
+export function spaceId(): string {
   const id = process.env.GENIE_SPACE_ID;
   if (!id) throw new Error("GENIE_SPACE_ID não configurado");
   return id;

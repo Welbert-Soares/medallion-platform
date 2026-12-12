@@ -4,6 +4,10 @@ models:
   - name: gold_bcb__indicadores_mensais
     description: "Indicadores macroeconômicos mensais: IPCA do mês, meta Selic no fim do mês e dólar PTAX médio."
     config:
+      # Read by the indicadores-bcb app (a40207e3…) and the public site (16a27c15…).
+      # dbt revokes any SELECT not listed here, so both service principals stay listed.
+      grants:
+        select: ["a40207e3-dd4c-4acf-8e48-dfd0413052e6", "16a27c15-82a8-4bdb-8ee8-42b8ac58f1f2"]
       # Contract for consumers: the build fails if a column's name or type drifts.
       contract:
         enforced: true

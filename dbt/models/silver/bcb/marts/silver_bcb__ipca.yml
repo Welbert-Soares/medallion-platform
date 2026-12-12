@@ -3,6 +3,11 @@ version: 2
 models:
   - name: silver_bcb__ipca
     description: "Variação mensal do IPCA, em %."
+    config:
+      # Read by the indicadores-bcb app (a40207e3…) and the public site (16a27c15…).
+      # dbt revokes any SELECT not listed here, so both service principals stay listed.
+      grants:
+        select: ["a40207e3-dd4c-4acf-8e48-dfd0413052e6", "16a27c15-82a8-4bdb-8ee8-42b8ac58f1f2"]
     columns:
       - name: reference_date
         description: "Data de referência (1º dia do mês)."

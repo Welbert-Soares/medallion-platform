@@ -34,3 +34,43 @@ export DATABRICKS_HOST=https://<workspace> DATABRICKS_TOKEN=<PAT with sql + geni
 export DATABRICKS_WAREHOUSE_ID=<warehouse id> GENIE_SPACE_ID=<space id>
 npm run dev
 ```
+
+## Public site (Vercel)
+
+Databricks Apps only serves signed-in workspace users, so the same code also runs as an open site
+on Vercel. There it signs in as the service principal `site-indicadores-bcb`
+(application id `16a27c15-82a8-4bdb-8ee8-42b8ac58f1f2`), which can only use the warehouse (through
+the `users` group), run the Genie Agent (`genie_spaces.indicadores_bcb.permissions` in
+`databricks.yml`) and read the BCB tables (dbt `grants` on the four marts; USE CATALOG/SCHEMA in
+`catalog_structure.yml`).
+
+Setup, once:
+
+1. Workspace → Settings → Identity and access → Service principals → `site-indicadores-bcb` →
+   Secrets → Generate secret. Paste it straight into Vercel; never commit it or send it in chat.
+2. Vercel → Add New → Project → this repository, **Root Directory** `apps/indicadores-bcb`
+   (framework Next.js, default build). Environment variables:
+
+   | Variable | Value |
+   |---|---|
+   | `DATABRICKS_HOST` | `https://dbc-b27007cb-ae01.cloud.databricks.com` |
+   | `DATABRICKS_CLIENT_ID` | `16a27c15-82a8-4bdb-8ee8-42b8ac58f1f2` |
+   | `DATABRICKS_CLIENT_SECRET` | the secret from step 1 (Sensitive) |
+   | `DATABRICKS_WAREHOUSE_ID` | `12ca72db06431bb2` |
+   | `GENIE_SPACE_ID` | `01f1f5b32dec14b08d53664be75320fc` |
+   | `NEXT_PUBLIC_SITE_PUBLICO` | `1` |
+
+3. Optional, against bots: a Cloudflare Turnstile widget (mode *Invisible* or *Managed*, domain of
+   the site) → `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. Without them the chat
+   relies on the limits below.
+
+With `NEXT_PUBLIC_SITE_PUBLICO=1` (`lib/limites.ts`):
+
+- **Per visitor**: `LIMITE_POR_HORA` questions per IP per hour (default 5; in memory, so per instance).
+- **Per day**: `LIMITE_CONVERSAS_DIA` new conversations (default 40), counted through the Genie API,
+  so every instance shares the count without a database.
+- **Per conversation**: `LIMITE_POR_CONVERSA` questions (default 5).
+- `/api/indicadores` sends `s-maxage=3600`: Vercel's CDN serves one copy to everyone, so page views
+  don't wake the warehouse. Only chat questions do (2X-Small serverless, auto-stop 10 min).
+
+The Genie Conversation API also caps questions per minute per workspace; above it the chat shows the error.
