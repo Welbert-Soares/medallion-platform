@@ -32,6 +32,7 @@ export function Kpi({ icone: Icone, titulo, valor, formatar, unidade, comparacao
           duration: 1.4,
           ease: "power3.out",
           delay: 0.2,
+          scrollTrigger: { trigger: el, start: "top 90%", once: true },
           onUpdate: () => {
             el.textContent = formatar(contador.v);
           },

@@ -18,7 +18,12 @@ followed by a chat with the Genie Agent "Indicadores do Banco Central" (`genie/i
 Same visual language as the portfolio (Welbert-Soares/welbert-soares-data-engineer): emerald `primary`
 tokens, Geist (bundled by the `geist` package, so the build fetches no fonts), class-based dark mode with an
 anti-flash script, GSAP for load and scroll reveals and the KPI count-up, Framer Motion (`LazyMotion` + `m.*`)
-for card hover (`y: -4`) and chat messages. Everything stays static under "reduce motion". Chart colors live
+for card hover (`y: -4`) and chat messages. Scroll: Lenis smooth scroll on desktop, a reading progress bar, hero parallax, a two-row facts
+strip that slides with the scroll, chart cards entering from their side and charts that mount (and
+draw) only when scrolled to (`components/AoVer.tsx`). Lottie illustrations from LottieFiles live in
+`public/animations/` (recolored, credits and license in its LICENSE.md) and play through
+`components/Lottie.tsx` (light player, lazy, only on screen, or frame-by-frame with the scroll).
+Everything stays static under "reduce motion". Chart colors live
 in `app/globals.css` (`--chart-*`), checked for color blindness in both themes.
 
 ## Local run

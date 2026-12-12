@@ -9,8 +9,11 @@ import {
 import type { Indicadores } from "@/lib/indicadores";
 import { cardHover } from "@/lib/animacoes";
 import { data, mesAno, mesCurto, num, pct, pp, reais, variacao } from "@/lib/formato";
-import { MOTION, gsap, reveal, useGSAP } from "@/lib/gsap";
+import { DESKTOP, MOTION, gsap, reveal, useGSAP } from "@/lib/gsap";
+import { AoVer } from "./AoVer";
+import { Faixa } from "./Faixa";
 import { Kpi, KpiCarregando } from "./Kpi";
+import { Lottie } from "./Lottie";
 
 type Periodo = "12m" | "36m" | "tudo";
 const PERIODOS: { id: Periodo; rotulo: string; meses: number | null }[] = [
@@ -66,15 +69,25 @@ export function Painel() {
     };
   }, [tentativa]);
 
-  // Hero text rises in on load.
+  // Hero: text rises in on load; on desktop, scrolling away moves text and illustration at
+  // different speeds (parallax) and fades the text, while the glow drifts.
   useGSAP(
     () => {
-      gsap.matchMedia().add(MOTION, () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION, () => {
         gsap.fromTo(
           raiz.current!.querySelectorAll("[data-hero]"),
           { opacity: 0, y: 24 },
           { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.12 },
         );
+        gsap.fromTo("[data-hero-arte]", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 1.2, ease: "power3.out", delay: 0.2 });
+      });
+      mm.add(DESKTOP, () => {
+        const gatilho = { trigger: "[data-hero-palco]", start: "top top", end: "bottom top", scrub: 0.6 };
+        gsap.to("[data-hero-texto]", { y: -80, opacity: 0.2, ease: "none", scrollTrigger: gatilho });
+        gsap.to("[data-hero-arte]", { y: 60, rotate: -4, ease: "none", scrollTrigger: gatilho });
+        gsap.to("[data-brilho='a']", { x: 120, y: 80, ease: "none", scrollTrigger: { ...gatilho, end: "+=1200" } });
+        gsap.to("[data-brilho='b']", { x: -100, y: -60, ease: "none", scrollTrigger: { ...gatilho, end: "+=1200" } });
       });
     },
     { scope: raiz },
@@ -88,6 +101,23 @@ export function Painel() {
       gsap.matchMedia().add(MOTION, () => {
         raiz.current!.querySelectorAll<HTMLElement>("[data-grupo]").forEach((grupo) => {
           reveal(grupo.querySelectorAll("[data-reveal]"), grupo);
+        });
+        // Chart cards come in from the side they sit on, each with its own trigger.
+        raiz.current!.querySelectorAll<HTMLElement>("[data-lado]").forEach((el) => {
+          const x = el.dataset.lado === "esquerda" ? -80 : el.dataset.lado === "direita" ? 80 : 0;
+          gsap.fromTo(
+            el,
+            { opacity: 0, x, y: x === 0 ? 60 : 0 },
+            { opacity: 1, x: 0, y: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 85%", once: true } },
+          );
+        });
+        // Section titles: each word rises in.
+        raiz.current!.querySelectorAll<HTMLElement>("[data-titulo]").forEach((el) => {
+          gsap.fromTo(
+            el.querySelectorAll("[data-palavra]"),
+            { opacity: 0, yPercent: 100 },
+            { opacity: 1, yPercent: 0, duration: 0.8, ease: "power3.out", stagger: 0.08, scrollTrigger: { trigger: el, start: "top 85%", once: true } },
+          );
         });
       });
     },
@@ -107,30 +137,50 @@ export function Painel() {
 
   return (
     <section ref={raiz} id="painel" aria-label="Indicadores">
-      <div className="bg-gradient-to-br from-primary/5 to-primary/10 pb-16 pt-10 dark:from-primary/10 dark:to-primary/5">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-10 max-w-3xl">
-            <p data-hero className="mb-3 text-sm font-semibold uppercase tracking-widest text-primary">
-              Plataforma Medallion · camada gold
-            </p>
-            <h1 data-hero className="text-4xl font-bold tracking-tight md:text-6xl">
-              Indicadores do <span className="text-primary">Banco Central</span>
-            </h1>
-            <p data-hero className="mt-4 text-lg text-gray-600 dark:text-gray-300">
-              Meta Selic, IPCA e dólar PTAX desde 2020, com um agente que responde perguntas sobre os mesmos dados.
-            </p>
-            <div data-hero className="mt-5 flex flex-wrap gap-2 text-xs">
-              <Selo cor="bg-gold" texto={`IPCA até ${ultimoIpca ? mesAno(ultimoIpca.mes) : "…"}`} />
-              <Selo cor="bg-silver" texto={`Selic e dólar até ${dados ? data(dados.atual.selic_data) : "…"}`} />
-              <Selo cor="bg-primary" texto="Atualizado todo dia às 6h" />
+      <div data-hero-palco className="relative overflow-hidden bg-gradient-to-br from-primary/5 to-primary/10 pb-16 pt-10 dark:from-primary/10 dark:to-primary/5">
+        <div data-brilho="a" aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-primary/20 blur-3xl" />
+        <div data-brilho="b" aria-hidden="true" className="pointer-events-none absolute -right-16 top-40 h-72 w-72 rounded-full bg-gold/20 blur-3xl" />
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 grid items-center gap-8 md:grid-cols-[3fr_2fr]">
+            <div data-hero-texto>
+              <p data-hero className="mb-3 text-sm font-semibold uppercase tracking-widest text-primary">
+                Plataforma Medallion · camada gold
+              </p>
+              <h1 data-hero className="text-4xl font-bold tracking-tight md:text-6xl">
+                Indicadores do <span className="text-primary">Banco Central</span>
+              </h1>
+              <p data-hero className="mt-4 max-w-2xl text-lg text-gray-600 dark:text-gray-300">
+                Meta Selic, IPCA e dólar PTAX desde 2020, com um agente que responde perguntas sobre os mesmos dados.
+              </p>
+              <div data-hero className="mt-5 flex flex-wrap gap-2 text-xs">
+                <Selo cor="bg-gold" texto={`IPCA até ${ultimoIpca ? mesAno(ultimoIpca.mes) : "…"}`} />
+                <Selo cor="bg-silver" texto={`Selic e dólar até ${dados ? data(dados.atual.selic_data) : "…"}`} />
+                <Selo cor="bg-primary" texto="Atualizado todo dia às 6h" />
+              </div>
+              <a
+                data-hero
+                href="#chat"
+                className="mt-7 inline-flex items-center gap-2 rounded-md bg-primary-strong px-5 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-primary-stronger"
+              >
+                Perguntar ao agente <span aria-hidden="true">→</span>
+              </a>
+            </div>
+            <div data-hero-arte className="hidden md:block">
+              <Lottie src="/animations/grafico-crescendo.json" className="mx-auto aspect-square w-full max-w-sm" />
             </div>
           </div>
 
           {erro ? (
             <Erro mensagem={erro} onTentar={() => { setErro(null); setTentativa((t) => t + 1); }} />
           ) : !dados ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {[0, 1, 2, 3].map((i) => <KpiCarregando key={i} />)}
+            <div className="flex flex-col gap-6">
+              <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300" role="status">
+                <Lottie src="/animations/carregando.json" className="h-12 w-12" />
+                Consultando o SQL warehouse, pode levar alguns segundos…
+              </div>
+              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                {[0, 1, 2, 3].map((i) => <KpiCarregando key={i} />)}
+              </div>
             </div>
           ) : (
             <Kpis dados={dados} />
@@ -138,14 +188,31 @@ export function Painel() {
         </div>
       </div>
 
+      {dados && (
+        <Faixa
+          itens={[
+            `Selic ${pct(dados.atual.selic)} a.a.`,
+            `IPCA 12m ${pct(ultimoIpca?.ipca_12m)}`,
+            `Dólar ${reais(dados.atual.dolar)}`,
+            "Copom",
+            "SGS · Banco Central",
+          ]}
+        />
+      )}
+
       {recorte && (
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h2 className="text-3xl font-bold md:text-4xl">
-                A <span className="text-primary">série</span> completa
-              </h2>
-              <p className="mt-2 text-gray-600 dark:text-gray-300">Passe o mouse nos gráficos para ver cada valor.</p>
+            <div className="flex items-center gap-4">
+              <Lottie src="/animations/seta-crescimento.json" rolagem className="hidden h-20 w-20 shrink-0 sm:block" />
+              <div>
+                <h2 data-titulo className="overflow-hidden text-3xl font-bold md:text-4xl">
+                  <span data-palavra className="inline-block">A</span>{" "}
+                  <span data-palavra className="inline-block text-primary">série</span>{" "}
+                  <span data-palavra className="inline-block">completa</span>
+                </h2>
+                <p className="mt-2 text-gray-600 dark:text-gray-300">Passe o mouse nos gráficos para ver cada valor.</p>
+              </div>
             </div>
             <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Período dos gráficos">
               {PERIODOS.map((p) => (
@@ -165,8 +232,10 @@ export function Painel() {
             </div>
           </div>
 
-          <div data-grupo className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <Cartao
+              lado="esquerda"
+              altura={280}
               titulo="Selic acima da inflação"
               subtitulo="Meta Selic no fim do mês e IPCA acumulado em 12 meses, em %. A distância entre as linhas é o juro real."
             >
@@ -185,7 +254,7 @@ export function Painel() {
               </ResponsiveContainer>
             </Cartao>
 
-            <Cartao titulo="Dólar PTAX" subtitulo="Cotação de venda diária, em R$ por US$.">
+            <Cartao lado="direita" altura={280} arte="/animations/moeda.json" titulo="Dólar PTAX" subtitulo="Cotação de venda diária, em R$ por US$.">
               <ResponsiveContainer width="100%" height={280}>
                 <AreaChart data={recorte.dolar} margin={{ top: 24, right: 12, bottom: 0, left: 0 }}>
                   <defs>
@@ -204,6 +273,8 @@ export function Painel() {
             </Cartao>
 
             <Cartao
+              lado="baixo"
+              altura={260}
               titulo="IPCA mês a mês"
               subtitulo="Variação mensal, em %. Barras abaixo de zero são meses de deflação."
               className="lg:col-span-2"
@@ -304,19 +375,30 @@ function Erro({ mensagem, onTentar }: { mensagem: string; onTentar: () => void }
 }
 
 function Cartao({
-  titulo, subtitulo, className = "", children,
-}: { titulo: string; subtitulo: string; className?: string; children: React.ReactNode }) {
+  titulo, subtitulo, lado, arte, altura, className = "", children,
+}: {
+  titulo: string;
+  subtitulo: string;
+  lado: "esquerda" | "direita" | "baixo";
+  arte?: string;
+  altura: number;
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div data-reveal className={className}>
+    <div data-lado={lado} className={className}>
     <m.figure
       {...cardHover}
       className="h-full rounded-lg bg-white p-6 shadow-md transition-shadow hover:shadow-xl dark:bg-dark/50"
     >
-      <figcaption className="mb-4">
-        <h3 className="text-lg font-semibold">{titulo}</h3>
-        <p className="text-sm text-gray-600 dark:text-gray-300">{subtitulo}</p>
+      <figcaption className="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-semibold">{titulo}</h3>
+          <p className="text-sm text-gray-600 dark:text-gray-300">{subtitulo}</p>
+        </div>
+        {arte && <Lottie src={arte} className="h-12 w-12 shrink-0" />}
       </figcaption>
-      {children}
+      <AoVer altura={altura}>{children}</AoVer>
     </m.figure>
     </div>
   );

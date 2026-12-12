@@ -2,8 +2,10 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
-import { FaPaperPlane, FaRobot } from "react-icons/fa";
+import { FaPaperPlane } from "react-icons/fa";
 import { fadeInUp } from "@/lib/animacoes";
+import { MOTION, gsap, useGSAP } from "@/lib/gsap";
+import { Lottie } from "./Lottie";
 import type { Resposta } from "@/lib/genie";
 
 type Mensagem =
@@ -36,6 +38,26 @@ export function Chat() {
   const [conversa, setConversa] = useState<string | null>(null);
   const [usuario, setUsuario] = useState<string | null>(null);
   const fim = useRef<HTMLDivElement>(null);
+  const secao = useRef<HTMLElement>(null);
+
+  // On scroll: the title rises word by word, then the chat card grows into place.
+  useGSAP(
+    () => {
+      gsap.matchMedia().add(MOTION, () => {
+        gsap.fromTo(
+          "[data-palavra]",
+          { opacity: 0, yPercent: 100 },
+          { opacity: 1, yPercent: 0, duration: 0.8, ease: "power3.out", stagger: 0.1, scrollTrigger: { trigger: "[data-titulo]", start: "top 85%", once: true } },
+        );
+        gsap.fromTo(
+          "[data-cartao-chat]",
+          { opacity: 0.3, scale: 0.92, y: 60 },
+          { opacity: 1, scale: 1, y: 0, ease: "none", scrollTrigger: { trigger: "[data-cartao-chat]", start: "top 95%", end: "top 55%", scrub: 0.6 } },
+        );
+      });
+    },
+    { scope: secao },
+  );
 
   useEffect(() => {
     fetch("/api/whoami")
@@ -44,8 +66,9 @@ export function Chat() {
       .catch(() => setUsuario(null));
   }, []);
 
+  // Follow the conversation, but never scroll the page on load (no messages yet).
   useEffect(() => {
-    fim.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    if (mensagens.length > 0) fim.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [mensagens]);
 
   const atualizar = (id: string, resposta: Resposta) =>
@@ -90,14 +113,14 @@ export function Chat() {
   }
 
   return (
-    <section id="chat" aria-label="Chat com o agente" className="bg-gradient-to-br from-primary/5 to-primary/10 py-20 dark:from-primary/10 dark:to-primary/5">
+    <section ref={secao} id="chat" aria-label="Chat com o agente" className="relative overflow-hidden bg-gradient-to-br from-primary/5 to-primary/10 py-20 dark:from-primary/10 dark:to-primary/5">
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 text-center">
-          <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
-            <FaRobot aria-hidden="true" className="h-6 w-6 text-primary" />
-          </div>
-          <h2 className="text-3xl font-bold md:text-5xl">
-            Pergunte ao <span className="text-primary">agente</span>
+          <Lottie src="/animations/robo.json" className="mx-auto mb-2 h-28 w-28" />
+          <h2 data-titulo className="overflow-hidden text-3xl font-bold md:text-5xl">
+            <span data-palavra className="inline-block">Pergunte</span>{" "}
+            <span data-palavra className="inline-block">ao</span>{" "}
+            <span data-palavra className="inline-block text-primary">agente</span>
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-gray-600 dark:text-gray-300">
             O agente &ldquo;Indicadores do Banco Central&rdquo; responde em português consultando as mesmas tabelas do painel.
@@ -107,7 +130,7 @@ export function Chat() {
           </p>
         </div>
 
-        <div className="rounded-lg bg-white p-4 shadow-md sm:p-6 dark:bg-dark/50">
+        <div data-cartao-chat className="rounded-lg bg-white p-4 shadow-md sm:p-6 dark:bg-dark/50">
           <AnimatePresence initial={false}>
             {mensagens.length === 0 && (
               <m.div key="sugestoes" {...fadeInUp} exit={{ opacity: 0, y: -10 }} className="flex flex-col gap-3 pb-4">
@@ -217,7 +240,7 @@ function RespostaAgente({ resposta, onSugestao, ocupado }: { resposta: Resposta;
       {resposta.texto ? <TextoFormatado texto={resposta.texto} /> : <p className="text-gray-500 dark:text-gray-400">O agente não trouxe texto, só o resultado abaixo.</p>}
 
       {resposta.colunas.length > 0 && (
-        <div className="max-h-72 overflow-auto rounded-lg border border-gray-200 dark:border-gray-700">
+        <div data-lenis-prevent className="max-h-72 overflow-auto rounded-lg border border-gray-200 dark:border-gray-700">
           <table className="w-full text-left text-xs">
             <thead className="sticky top-0 bg-gray-100 dark:bg-gray-800">
               <tr>{resposta.colunas.map((c) => <th key={c} className="px-3 py-2 font-medium">{c}</th>)}</tr>
