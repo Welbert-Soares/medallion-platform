@@ -8,6 +8,8 @@ gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 /** With "reduce motion" on, nothing matches and content stays in its static final state. */
 export const MOTION = "(prefers-reduced-motion: no-preference)";
+/** Desktop without "reduce motion": smooth scroll and the heavier scrubbed effects. */
+export const DESKTOP = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
 
 /** Reveals the targets once, when the trigger enters the screen (same easing as the portfolio). */
 export function reveal(targets: gsap.TweenTarget, trigger: Element, { y = 40, ...vars }: gsap.TweenVars = {}) {
