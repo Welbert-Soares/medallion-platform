@@ -27,7 +27,9 @@ the overview, the job diagram and the `make` targets.
   32-hex and every id list sorted by id (`tests/test_genie_spaces.py`). Validate new SQL on real
   data first.
 - `apps/indicadores-bcb/` — Databricks App (Next.js + Tailwind): BCB KPIs/charts + chat with the Genie
-  Agent, declared in the bundle (`apps`). CI lints and builds it.
+  Agent, declared in the bundle (`apps`). CI lints and builds it. The same code runs as an open
+  site on Vercel (`NEXT_PUBLIC_SITE_PUBLICO=1`, SP `site-indicadores-bcb`, limits in `lib/limites.ts`);
+  that SP's SELECT comes from dbt `grants` on the BCB marts, which must keep listing both SPs.
 - `tests/` — pytest; in-memory port fakes in `tests/fakes/`.
 
 ## Rules that are easy to break
