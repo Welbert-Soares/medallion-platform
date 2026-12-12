@@ -51,6 +51,10 @@ models:
         +schema: weather
         +tags: ["weather"]
         +databricks_tags: {project: bronze_weather}
+      wikidata:
+        +schema: wikidata
+        +tags: ["wikidata"]
+        +databricks_tags: {project: bronze_wikidata}
 
     silver:
       +database: medallion_silver
@@ -66,6 +70,10 @@ models:
         +schema: weather
         +tags: ["weather"]
         +databricks_tags: {project: silver_weather}
+      wikidata:
+        +schema: wikidata
+        +tags: ["wikidata"]
+        +databricks_tags: {project: silver_wikidata}
 
     gold:
       +database: medallion_gold
@@ -82,3 +90,7 @@ models:
         +schema: weather
         +tags: ["weather"]
         +databricks_tags: {project: gold_weather}
+      wikidata:
+        +schema: wikidata
+        +tags: ["wikidata"]
+        +databricks_tags: {project: gold_wikidata}

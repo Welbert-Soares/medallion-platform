@@ -68,3 +68,5 @@ source_systems:
     comment: "Orders — demo PostgreSQL"
   - name: bcb
     comment: "Banco Central do Brasil — séries temporais do SGS (Selic, dólar PTAX, IPCA)"
+  - name: wikidata
+    comment: "Wikidata (SPARQL) — protagonistas da história, pessoas ligadas, trajetória e legado"

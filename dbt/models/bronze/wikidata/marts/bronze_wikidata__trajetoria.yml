@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: bronze_wikidata__trajetoria
+    description: "Declarações do Wikidata sobre cada protagonista, uma por linha, tipadas e sem duplicatas."
+    columns:
+      - name: declaracao_id
+        description: "Id da declaração no Wikidata (Q7251-...)."
+        data_tests:
+          - not_null
+          - unique
+      - name: protagonista_id
+        description: "QID do protagonista."
+        data_tests:
+          - not_null
+      - name: propriedade_id
+        description: "Propriedade do Wikidata (P69 formação, P108 empregador, P166 prêmio...)."
+        data_tests:
+          - not_null
+      - name: propriedade_nome
+        description: "Nome da propriedade em português."
+      - name: valor_id
+        description: "QID do valor da declaração (a universidade, o prêmio, a obra...)."
+      - name: valor_nome
+        description: "Nome do valor em português (inglês se não houver)."
+      - name: valor_descricao
+        description: "Descrição curta do valor."
+      - name: data_inicio
+        description: "Início (qualificador P580)."
+      - name: data_fim
+        description: "Fim (qualificador P582)."
+      - name: data_pontual
+        description: "Data pontual (qualificador P585), por exemplo a de um prêmio."
+      - name: data_obra
+        description: "Para obras (P800): data de descoberta, criação ou publicação da obra."
+      - name: etl_created_date
+        description: "Data de criação do registro no bronze."
+      - name: etl_updated_date
+        description: "Data da última atualização do registro no bronze."

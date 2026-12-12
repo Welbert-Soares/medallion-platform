@@ -1,0 +1,33 @@
+version: 2
+
+models:
+  - name: bronze_wikidata__legado
+    description: "Itens do Wikidata que levam o nome de um protagonista, tipados e sem duplicatas."
+    columns:
+      - name: legado_id
+        description: "Chave: protagonista e item (Q7251|Q163310)."
+        data_tests:
+          - not_null
+          - unique
+      - name: protagonista_id
+        description: "QID do protagonista homenageado."
+        data_tests:
+          - not_null
+      - name: item_id
+        description: "QID do item."
+        data_tests:
+          - not_null
+      - name: nome
+        description: "Nome do item em português (inglês se não houver)."
+      - name: descricao
+        description: "Descrição curta do item."
+      - name: tipos
+        description: "O que o item é (conceito, prêmio, edifício...), separado por vírgula."
+      - name: data_referencia
+        description: "Data de criação, descoberta ou publicação do item."
+      - name: artigo_wikipedia_pt
+        description: "URL do artigo na Wikipédia em português."
+      - name: etl_created_date
+        description: "Data de criação do registro no bronze."
+      - name: etl_updated_date
+        description: "Data da última atualização do registro no bronze."

@@ -81,7 +81,7 @@ def test_api_ingestion_row():
         "source_data_key": "hourly", "source_window_start_param": "start_date",
         "source_window_end_param": "end_date", "source_window_start_date": date(2026, 1, 1),
         "source_window_lag_days": 5, "source_window_lookback_days": 0,
-        "source_window_date_format": "%Y-%m-%d", "synced_at": NOW,
+        "source_window_date_format": "%Y-%m-%d", "source_fingerprint": False, "synced_at": NOW,
     }
 
 
@@ -91,6 +91,14 @@ def test_no_data_http_codes_are_mirrored_as_json():
     row = rows_by_name(synced(config(api)))["weather_sao_paulo"]
 
     assert row["source_no_data_http_codes"] == "[404]"
+
+
+def test_headers_are_mirrored_as_json():
+    api = {**API, "source": {**API["source"], "headers": {"User-Agent": "medallion/1.0"}}}
+
+    row = rows_by_name(synced(config(api)))["weather_sao_paulo"]
+
+    assert row["source_headers"] == '{"User-Agent": "medallion/1.0"}'
 
 
 def test_csv_sql_and_table_rows():

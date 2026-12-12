@@ -5,7 +5,12 @@ from datetime import date
 import pytest
 
 from medallion.controller.config import ApiSource
-from medallion.ingestion.api import HttpStatusError, fetch_records, flatten_response
+from medallion.ingestion.api import (
+    HttpStatusError,
+    fetch_records,
+    flatten_response,
+    records_fingerprint,
+)
 from medallion.ingestion.window import DateWindow
 
 
@@ -13,9 +18,11 @@ class FakeHttp:
     def __init__(self, payload):
         self.payload = payload
         self.calls: list[tuple[str, dict]] = []
+        self.headers: list[dict] = []
 
-    def get(self, url, params):
+    def get(self, url, params, headers):
         self.calls.append((url, dict(params)))
+        self.headers.append(dict(headers))
         return self.payload
 
 
@@ -82,7 +89,7 @@ class FailingHttp:
     def __init__(self, status):
         self.status = status
 
-    def get(self, url, params):
+    def get(self, url, params, headers):
         raise HttpStatusError(self.status, url)
 
 
@@ -109,3 +116,56 @@ def test_other_http_errors_still_fail():
         fetch_records(SGS, window, FailingHttp(500))
     with pytest.raises(HttpStatusError):
         fetch_records(ARCHIVE, window, FailingHttp(404))  # 404 not declared there
+
+
+SPARQL = ApiSource.model_validate({
+    "type": "api", "url": "https://query.wikidata.org/sparql",
+    "params": {"format": "json", "query": "SELECT ?pessoa ?morte WHERE { }"},
+    "headers": {"User-Agent": "medallion-platform/1.0"},
+    "flatten_method": "sparql", "fingerprint": True})
+BINDINGS = {
+    "head": {"vars": ["pessoa", "morte"]},
+    "results": {"bindings": [
+        {"pessoa": {"type": "uri", "value": "http://www.wikidata.org/entity/Q7251"},
+         "morte": {"type": "literal", "value": "1954-06-07T00:00:00Z"}},
+        {"pessoa": {"type": "uri", "value": "http://www.wikidata.org/entity/Q92741"}},
+    ]},
+}
+
+
+def test_sparql_bindings_become_records_with_every_variable_as_text():
+    http = FakeHttp(BINDINGS)
+
+    records = fetch_records(SPARQL, None, http)
+
+    assert records == [
+        {"pessoa": "http://www.wikidata.org/entity/Q7251", "morte": "1954-06-07T00:00:00Z"},
+        {"pessoa": "http://www.wikidata.org/entity/Q92741", "morte": None},
+    ]
+    assert http.calls[0][1] == dict(SPARQL.params)
+
+
+def test_declared_headers_are_sent():
+    http = FakeHttp(BINDINGS)
+
+    fetch_records(SPARQL, None, http)
+
+    assert http.headers == [{"User-Agent": "medallion-platform/1.0"}]
+
+
+def test_fingerprint_ignores_record_order_but_not_content():
+    a, b = {"x": "1"}, {"x": "2"}
+
+    assert records_fingerprint([a, b]) == records_fingerprint([b, a])
+    assert records_fingerprint([a, b]) != records_fingerprint([a, {"x": "3"}])
+    assert records_fingerprint([a]).startswith("sha256:")
+
+
+def test_fingerprint_cannot_be_combined_with_a_window():
+    with pytest.raises(ValueError, match="fingerprint"):
+        ApiSource.model_validate({**SGS.model_dump(), "fingerprint": True})
+
+
+def test_sparql_takes_no_data_key():
+    with pytest.raises(ValueError, match="data_key"):
+        ApiSource.model_validate({**SPARQL.model_dump(), "data_key": "results"})

@@ -153,11 +153,27 @@ class ApiSource(_Model):
     type: Literal["api"]
     url: NonEmpty
     params: dict[str, ParamValue] = {}
-    flatten_method: Literal["default", "zip_arrays", "json_normalize"] = "default"
+    # Sent with every request, e.g. the User-Agent a public API asks of automated clients.
+    # Never a credential: headers are mirrored to the ingestions table.
+    headers: dict[str, NonEmpty] = {}
+    # sparql: a SPARQL 1.1 JSON result ({"head": {"vars"}, "results": {"bindings"}}), one record
+    # per binding with every variable as text (None when unbound).
+    flatten_method: Literal["default", "zip_arrays", "json_normalize", "sparql"] = "default"
     data_key: str | None = None
     window: ApiWindow | None = None
     # HTTP codes the API answers with when a window holds no data (e.g. 404): read as no records.
     no_data_http_codes: tuple[int, ...] = ()
+    # Snapshot only: the records' hash becomes the Watermark, and a Run whose response hashes the
+    # same is skipped, so an unchanged snapshot is not appended to Raw again.
+    fingerprint: bool = False
+
+    @model_validator(mode="after")
+    def _check(self):
+        if self.fingerprint and self.window:
+            raise ValueError("fingerprint is for snapshots: it cannot be combined with a window")
+        if self.flatten_method == "sparql" and self.data_key:
+            raise ValueError("flatten_method sparql reads results.bindings: drop data_key")
+        return self
 
 
 class CsvSource(_Model):
