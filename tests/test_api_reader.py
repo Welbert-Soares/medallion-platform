@@ -217,3 +217,13 @@ def test_the_refusal_reason_is_part_of_the_error():
 
     assert str(error) == ("HTTP 429 from https://query.wikidata.org/sparql: Too many requests. "
                           "Please comply with the User-Agent policy")
+
+
+def test_a_long_refusal_keeps_its_start_and_its_end():
+    body = "SPARQL-QUERY: queryStr=SELECT " + "?x " * 500 + "java.util.concurrent.TimeoutException"
+
+    message = str(HttpStatusError(500, "u", detail=body))
+
+    assert message.startswith("HTTP 500 from u: SPARQL-QUERY: queryStr=SELECT")
+    assert message.endswith("java.util.concurrent.TimeoutException")
+    assert len(message) < 600

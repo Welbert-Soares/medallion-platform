@@ -36,27 +36,34 @@ ingestions:
             (GROUP_CONCAT(DISTINCT ?ocupacao_; separator=", ") AS ?ocupacoes)
             (SAMPLE(?artigo_pt_) AS ?artigo_pt) (SAMPLE(?artigo_en_) AS ?artigo_en)
           WHERE {
-            VALUES ?protagonista { wd:Q7251 }
+            # Primeiro as pessoas (subconsulta pequena), depois os atributos de cada uma. Juntar
+            # "é humano" (P31 Q5, milhões de itens) direto com o UNION estourava os 60 s (HTTP 500).
             {
-              # Um bloco do UNION não enxerga o VALUES de fora: repita aqui a mesma lista.
-              VALUES ?protagonista { wd:Q7251 }
-              BIND(?protagonista AS ?pessoa)
-              BIND("protagonista" AS ?relacao)
-            } UNION {
-              VALUES (?prop ?relacao) {
-                (wdt:P184 "orientador_doutorado") (wdt:P1066 "professor") (wdt:P185 "orientando_doutorado")
-                (wdt:P802 "aluno") (wdt:P737 "influenciado_por") (wdt:P1327 "parceiro")
-                (wdt:P3342 "pessoa_significativa") (wdt:P22 "pai") (wdt:P25 "mae")
-                (wdt:P3373 "irmao") (wdt:P26 "conjuge")
+              SELECT DISTINCT ?protagonista ?pessoa ?relacao WHERE {
+                VALUES ?protagonista { wd:Q7251 }
+                {
+                  # Um bloco do UNION não enxerga o VALUES de fora: repita aqui a mesma lista.
+                  VALUES ?protagonista { wd:Q7251 }
+                  BIND(?protagonista AS ?pessoa)
+                  BIND("protagonista" AS ?relacao)
+                }
+                UNION { ?protagonista wdt:P184 ?pessoa . BIND("orientador_doutorado" AS ?relacao) }
+                UNION { ?protagonista wdt:P1066 ?pessoa . BIND("professor" AS ?relacao) }
+                UNION { ?protagonista wdt:P185 ?pessoa . BIND("orientando_doutorado" AS ?relacao) }
+                UNION { ?pessoa wdt:P184 ?protagonista . BIND("orientando_doutorado" AS ?relacao) }
+                UNION { ?protagonista wdt:P802 ?pessoa . BIND("aluno" AS ?relacao) }
+                UNION { ?pessoa wdt:P1066 ?protagonista . BIND("aluno" AS ?relacao) }
+                UNION { ?protagonista wdt:P737 ?pessoa . BIND("influenciado_por" AS ?relacao) }
+                UNION { ?pessoa wdt:P737 ?protagonista . BIND("influenciou" AS ?relacao) }
+                UNION { ?protagonista wdt:P1327 ?pessoa . BIND("parceiro" AS ?relacao) }
+                UNION { ?protagonista wdt:P3342 ?pessoa . BIND("pessoa_significativa" AS ?relacao) }
+                UNION { ?protagonista wdt:P22 ?pessoa . BIND("pai" AS ?relacao) }
+                UNION { ?protagonista wdt:P25 ?pessoa . BIND("mae" AS ?relacao) }
+                UNION { ?protagonista wdt:P3373 ?pessoa . BIND("irmao" AS ?relacao) }
+                UNION { ?protagonista wdt:P26 ?pessoa . BIND("conjuge" AS ?relacao) }
               }
-              ?protagonista ?prop ?pessoa .
-            } UNION {
-              VALUES (?prop ?relacao) {
-                (wdt:P737 "influenciou") (wdt:P184 "orientando_doutorado") (wdt:P1066 "aluno")
-              }
-              ?pessoa ?prop ?protagonista .
             }
-            ?pessoa wdt:P31 wd:Q5 .
+            FILTER EXISTS { ?pessoa wdt:P31 wd:Q5 }
             OPTIONAL { ?pessoa wdt:P569 ?nascimento_ }
             OPTIONAL { ?pessoa wdt:P570 ?morte_ }
             OPTIONAL { ?pessoa wdt:P19 ?ln }
