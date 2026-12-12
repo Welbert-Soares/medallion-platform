@@ -9,6 +9,7 @@ from medallion.ingestion.api import (
     HttpStatusError,
     fetch_records,
     flatten_response,
+    get_with_retry,
     records_fingerprint,
 )
 from medallion.ingestion.window import DateWindow
@@ -169,3 +170,50 @@ def test_fingerprint_cannot_be_combined_with_a_window():
 def test_sparql_takes_no_data_key():
     with pytest.raises(ValueError, match="data_key"):
         ApiSource.model_validate({**SPARQL.model_dump(), "data_key": "results"})
+
+
+class FlakyHttp:
+    """Refuses the first calls with the given errors, then answers."""
+
+    def __init__(self, *errors):
+        self.errors = list(errors)
+        self.calls = 0
+
+    def get(self, url, params, headers):
+        self.calls += 1
+        if self.errors:
+            raise self.errors.pop(0)
+        return {"ok": True}
+
+
+def test_a_refused_call_is_retried_after_the_wait_the_server_asks():
+    waits: list[float] = []
+    http = FlakyHttp(HttpStatusError(429, "u", retry_after=30), HttpStatusError(503, "u"))
+
+    assert get_with_retry(http, "u", {}, {}, sleep=waits.append) == {"ok": True}
+    assert (http.calls, waits) == (3, [30, 20])
+
+
+def test_retries_give_up_after_the_last_attempt():
+    waits: list[float] = []
+    http = FlakyHttp(*(HttpStatusError(429, "u", retry_after=999) for _ in range(4)))
+
+    with pytest.raises(HttpStatusError):
+        get_with_retry(http, "u", {}, {}, attempts=4, sleep=waits.append)
+    assert (http.calls, waits) == (4, [120, 120, 120])
+
+
+def test_a_client_error_is_not_retried():
+    http = FlakyHttp(HttpStatusError(400, "u"))
+
+    with pytest.raises(HttpStatusError):
+        get_with_retry(http, "u", {}, {}, sleep=lambda s: None)
+    assert http.calls == 1
+
+
+def test_the_refusal_reason_is_part_of_the_error():
+    error = HttpStatusError(429, "https://query.wikidata.org/sparql",
+                            detail="Too many requests.\n Please comply with the User-Agent policy")
+
+    assert str(error) == ("HTTP 429 from https://query.wikidata.org/sparql: Too many requests. "
+                          "Please comply with the User-Agent policy")
