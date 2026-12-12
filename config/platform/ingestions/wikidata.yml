@@ -36,8 +36,10 @@ ingestions:
             (GROUP_CONCAT(DISTINCT ?ocupacao_; separator=", ") AS ?ocupacoes)
             (SAMPLE(?artigo_pt_) AS ?artigo_pt) (SAMPLE(?artigo_en_) AS ?artigo_en)
           WHERE {
-            # Primeiro as pessoas (subconsulta pequena), depois os atributos de cada uma. Juntar
-            # "é humano" (P31 Q5, milhões de itens) direto com o UNION estourava os 60 s (HTTP 500).
+            # Primeiro as pessoas (subconsulta pequena), depois os atributos de cada uma, na ordem
+            # escrita: o otimizador do Blazegraph reordenava os padrões e começava pelos grandes
+            # ("é humano", P31 Q5, milhões de itens), estourando os 60 s do serviço (HTTP 500).
+            hint:Query hint:optimizer "None" .
             {
               SELECT DISTINCT ?protagonista ?pessoa ?relacao WHERE {
                 VALUES ?protagonista { wd:Q7251 }

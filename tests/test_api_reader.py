@@ -219,11 +219,16 @@ def test_the_refusal_reason_is_part_of_the_error():
                           "Please comply with the User-Agent policy")
 
 
-def test_a_long_refusal_keeps_its_start_and_its_end():
-    body = "SPARQL-QUERY: queryStr=SELECT " + "?x " * 500 + "java.util.concurrent.TimeoutException"
+def test_a_java_stack_trace_is_reduced_to_its_root_cause():
+    body = ("SPARQL-QUERY: queryStr=SELECT ?x WHERE { }\n"
+            "java.util.concurrent.ExecutionException: java.lang.RuntimeException: wrapped\n"
+            "\tat com.bigdata.rdf.sail.webapp.QueryServlet.doSparqlQuery(QueryServlet.java:653)\n"
+            "Caused by: com.bigdata.bop.engine.QueryTimeoutException: Query deadline is expired.\n"
+            "\tat org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:765)\n")
 
-    message = str(HttpStatusError(500, "u", detail=body))
+    assert str(HttpStatusError(500, "u", detail=body)) == (
+        "HTTP 500 from u: com.bigdata.bop.engine.QueryTimeoutException: Query deadline is expired.")
 
-    assert message.startswith("HTTP 500 from u: SPARQL-QUERY: queryStr=SELECT")
-    assert message.endswith("java.util.concurrent.TimeoutException")
-    assert len(message) < 600
+
+def test_a_long_reason_is_cut():
+    assert len(str(HttpStatusError(500, "u", detail="x" * 5000))) < 450

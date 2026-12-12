@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import time
 import urllib.error
 import urllib.parse
@@ -24,10 +25,7 @@ class HttpStatusError(Exception):
         self.retry_after = retry_after  # seconds, from the Retry-After header
         message = f"HTTP {status} from {url}"
         if detail:  # the body: APIs say there why they refused
-            text = " ".join(detail.split())
-            # Some put the reason last, after echoing the request (Wikidata: the query, then the
-            # Java exception), so a long body keeps its start and its end.
-            message += f": {text if len(text) <= 500 else text[:150] + ' … ' + text[-350:]}"
+            message += f": {_reason(detail)}"
         super().__init__(message)
 
 
@@ -117,6 +115,16 @@ def _normalize(record: Mapping, prefix: str = "") -> dict:
         else:
             flat[name] = value
     return flat
+
+
+def _reason(body: str) -> str:
+    """A short reason from an error body. A Java stack trace (Wikidata echoes the query, then
+    the trace) is reduced to its root cause, the last 'Caused by:' or else the first exception."""
+    causes = re.findall(r"Caused by: ([^\n]+)", body)
+    exceptions = re.findall(r"\b((?:[a-z]\w*\.)+\w*(?:Exception|Error)\b[^\n]*)", body)
+    found = causes[-1] if causes else exceptions[0] if exceptions else None
+    text = " ".join((found or body).split())
+    return text if len(text) <= 400 else text[:400] + " …"
 
 
 def _seconds(value: str | None) -> float | None:
