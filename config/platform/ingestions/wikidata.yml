@@ -8,7 +8,8 @@ source_system: wikidata
 # Para adicionar um protagonista, acrescente o QID dele a todo VALUES ?protagonista abaixo
 # (hoje: wd:Q7251, Alan Turing).
 #
-# A política da Wikimedia pede um User-Agent próprio de clientes automatizados; este é genérico.
+# A política da Wikimedia exige um User-Agent com contato (aqui, o repositório público); sem ele
+# o serviço responde HTTP 429.
 # O limite do serviço é 60 s por consulta: mantenha cada uma focada nos protagonistas.
 
 ingestions:
@@ -20,7 +21,7 @@ ingestions:
       type: api
       url: "https://query.wikidata.org/sparql"
       headers:
-        User-Agent: "medallion-platform/1.0 (educational data pipeline; python-urllib)"
+        User-Agent: "medallion-platform/1.0 (https://github.com/Welbert-Soares/medallion-platform) python-urllib"
         Accept: "application/sparql-results+json"
       flatten_method: sparql
       fingerprint: true
@@ -81,7 +82,7 @@ ingestions:
       type: api
       url: "https://query.wikidata.org/sparql"
       headers:
-        User-Agent: "medallion-platform/1.0 (educational data pipeline; python-urllib)"
+        User-Agent: "medallion-platform/1.0 (https://github.com/Welbert-Soares/medallion-platform) python-urllib"
         Accept: "application/sparql-results+json"
       flatten_method: sparql
       fingerprint: true
@@ -127,7 +128,7 @@ ingestions:
       type: api
       url: "https://query.wikidata.org/sparql"
       headers:
-        User-Agent: "medallion-platform/1.0 (educational data pipeline; python-urllib)"
+        User-Agent: "medallion-platform/1.0 (https://github.com/Welbert-Soares/medallion-platform) python-urllib"
         Accept: "application/sparql-results+json"
       flatten_method: sparql
       fingerprint: true

@@ -2,20 +2,30 @@
 
 import hashlib
 import json
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any, Protocol
 
 from medallion.controller.config.model import ApiSource
 from medallion.ingestion.window import DateWindow
 
 
+# Statuses that mean "slow down" or "try again later" rather than "this request is wrong".
+RETRYABLE_STATUSES = frozenset({429, 502, 503, 504})
+
+
 class HttpStatusError(Exception):
-    def __init__(self, status: int, url: str):
+    def __init__(self, status: int, url: str, retry_after: float | None = None,
+                 detail: str | None = None):
         self.status = status
-        super().__init__(f"HTTP {status} from {url}")
+        self.retry_after = retry_after  # seconds, from the Retry-After header
+        message = f"HTTP {status} from {url}"
+        if detail:  # the start of the body: APIs say there why they refused
+            message += f": {' '.join(detail.split())[:300]}"
+        super().__init__(message)
 
 
 class HttpJson(Protocol):
@@ -35,7 +45,24 @@ class UrllibHttpJson:
             with urllib.request.urlopen(request, timeout=self.timeout) as response:
                 return json.load(response)
         except urllib.error.HTTPError as e:
-            raise HttpStatusError(e.code, url) from e
+            raise HttpStatusError(e.code, url, _seconds(e.headers.get("Retry-After")),
+                                  _body_start(e)) from e
+
+
+def get_with_retry(http: HttpJson, url: str, params: Mapping[str, object],
+                   headers: Mapping[str, str], *, attempts: int = 4,
+                   sleep: Callable[[float], None] = time.sleep) -> Any:
+    """Retry a refused or overloaded call (429, 5xx gateway), waiting what the server asks in
+    Retry-After or else 10 s, 20 s, 40 s; at most 120 s per wait. Other errors are raised."""
+    for attempt in range(1, attempts + 1):
+        try:
+            return http.get(url, params, headers)
+        except HttpStatusError as e:
+            if e.status not in RETRYABLE_STATUSES or attempt == attempts:
+                raise
+            sleep(min(e.retry_after if e.retry_after is not None else 10 * 2 ** (attempt - 1),
+                      120))
+    raise AssertionError("unreachable")
 
 
 def request_params(source: ApiSource, window: DateWindow | None) -> dict[str, object]:
@@ -48,7 +75,8 @@ def request_params(source: ApiSource, window: DateWindow | None) -> dict[str, ob
 
 def fetch_records(source: ApiSource, window: DateWindow | None, http: HttpJson) -> list[dict]:
     try:
-        payload = http.get(source.url, request_params(source, window), source.headers)
+        payload = get_with_retry(http, source.url, request_params(source, window),
+                                 source.headers)
     except HttpStatusError as e:
         if e.status in source.no_data_http_codes:
             return []
@@ -86,6 +114,20 @@ def _normalize(record: Mapping, prefix: str = "") -> dict:
         else:
             flat[name] = value
     return flat
+
+
+def _seconds(value: str | None) -> float | None:
+    try:
+        return float(value) if value is not None else None
+    except ValueError:  # an HTTP date instead of seconds
+        return None
+
+
+def _body_start(error: urllib.error.HTTPError) -> str | None:
+    try:
+        return error.read(2000).decode("utf-8", "replace") or None
+    except Exception:
+        return None
 
 
 def _param(value: object) -> object:
