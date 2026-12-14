@@ -214,3 +214,10 @@ resources:
           level: CAN_RUN
         - service_principal_name: 16a27c15-82a8-4bdb-8ee8-42b8ac58f1f2
           level: CAN_RUN
+    historia_turing:
+      title: Converse com Alan Turing
+      description: >-
+        Alan Turing, o pai da computação, responde em português e na primeira pessoa sobre a
+        própria vida, obras, mestres, alunos e legado, a partir do Wikidata (Source System wikidata).
+      warehouse_id: ${var.warehouse_id}
+      file_path: genie/historia_turing.geniespace.json

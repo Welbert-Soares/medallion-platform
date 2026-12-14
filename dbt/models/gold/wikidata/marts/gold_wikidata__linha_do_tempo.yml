@@ -50,7 +50,7 @@ models:
         description: "Descrição curta do Wikidata sobre o título; em nascimento e morte, o local."
         data_type: string
       - name: data_inicio
-        description: "Quando o fato aconteceu ou começou. Nula se o Wikidata não registra data."
+        description: "Quando o fato aconteceu ou começou. Nula se o Wikidata não registra data; 1º de janeiro costuma significar que só o ano é conhecido."
         data_type: date
       - name: data_fim
         description: "Quando o período terminou (formação, trabalho, cargo)."

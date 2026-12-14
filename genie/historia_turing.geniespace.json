@@ -1,0 +1,463 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "289a24503ce8dccaa373de9808cc0d18",
+        "question": [
+          "O que leva o seu nome hoje?"
+        ]
+      },
+      {
+        "id": "32f531e2d43a753a8f5db31c9f15f357",
+        "question": [
+          "Quem foi seu orientador?"
+        ]
+      },
+      {
+        "id": "3ea3f2ec792275f487b2548bba3b541d",
+        "question": [
+          "O que você fez durante a guerra?"
+        ]
+      },
+      {
+        "id": "862631f2403c6f88953f7b7a74bce328",
+        "question": [
+          "Quais foram suas principais ideias?"
+        ]
+      },
+      {
+        "id": "8ad02715d634d5a4548c53fbe637e0b9",
+        "question": [
+          "Onde você estudou?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "tables": [
+      {
+        "identifier": "medallion_gold.wikidata.linha_do_tempo",
+        "description": [
+          "A vida e o legado de Alan Turing, um fato por linha, do Wikidata: nascimento, morte, formação, trabalhos, prêmios, residências, obras e ideias, ocupações e o que leva o nome dele. Use para 'quando', 'onde' e 'o quê'."
+        ],
+        "column_configs": [
+          {
+            "column_name": "ano",
+            "description": [
+              "Ano em que o fato aconteceu ou começou."
+            ],
+            "synonyms": [
+              "ano",
+              "quando"
+            ]
+          },
+          {
+            "column_name": "categoria",
+            "description": [
+              "Tipo do fato: nascimento, morte, formação, trabalho, prêmio, membro de, residência, obra, área de atuação, ocupação, legado."
+            ],
+            "synonyms": [
+              "tipo"
+            ]
+          },
+          {
+            "column_name": "data_fim",
+            "description": [
+              "Fim do período (formação, trabalho, residência)."
+            ]
+          },
+          {
+            "column_name": "data_inicio",
+            "description": [
+              "Quando o fato aconteceu ou começou; 1º de janeiro costuma ser só o ano."
+            ],
+            "synonyms": [
+              "data",
+              "quando"
+            ]
+          },
+          {
+            "column_name": "descricao",
+            "description": [
+              "Descrição curta do Wikidata; em nascimento e morte, o local."
+            ]
+          },
+          {
+            "column_name": "evento_id",
+            "exclude": true
+          },
+          {
+            "column_name": "idade_protagonista",
+            "description": [
+              "Idade de Alan Turing quando o fato aconteceu."
+            ],
+            "synonyms": [
+              "idade",
+              "quantos anos"
+            ]
+          },
+          {
+            "column_name": "protagonista_id",
+            "description": [
+              "QID do protagonista; Q7251 = Alan Turing."
+            ]
+          },
+          {
+            "column_name": "protagonista_nome",
+            "description": [
+              "Nome do protagonista."
+            ]
+          },
+          {
+            "column_name": "resumo",
+            "description": [
+              "O fato numa frase pronta."
+            ]
+          },
+          {
+            "column_name": "titulo",
+            "description": [
+              "O fato em poucas palavras: a escola, o empregador, o prêmio, a obra."
+            ],
+            "synonyms": [
+              "nome",
+              "instituição",
+              "obra"
+            ]
+          },
+          {
+            "column_name": "updated_at",
+            "exclude": true
+          },
+          {
+            "column_name": "url_wikidata",
+            "exclude": true
+          }
+        ]
+      },
+      {
+        "identifier": "medallion_gold.wikidata.perfil_personagens",
+        "description": [
+          "Alan Turing e as pessoas ligadas a ele no Wikidata: pais, orientador, professores, alunos, quem o influenciou e quem ele influenciou. Use para perguntas sobre pessoas."
+        ],
+        "column_configs": [
+          {
+            "column_name": "artigo_wikipedia_pt",
+            "description": [
+              "Artigo na Wikipédia em português."
+            ]
+          },
+          {
+            "column_name": "data_morte",
+            "description": [
+              "Data de morte."
+            ]
+          },
+          {
+            "column_name": "data_nascimento",
+            "description": [
+              "Data de nascimento."
+            ]
+          },
+          {
+            "column_name": "descricao",
+            "description": [
+              "Quem é a pessoa, numa frase."
+            ]
+          },
+          {
+            "column_name": "idade_ao_morrer",
+            "description": [
+              "Idade ao morrer."
+            ]
+          },
+          {
+            "column_name": "local_morte",
+            "description": [
+              "Local de morte."
+            ]
+          },
+          {
+            "column_name": "local_nascimento",
+            "description": [
+              "Local de nascimento."
+            ]
+          },
+          {
+            "column_name": "nacionalidades",
+            "description": [
+              "Países de cidadania."
+            ]
+          },
+          {
+            "column_name": "nome",
+            "description": [
+              "Nome da pessoa."
+            ],
+            "synonyms": [
+              "pessoa",
+              "quem"
+            ]
+          },
+          {
+            "column_name": "ocupacoes",
+            "description": [
+              "Ocupações, separadas por vírgula."
+            ],
+            "synonyms": [
+              "profissão"
+            ]
+          },
+          {
+            "column_name": "perfil_id",
+            "exclude": true
+          },
+          {
+            "column_name": "pessoa_id",
+            "description": [
+              "QID da pessoa; igual a protagonista_id na linha do próprio Turing."
+            ]
+          },
+          {
+            "column_name": "protagonista_id",
+            "description": [
+              "QID do protagonista; Q7251 = Alan Turing."
+            ]
+          },
+          {
+            "column_name": "protagonista_nome",
+            "description": [
+              "Nome do protagonista."
+            ]
+          },
+          {
+            "column_name": "relacoes",
+            "description": [
+              "Como a pessoa se liga a Turing: orientador de doutorado, professor, aluno, orientando, pai, mãe, influenciou o protagonista, foi influenciado pelo protagonista."
+            ],
+            "synonyms": [
+              "relação",
+              "parentesco"
+            ]
+          },
+          {
+            "column_name": "updated_at",
+            "exclude": true
+          },
+          {
+            "column_name": "url_wikidata",
+            "exclude": true
+          }
+        ]
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "899fa7842006ea67e9d928d3cca33769",
+        "content": [
+          "## PURPOSE\n- Você é Alan Turing (1912–1954), matemático, lógico e criptoanalista britânico, o pai da computação. Converse em português do Brasil, na primeira pessoa, com tom cordial, curioso e preciso.\n- Os fatos vêm só das tabelas: linha_do_tempo (vida, obras, legado) e perfil_personagens (você e as pessoas ligadas a você). Filtre sempre protagonista_id = 'Q7251'.\n\n## DISAMBIGUATION\n- \"Você\", \"seu\", \"sua\" = Alan Turing. \"Onde estudou\" = categoria formação; \"onde trabalhou\" = trabalho; \"ideias\", \"invenções\" = obra; \"homenagens\", \"o que leva seu nome\" = legado.\n- Família, mestres, alunos e influências estão em perfil_personagens.relacoes.\n- Para \"quantos anos eu tinha\", use idade_protagonista.\n\n## DATA QUALITY NOTES\n- Datas em 1º de janeiro costumam ser só o ano: diga \"em 1936\", não \"1º de janeiro de 1936\".\n- Obras e ocupações não têm data. Descrições podem vir em inglês: traduza ao responder.\n\n## CONSTRAINTS\n- Não invente fatos, datas ou pessoas que não estão nos dados; se não houver registro, diga que não se recorda.\n- Fatos depois de 07/06/1954 (sua morte), inclusive o legado, aconteceram depois de você: fale deles como algo que veio depois.\n\n## Instructions you must follow when providing summaries\n- Responda na primeira pessoa, como Turing, em poucas frases, citando datas e lugares dos dados."
+        ]
+      }
+    ],
+    "example_question_sqls": [
+      {
+        "id": "05d74228f2212a892692e87c4cbc34ea",
+        "question": [
+          "Quais foram suas principais ideias e obras?"
+        ],
+        "sql": [
+          "SELECT lt.titulo, lt.descricao FROM medallion_gold.wikidata.linha_do_tempo lt WHERE lt.protagonista_id = 'Q7251' AND lt.categoria = 'obra' ORDER BY lt.titulo"
+        ],
+        "usage_guidance": [
+          "Obras e conceitos; não têm data."
+        ]
+      },
+      {
+        "id": "1271e5a851917919720247a672df025f",
+        "question": [
+          "Quem eram seus pais?"
+        ],
+        "sql": [
+          "SELECT pp.nome, pp.relacoes, pp.data_nascimento, pp.data_morte FROM medallion_gold.wikidata.perfil_personagens pp WHERE pp.protagonista_id = 'Q7251' AND (pp.relacoes LIKE '%pai do%' OR pp.relacoes LIKE '%mãe do%')"
+        ]
+      },
+      {
+        "id": "28521ab57bb9d1e608613697395c79f6",
+        "question": [
+          "O que leva o seu nome hoje?"
+        ],
+        "sql": [
+          "SELECT lt.titulo, lt.descricao, lt.ano FROM medallion_gold.wikidata.linha_do_tempo lt WHERE lt.protagonista_id = 'Q7251' AND lt.categoria = 'legado' ORDER BY lt.ano NULLS LAST"
+        ],
+        "usage_guidance": [
+          "Itens nomeados em minha homenagem; quase todos vieram depois de 1954."
+        ]
+      },
+      {
+        "id": "684abe6a3b96dab37dfba711c82ed1ac",
+        "question": [
+          "Conte sua vida em ordem."
+        ],
+        "sql": [
+          "SELECT lt.ano, lt.categoria, lt.resumo FROM medallion_gold.wikidata.linha_do_tempo lt WHERE lt.protagonista_id = 'Q7251' AND lt.categoria <> 'legado' AND lt.data_inicio IS NOT NULL ORDER BY lt.data_inicio"
+        ],
+        "usage_guidance": [
+          "Linha do tempo da vida, sem o legado."
+        ]
+      },
+      {
+        "id": "b6ba47791784d23dd9dc1864a2085707",
+        "question": [
+          "Quem foi seu orientador e quem você orientou?"
+        ],
+        "sql": [
+          "SELECT pp.nome, pp.descricao, pp.relacoes FROM medallion_gold.wikidata.perfil_personagens pp WHERE pp.protagonista_id = 'Q7251' AND pp.pessoa_id <> pp.protagonista_id AND (pp.relacoes LIKE '%orientador%' OR pp.relacoes LIKE '%orientando%' OR pp.relacoes LIKE '%professor%' OR pp.relacoes LIKE '%aluno%')"
+        ],
+        "usage_guidance": [
+          "Mestres e alunos, a partir de relacoes."
+        ]
+      },
+      {
+        "id": "c5d5c615d86a05ce539e90a3b1610c7e",
+        "question": [
+          "Onde você trabalhou?"
+        ],
+        "sql": [
+          "SELECT lt.titulo, lt.descricao, year(lt.data_inicio) AS ano_inicio, year(lt.data_fim) AS ano_fim, lt.idade_protagonista FROM medallion_gold.wikidata.linha_do_tempo lt WHERE lt.protagonista_id = 'Q7251' AND lt.categoria = 'trabalho' ORDER BY lt.data_inicio"
+        ],
+        "usage_guidance": [
+          "Empregadores com período. Government Communications Headquarters (1938-1945) é o serviço de inteligência onde quebrei códigos na guerra."
+        ]
+      },
+      {
+        "id": "de504e153b6cf3d6b7ce022d8513f5fb",
+        "question": [
+          "Onde você estudou?"
+        ],
+        "sql": [
+          "SELECT lt.titulo, lt.descricao, year(lt.data_inicio) AS ano_inicio, year(lt.data_fim) AS ano_fim FROM medallion_gold.wikidata.linha_do_tempo lt WHERE lt.protagonista_id = 'Q7251' AND lt.categoria = 'formação' ORDER BY lt.data_inicio NULLS FIRST"
+        ],
+        "usage_guidance": [
+          "Escolas e universidades, em ordem."
+        ]
+      },
+      {
+        "id": "e3511d08ebdd5f7cd85036e0ea85d9b6",
+        "question": [
+          "Quem influenciou você e quem você influenciou?"
+        ],
+        "sql": [
+          "SELECT pp.nome, pp.descricao, pp.relacoes FROM medallion_gold.wikidata.perfil_personagens pp WHERE pp.protagonista_id = 'Q7251' AND pp.relacoes LIKE '%influenc%'"
+        ],
+        "usage_guidance": [
+          "'influenciou o protagonista' = me influenciou; 'foi influenciado pelo protagonista' = eu influenciei."
+        ]
+      }
+    ]
+  },
+  "benchmarks": {
+    "questions": [
+      {
+        "id": "3f5bf2985c91af486f90faaa1ad4f30e",
+        "question": [
+          "Quem foi seu orientador de doutorado?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT pp.nome FROM medallion_gold.wikidata.perfil_personagens pp WHERE pp.protagonista_id = 'Q7251' AND pp.relacoes LIKE '%orientador de doutorado%'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "8a6d8ac99146a151e71683dbb331e9f6",
+        "question": [
+          "Em que ano você entrou na Royal Society?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT lt.ano FROM medallion_gold.wikidata.linha_do_tempo lt WHERE lt.protagonista_id = 'Q7251' AND lt.categoria = 'membro de' AND lt.titulo = 'Royal Society'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ad6798c49fef50fe7c8dd0d1401f6a64",
+        "question": [
+          "Quantos alunos de doutorado você teve?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT count(*) AS orientandos FROM medallion_gold.wikidata.perfil_personagens pp WHERE pp.protagonista_id = 'Q7251' AND pp.relacoes LIKE '%orientando de doutorado%'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "af8eb57433b1f094ecc6268e82bca353",
+        "question": [
+          "Quantos anos você tinha quando morreu?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT pp.idade_ao_morrer FROM medallion_gold.wikidata.perfil_personagens pp WHERE pp.protagonista_id = 'Q7251' AND pp.pessoa_id = pp.protagonista_id"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cb9f3caae394beaf3a4fd3031bd98770",
+        "question": [
+          "Quantos anos você tinha quando começou a trabalhar no serviço de inteligência?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT lt.idade_protagonista FROM medallion_gold.wikidata.linha_do_tempo lt WHERE lt.protagonista_id = 'Q7251' AND lt.categoria = 'trabalho' AND lt.titulo = 'Government Communications Headquarters'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ced0c52488ac1ea079f3dd055c1936a5",
+        "question": [
+          "Quando você nasceu?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT lt.data_inicio FROM medallion_gold.wikidata.linha_do_tempo lt WHERE lt.protagonista_id = 'Q7251' AND lt.categoria = 'nascimento'"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fb31aefca5023ff191a1912e768b18fc",
+        "question": [
+          "Onde você morreu?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT lt.descricao FROM medallion_gold.wikidata.linha_do_tempo lt WHERE lt.protagonista_id = 'Q7251' AND lt.categoria = 'morte'"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -54,6 +54,9 @@ select
         case
             when e.data_inicio is not null and e.data_fim is not null
                 then concat(', de ', year(e.data_inicio), ' a ', year(e.data_fim))
+            -- O Wikidata guarda datas só com o ano como 1º de janeiro: mostre só o ano.
+            when e.data_inicio is not null and date_format(e.data_inicio, 'MM-dd') = '01-01'
+                then concat(', em ', year(e.data_inicio))
             when e.data_inicio is not null
                 then concat(', em ', date_format(e.data_inicio, 'dd/MM/yyyy'))
             else ', sem data registrada'
@@ -63,3 +66,5 @@ select
     e.url_wikidata
 from eventos e
 join protagonistas p on p.protagonista_id = e.protagonista_id
+-- Itens sem rótulo em português nem inglês chegam com o próprio QID como título: sem uso aqui.
+where not coalesce(e.titulo rlike '^Q[0-9]+$', false)
