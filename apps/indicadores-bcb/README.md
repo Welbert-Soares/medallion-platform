@@ -43,7 +43,8 @@ npm run dev
 
 `npm test` (Vitest, `tests/`) drives the chat routes with an in-memory Genie API in place of the network
 (`tests/fakes/databricks.ts`): right space per agent, unknown or closed agent refused, limits per agent.
-CI runs it with lint and build.
+CI runs it with lint and build. `next build` leaves the
+tests out, so building the app never needs Vitest; `npm run typecheck:tests` checks their types.
 
 ## Public site (Vercel)
 

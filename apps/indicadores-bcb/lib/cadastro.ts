@@ -1,8 +1,8 @@
 // The register of agents: the one place that describes each Genie Agent the app offers. A new agent
-// starts here; the routes, the limits and the chat all read it.
+// starts here: the chat routes find it by address and the pages take their texts from it.
 
 export type Agente = {
-  /** Address of the agent: its page (`/<slug>`) and its chat routes (`/api/chat/<slug>`). */
+  /** Address of the agent: its chat routes are `/api/chat/<slug>`. Its page will be `/<slug>` (#68; today the only one is at `/`). */
   slug: string;
   nome: string;
   /** Short description, for people outside the field; also the text of the shared link. */

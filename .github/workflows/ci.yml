@@ -88,7 +88,9 @@ jobs:
         run: npm run lint
 
       - name: Tests (server routes, Databricks faked)
-        run: npm test
+        run: |
+          npm run typecheck:tests
+          npm test
 
       - name: Build (type check included)
         run: npm run build

@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start -p ${DATABRICKS_APP_PORT:-8000} -H 0.0.0.0",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck:tests": "next typegen && tsc -p tests"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

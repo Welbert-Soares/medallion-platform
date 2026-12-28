@@ -38,9 +38,9 @@ export function visitante(request: Request): string {
 }
 
 function registrarVisitante(space: string, ip: string) {
-  const visita = `${space} ${ip}`;
+  const chave = `${space} ${ip}`;
   const agora = Date.now();
-  const recentes = (porVisitante.get(visita) ?? []).filter((t) => agora - t < HORA_MS);
+  const recentes = (porVisitante.get(chave) ?? []).filter((t) => agora - t < HORA_MS);
   if (recentes.length >= LIMITES.porHora) {
     const minutos = Math.ceil((HORA_MS - (agora - recentes[0])) / 60_000);
     throw new LimiteExcedido(
@@ -48,7 +48,7 @@ function registrarVisitante(space: string, ip: string) {
     );
   }
   recentes.push(agora);
-  porVisitante.set(visita, recentes);
+  porVisitante.set(chave, recentes);
   if (porVisitante.size > 5000) {
     for (const [chave, ts] of porVisitante) if (ts.every((t) => agora - t >= HORA_MS)) porVisitante.delete(chave);
   }

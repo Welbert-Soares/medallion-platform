@@ -61,5 +61,5 @@ export class FakeDatabricks {
   }
 }
 
-const naoExiste = (o_que: string) =>
-  Response.json({ error_code: "RESOURCE_DOES_NOT_EXIST", message: `${o_que} does not exist.` }, { status: 404 });
+const naoExiste = (oQue: string) =>
+  Response.json({ error_code: "RESOURCE_DOES_NOT_EXIST", message: `${oQue} does not exist.` }, { status: 404 });
