@@ -61,14 +61,18 @@ jobs:
       # The warehouse auto-stops; opening a session while it is stopped or still starting often
       # fails at once with "BAD_REQUEST: Cannot create the resource, please try again later",
       # which the connector does not retry. Start it and wait until RUNNING, retrying that.
+      # The same message also means that Databricks blocked the whole workspace (Free Edition, after
+      # some days without a sign-in): only the error's details tell them apart (denyReason:
+      # INACTIVE). Retrying can't fix that one, so stop at once and say what does.
       - name: Start the SQL warehouse and wait until it is running
         env:
           WAREHOUSE_ID: ${{ steps.warehouse.outputs.id }}
         run: |
           python3 - << 'EOF'
-          import os, time
+          import os, sys, time
           from datetime import timedelta
           from databricks.sdk import WorkspaceClient
+          from databricks.sdk.errors import DatabricksError
 
           w, wid = WorkspaceClient(), os.environ["WAREHOUSE_ID"]
           for attempt in range(1, 6):
@@ -77,7 +81,12 @@ jobs:
                   print(f"warehouse {wid} is {w.warehouses.get(wid).state.value}")
                   break
               except Exception as e:
-                  print(f"attempt {attempt}/5: {e}")
+                  infos = e.get_error_info() if isinstance(e, DatabricksError) else []
+                  reasons = [r for i in infos for r in (i.reason, (i.metadata or {}).get("denyReason")) if r]
+                  print(f"attempt {attempt}/5: {e} {reasons or '(no reason given)'}", flush=True)
+                  if "INACTIVE" in reasons:
+                      sys.exit("::error::Databricks blocked the workspace for inactivity: the job is not "
+                               "running either. Sign in to the workspace, then run this workflow again.")
                   if attempt == 5:
                       raise
                   time.sleep(60 * attempt)
