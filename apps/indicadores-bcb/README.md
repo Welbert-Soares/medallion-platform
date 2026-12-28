@@ -9,9 +9,13 @@ followed by a chat with the Genie Agent "Indicadores do Banco Central" (`genie/i
   Genie Agent (`CAN_RUN`) and `SELECT` on the four BCB tables.
 - KPIs use the same definitions as the agent's curation: IPCA 12 meses compounds the monthly IPCAs;
   juro real ex-post = (1 + Selic) / (1 + IPCA 12m) − 1.
-- Server routes: `GET /api/indicadores` (three warehouse queries, cached 10 min), `POST /api/chat`
-  (starts or continues a Genie conversation) and `GET /api/chat/<conversa>/<mensagem>` (polled by the
-  browser until the answer is ready, since Genie can take up to a minute).
+- Server routes: `GET /api/indicadores` (three warehouse queries, cached 10 min), `POST /api/chat/<agente>`
+  (starts or continues a Genie conversation) and `GET /api/chat/<agente>/<conversa>/<mensagem>` (polled
+  by the browser until the answer is ready, since Genie can take up to a minute).
+- Agents live in one register, `lib/cadastro.ts`: address, texts, suggested questions, data origin, the
+  environment variable with the Genie space id and `publico`. The server turns the agent into its space,
+  so the id never comes from the browser. An unknown agent gets 404, and so does one with
+  `publico: false` on the public site; inside Databricks Apps the closed one still answers.
 
 ## Look and motion
 
@@ -34,6 +38,13 @@ export DATABRICKS_HOST=https://<workspace> DATABRICKS_TOKEN=<PAT with sql + geni
 export DATABRICKS_WAREHOUSE_ID=<warehouse id> GENIE_SPACE_ID=<space id>
 npm run dev
 ```
+
+## Tests
+
+`npm test` (Vitest, `tests/`) drives the chat routes with an in-memory Genie API in place of the network
+(`tests/fakes/databricks.ts`): right space per agent, unknown or closed agent refused, limits per agent.
+CI runs it with lint and build. `next build` leaves the
+tests out, so building the app never needs Vitest; `npm run typecheck:tests` checks their types.
 
 ## Public site (Vercel)
 
@@ -64,7 +75,7 @@ Setup, once:
    the site) → `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`. Without them the chat
    relies on the limits below.
 
-With `NEXT_PUBLIC_SITE_PUBLICO=1` (`lib/limites.ts`):
+With `NEXT_PUBLIC_SITE_PUBLICO=1` (`lib/limites.ts`), each agent counted on its own:
 
 - **Per visitor**: `LIMITE_POR_HORA` questions per IP per hour (default 5; in memory, so per instance).
 - **Per day**: `LIMITE_CONVERSAS_DIA` new conversations (default 40), counted through the Genie API,

@@ -66,7 +66,7 @@ jobs:
 
   app:
     # The Databricks App (apps/indicadores-bcb) builds on deploy inside the workspace, where a broken
-    # build only shows up as a stopped app: lint and build it here first.
+    # build only shows up as a stopped app: lint, test and build it here first.
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -86,6 +86,11 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Tests (server routes, Databricks faked)
+        run: |
+          npm run typecheck:tests
+          npm test
 
       - name: Build (type check included)
         run: npm run build

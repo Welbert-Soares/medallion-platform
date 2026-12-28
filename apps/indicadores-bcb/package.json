@@ -6,12 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start -p ${DATABRICKS_APP_PORT:-8000} -H 0.0.0.0",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run",
+    "typecheck:tests": "next typegen && tsc -p tests"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "framer-motion": "^15.0.2",
@@ -29,7 +31,8 @@
   },
   "devDependencies": {
     "eslint": "^10",
-    "eslint-config-next": "16.5.1"
+    "eslint-config-next": "16.5.1",
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=20.9"

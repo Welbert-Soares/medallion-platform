@@ -1,15 +1,9 @@
 import { databricks } from "./databricks";
 import { toRows, type Row, type StatementResponse } from "./sql";
 
-// Genie Conversation API for the "Indicadores do Banco Central" agent (resource "genie-space").
+// Genie Conversation API, for whichever agent's space the caller passes.
 // The browser starts a message, then polls it: Genie takes 10-60 s, more than a proxy
 // should hold a single request open.
-
-export function spaceId(): string {
-  const id = process.env.GENIE_SPACE_ID;
-  if (!id) throw new Error("GENIE_SPACE_ID não configurado");
-  return id;
-}
 
 type GenieAttachment = {
   attachment_id?: string;
@@ -51,8 +45,7 @@ const ETAPAS: Record<string, string> = {
   COMPLETED: "Concluída",
 };
 
-export async function perguntar(pergunta: string, conversationId?: string): Promise<Pergunta> {
-  const space = spaceId();
+export async function perguntar(space: string, pergunta: string, conversationId?: string): Promise<Pergunta> {
   if (conversationId) {
     const msg = await databricks<GenieMessage>(
       `/api/2.0/genie/spaces/${space}/conversations/${encodeURIComponent(conversationId)}/messages`,
@@ -69,8 +62,8 @@ export async function perguntar(pergunta: string, conversationId?: string): Prom
 
 const MAX_LINHAS = 200;
 
-export async function resposta(conversationId: string, messageId: string): Promise<Resposta> {
-  const base = `/api/2.0/genie/spaces/${spaceId()}/conversations/${encodeURIComponent(conversationId)}/messages/${encodeURIComponent(messageId)}`;
+export async function resposta(space: string, conversationId: string, messageId: string): Promise<Resposta> {
+  const base = `/api/2.0/genie/spaces/${space}/conversations/${encodeURIComponent(conversationId)}/messages/${encodeURIComponent(messageId)}`;
   const msg = await databricks<GenieMessage>(base);
   const vazia: Resposta = {
     status: "pendente", etapa: ETAPAS[msg.status] ?? "Processando", texto: null, sql: null, descricao: null,
