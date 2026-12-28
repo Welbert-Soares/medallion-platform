@@ -164,6 +164,10 @@ A plataforma mede a si mesma com as próprias ferramentas
   rodar**. O mesmo workflow falha quando não houve Run nas últimas 26 horas, e o GitHub avisa por
   e-mail. Foi assim que apareceu um buraco real: de 08/10 a 02/11, o agendamento não disparou nenhuma
   Run.
+- **Workspace bloqueado por inatividade:** há relatos de que o Databricks Free Edition bloqueia todo o
+  processamento depois de alguns dias sem login (`denyReason: INACTIVE`), e aí nem o job nem o `site.yml`
+  rodam. O workflow mostra o motivo que o Databricks informar. Nesse caso, entre no workspace e
+  rode o `site.yml` de novo.
 
 ## Genie Agent dos indicadores do BCB
 
