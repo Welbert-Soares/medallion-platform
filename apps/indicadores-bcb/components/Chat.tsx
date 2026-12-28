@@ -7,18 +7,12 @@ import { fadeInUp } from "@/lib/animacoes";
 import { MOTION, gsap, useGSAP } from "@/lib/gsap";
 import { Lottie } from "./Lottie";
 import { useTurnstile } from "@/lib/useTurnstile";
+import type { Agente } from "@/lib/cadastro";
 import type { Resposta } from "@/lib/genie";
 
 type Mensagem =
   | { id: string; autor: "usuario"; texto: string }
   | { id: string; autor: "agente"; resposta: Resposta };
-
-const SUGESTOES = [
-  "Qual foi a inflação acumulada em cada ano?",
-  "Quando o Copom mudou a Selic pela última vez?",
-  "Qual é o juro real nos últimos 12 meses?",
-  "Em quais meses o dólar mais subiu?",
-];
 
 /** Numbers in pt-BR; whole numbers (years, counts) without a thousands separator. */
 const celula = (v: string | number | null) =>
@@ -34,7 +28,8 @@ const pendente = (etapa: string): Resposta => ({
 });
 const falha = (erro: string): Resposta => ({ ...pendente("Falhou"), status: "erro", erro });
 
-export function Chat() {
+/** Chat with one agent of the register; the page passes only what the browser needs. */
+export function Chat({ agente }: { agente: Pick<Agente, "slug" | "nome" | "sugestoes" | "exemplo"> }) {
   const [mensagens, setMensagens] = useState<Mensagem[]>([]);
   const [texto, setTexto] = useState("");
   const [ocupado, setOcupado] = useState(false);
@@ -91,7 +86,7 @@ export function Chat() {
     ]);
 
     try {
-      const r = await fetch("/api/chat", {
+      const r = await fetch(`/api/chat/${agente.slug}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ pergunta, conversationId: conversa ?? undefined, turnstile: await obterToken() }),
@@ -102,7 +97,7 @@ export function Chat() {
 
       for (let i = 0; i < LIMITE_MS / INTERVALO_MS; i++) {
         await new Promise((ok) => setTimeout(ok, INTERVALO_MS));
-        const p = await fetch(`/api/chat/${inicio.conversationId}/${inicio.messageId}`);
+        const p = await fetch(`/api/chat/${agente.slug}/${inicio.conversationId}/${inicio.messageId}`);
         const resposta = await p.json();
         if (!p.ok) throw new Error(resposta.erro ?? `Erro ${p.status}`);
         atualizar(idAgente, resposta as Resposta);
@@ -127,7 +122,7 @@ export function Chat() {
             <span data-palavra className="inline-block text-primary">agente</span>
           </h2>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-gray-600 dark:text-gray-300">
-            O agente &ldquo;Indicadores do Banco Central&rdquo; responde em português consultando as mesmas tabelas do painel.
+            O agente &ldquo;{agente.nome}&rdquo; responde em português consultando as mesmas tabelas do painel.
           </p>
           <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
             {usuario ? `Conectado como ${usuario}. ` : ""}As consultas rodam com a identidade do app.
@@ -141,7 +136,7 @@ export function Chat() {
               <m.div key="sugestoes" {...fadeInUp} exit={{ opacity: 0, y: -10 }} className="flex flex-col gap-3 pb-4">
                 <p className="text-sm font-medium text-gray-600 dark:text-gray-300">Experimente perguntar:</p>
                 <div className="flex flex-wrap gap-2">
-                  {SUGESTOES.map((s) => (
+                  {agente.sugestoes.map((s) => (
                     <button
                       key={s}
                       onClick={() => enviar(s)}
@@ -188,7 +183,7 @@ export function Chat() {
               id="pergunta"
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
-              placeholder="Ex.: qual foi a Selic média em 2023?"
+              placeholder={`Ex.: ${agente.exemplo}`}
               maxLength={1000}
               className="min-w-0 flex-1 rounded-md border border-gray-200 bg-white px-3 py-2 text-base outline-none sm:text-sm transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900"
             />

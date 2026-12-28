@@ -1,0 +1,38 @@
+// The register of agents: the one place that describes each Genie Agent the app offers. A new agent
+// starts here; the routes, the limits and the chat all read it.
+
+export type Agente = {
+  /** Address of the agent: its page (`/<slug>`) and its chat routes (`/api/chat/<slug>`). */
+  slug: string;
+  nome: string;
+  /** Short description, for people outside the field; also the text of the shared link. */
+  descricao: string;
+  /** Questions offered as buttons before the first message. */
+  sugestoes: string[];
+  /** Example question shown inside the empty text field. */
+  exemplo: string;
+  /** Where the data comes from, as one sentence. */
+  origem: string;
+  /** Environment variable holding the id of the agent's Genie space. The id never reaches the browser. */
+  espacoEnv: string;
+  /** false: answers only inside Databricks Apps, and the public site behaves as if it did not exist. */
+  publico: boolean;
+};
+
+export const indicadores: Agente = {
+  slug: "indicadores",
+  nome: "Indicadores do Banco Central",
+  descricao: "Selic, IPCA e dólar PTAX com um agente para perguntas em português",
+  sugestoes: [
+    "Qual foi a inflação acumulada em cada ano?",
+    "Quando o Copom mudou a Selic pela última vez?",
+    "Qual é o juro real nos últimos 12 meses?",
+    "Em quais meses o dólar mais subiu?",
+  ],
+  exemplo: "qual foi a Selic média em 2023?",
+  origem: "Séries do SGS (Banco Central), atualizadas todo dia pela plataforma Medallion na Databricks.",
+  espacoEnv: "GENIE_SPACE_ID",
+  publico: true,
+};
+
+export const AGENTES: Agente[] = [indicadores];

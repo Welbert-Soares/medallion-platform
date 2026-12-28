@@ -1,13 +1,7 @@
-import type { Metadata } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { MotionProvider } from "@/components/MotionProvider";
 import "./globals.css";
-
-export const metadata: Metadata = {
-  title: "Indicadores do Banco Central",
-  description: "Selic, IPCA e dólar PTAX com um agente para perguntas em português",
-};
 
 // Applies the saved (or system) theme before React hydrates, so the page never flashes.
 const temaInicial = `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})()`;

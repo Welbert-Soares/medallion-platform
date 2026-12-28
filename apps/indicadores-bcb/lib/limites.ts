@@ -3,6 +3,8 @@ import { databricks } from "./databricks";
 // Limits for the public site (NEXT_PUBLIC_SITE_PUBLICO=1, e.g. on Vercel). Inside Databricks Apps
 // every visitor is a signed-in workspace user, so none of this runs there.
 //
+// Every limit counts each agent (each Genie space) on its own:
+//
 // - per visitor: LIMITE_POR_HORA questions per IP per hour (in memory, so per server instance);
 // - per day: LIMITE_CONVERSAS_DIA new conversations, counted from the Genie API itself, so the
 //   count is shared by every instance and needs no database;
@@ -27,6 +29,7 @@ export const LIMITES = {
 export class LimiteExcedido extends Error {}
 
 const HORA_MS = 60 * 60 * 1000;
+/** Question times by agent and visitor. */
 const porVisitante = new Map<string, number[]>();
 
 export function visitante(request: Request): string {
@@ -34,9 +37,10 @@ export function visitante(request: Request): string {
   return (h.get("x-forwarded-for")?.split(",")[0] ?? h.get("x-real-ip") ?? "desconhecido").trim();
 }
 
-function registrarVisitante(ip: string) {
+function registrarVisitante(space: string, ip: string) {
+  const visita = `${space} ${ip}`;
   const agora = Date.now();
-  const recentes = (porVisitante.get(ip) ?? []).filter((t) => agora - t < HORA_MS);
+  const recentes = (porVisitante.get(visita) ?? []).filter((t) => agora - t < HORA_MS);
   if (recentes.length >= LIMITES.porHora) {
     const minutos = Math.ceil((HORA_MS - (agora - recentes[0])) / 60_000);
     throw new LimiteExcedido(
@@ -44,7 +48,7 @@ function registrarVisitante(ip: string) {
     );
   }
   recentes.push(agora);
-  porVisitante.set(ip, recentes);
+  porVisitante.set(visita, recentes);
   if (porVisitante.size > 5000) {
     for (const [chave, ts] of porVisitante) if (ts.every((t) => agora - t >= HORA_MS)) porVisitante.delete(chave);
   }
@@ -61,10 +65,11 @@ type Conversas = {
   next_page_token?: string;
 };
 
-let contagem: { dia: number; total: number; em: number } | null = null;
+const contagens = new Map<string, { dia: number; total: number; em: number }>();
 
 async function conversasHoje(space: string): Promise<number> {
   const dia = inicioDoDia();
+  const contagem = contagens.get(space);
   if (contagem && contagem.dia === dia && Date.now() - contagem.em < 30_000) return contagem.total;
   let total = 0;
   let token: string | undefined;
@@ -79,7 +84,7 @@ async function conversasHoje(space: string): Promise<number> {
     token = r.next_page_token;
     if (!token) break;
   }
-  contagem = { dia, total, em: Date.now() };
+  contagens.set(space, { dia, total, em: Date.now() });
   return total;
 }
 
@@ -102,6 +107,7 @@ export async function verificarLimites(request: Request, space: string, conversa
   } else if ((await conversasHoje(space)) >= LIMITES.conversasDia) {
     throw new LimiteExcedido("O agente atingiu o limite de conversas de hoje no site público. Volte amanhã!");
   }
-  registrarVisitante(visitante(request));
+  registrarVisitante(space, visitante(request));
+  const contagem = contagens.get(space);
   if (!conversationId && contagem) contagem.total++;
 }
