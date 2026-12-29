@@ -18,7 +18,12 @@ async function abrir() {
   return { html, texto: html.replace(/<script.*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ") };
 }
 
-describe("dentro do Databricks Apps", () => {
+describe.each([
+  ["dentro do Databricks Apps", ""],
+  ["no site público", "1"],
+])("%s", (_onde, publico) => {
+  beforeEach(() => vi.stubEnv("NEXT_PUBLIC_SITE_PUBLICO", publico));
+
   it("abre com o aviso, o chat na voz do Turing e a origem dos dados", async () => {
     const { html, texto } = await abrir();
 
@@ -48,8 +53,11 @@ describe("dentro do Databricks Apps", () => {
 describe.each([
   ["no site público", "NEXT_PUBLIC_SITE_PUBLICO"],
   ["em qualquer ambiente da Vercel", "VERCEL"],
-])("%s", (_onde, variavel) => {
-  beforeEach(() => vi.stubEnv(variavel, "1"));
+])("com o agente fechado, %s", (_onde, variavel) => {
+  beforeEach(async () => {
+    vi.stubEnv(variavel, "1");
+    Object.assign((await import("@/lib/cadastro")).turing, { publico: false });
+  });
   const recusa = expect.objectContaining({ digest: "NEXT_HTTP_ERROR_FALLBACK;404" });
 
   it("a página, os metadados e a imagem são recusados", async () => {

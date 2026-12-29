@@ -169,7 +169,16 @@ A plataforma mede a si mesma com as próprias ferramentas
   rodam. O workflow mostra o motivo que o Databricks informar. Nesse caso, entre no workspace e
   rode o `site.yml` de novo.
 
-## Genie Agent dos indicadores do BCB
+## Chat with Data: os agentes Genie
+
+Em [medallion-platform.vercel.app](https://medallion-platform.vercel.app/), qualquer pessoa conversa em
+português com os agentes da plataforma, vê a SQL de cada resposta e acompanha um dado da fonte até ela.
+São dois agentes: os indicadores do Banco Central e
+[Alan Turing](docs/genie/wikidata.md). O código fica em
+[`apps/indicadores-bcb`](apps/indicadores-bcb/README.md), que explica
+[como acrescentar um agente](apps/indicadores-bcb/README.md#adding-an-agent).
+
+### Indicadores do Banco Central
 
 O agente **Indicadores do Banco Central** responde em português perguntas sobre IPCA, meta Selic e
 dólar PTAX ("qual foi a Selic média em 2023?", "em que mês o dólar subiu mais?", "qual é o juro real

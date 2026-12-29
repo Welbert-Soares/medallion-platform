@@ -44,6 +44,16 @@ _Avoid_: container, zone, tier
 The immutable landing Layer: every load is appended as-is and stamped with the Run that produced it; duplicates are allowed here.
 _Avoid_: staging, landing table
 
+### Agents
+
+**Agent**:
+A Genie Agent that answers questions in Portuguese about one subject, reading only silver and gold tables (e.g. Alan Turing). In the site's texts, *agente*.
+_Avoid_: bot, assistant; "space" only for the Databricks resource behind it (`genie_spaces`, the space id)
+
+**Chat with Data**:
+The site that gathers every Agent: a home and one page per Agent, open on Vercel and, for signed-in users, in Databricks Apps. The name stays in English; its texts are in Portuguese.
+_Avoid_: dashboard, painel, indicadores-bcb (the folder and app name)
+
 ### Execution
 
 **Run**:

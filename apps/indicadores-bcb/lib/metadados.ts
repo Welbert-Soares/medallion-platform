@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import type { Agente } from "./cadastro";
+import type { Pagina } from "./cadastro";
 
-/** Title, description and shared link of an agent's page. The image is the page's own `opengraph-image.tsx`. */
-export const metadadosDoAgente = ({ slug, nome, descricao }: Agente): Metadata => ({
+/** Title, description and shared link of a page. The image is the page's own `opengraph-image.tsx`. */
+export const metadadosDaPagina = ({ slug, nome, descricao }: Pagina): Metadata => ({
   title: nome,
   description: descricao,
   alternates: { canonical: `/${slug}` },

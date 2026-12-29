@@ -1,6 +1,6 @@
 import { exigirDisponivel } from "@/lib/agentes";
 import { turing } from "@/lib/cadastro";
-import { DOURADO, TAMANHO, VERDE, imagemDoAgente } from "@/lib/imagem";
+import { DOURADO, TAMANHO, VERDE, imagemDaPagina } from "@/lib/imagem";
 
 export const alt = `Chat with Data: ${turing.nome}. ${turing.descricao}.`;
 export const size = TAMANHO;
@@ -11,7 +11,7 @@ const CELULA = 68;
 export default function Imagem() {
   exigirDisponivel(turing);
   // The tape and head of a Turing machine. The image renderer draws no SVG text, so the digits are boxes of their own.
-  return imagemDoAgente(
+  return imagemDaPagina(
     turing,
     <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: 340 }}>
       <svg width="88" height="86" viewBox="0 0 88 86">

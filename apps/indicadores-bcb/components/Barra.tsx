@@ -60,7 +60,7 @@ export function Barra({ abas, atual }: { abas: Aba[]; atual?: string }) {
       }`}
     >
       <nav aria-label="Principal" className="relative mx-auto flex max-w-7xl items-center px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="mr-3 flex shrink-0 items-center gap-2 whitespace-nowrap font-semibold">
+        <Link href="/" aria-current={atual ? undefined : "page"} className="mr-3 flex shrink-0 items-center gap-2 whitespace-nowrap font-semibold">
           <Marca className="h-8 w-8" />
           <span>
             Chat with <span className="text-primary">Data</span>

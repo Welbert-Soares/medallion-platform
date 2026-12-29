@@ -1,8 +1,10 @@
 import { renderToReadableStream } from "react-dom/server";
+import { getRedirectUrl, unstable_getResponseFromNextConfig } from "next/experimental/testing/server";
 import { beforeEach, expect, it, vi } from "vitest";
+import nextConfig from "@/next.config";
 import metricas from "./fakes/metrics.json";
 
-// The home at its provisional address, rendered as the server answers it. Only the network and the clock are fake. The
+// The home at the site's root, rendered as the server answers it. Only the network and the clock are fake. The
 // metrics are the platform's own file, published on 2026-12-28 (tests/fakes/metrics.json); the expected
 // numbers are the ones on the approved design.
 
@@ -32,12 +34,35 @@ beforeEach(() => {
 
 /** The page's visible text, plus its HTML for links. */
 async function abrir() {
-  const { default: Home } = await import("@/app/home/page");
+  const { default: Home } = await import("@/app/page");
   const stream = await renderToReadableStream(Home());
   await stream.allReady;
   const html = await new Response(stream).text();
   return { html, texto: html.replace(/<script.*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ") };
 }
+
+it("tem título, descrição e endereço próprios, e aparece nos buscadores", async () => {
+  const { metadata } = await import("@/app/page");
+
+  expect(metadata).toMatchObject({
+    title: "Chat with Data",
+    description: expect.stringContaining("dados públicos"),
+    alternates: { canonical: "/" },
+    openGraph: { title: "Chat with Data", url: "/" },
+  });
+  expect(metadata).not.toHaveProperty("robots");
+});
+
+it("o endereço provisório leva à raiz", async () => {
+  const r = await unstable_getResponseFromNextConfig({ url: "https://medallion-platform.vercel.app/home", nextConfig });
+
+  expect(r.status).toBe(308);
+  expect(getRedirectUrl(r)).toBe("https://medallion-platform.vercel.app/");
+});
+
+it("marca o nome do site na barra como a página atual", async () => {
+  expect((await abrir()).html).toMatch(/<a (?=[^>]*aria-current="page")[^>]*href="\/"/);
+});
 
 it("mostra os números da plataforma, com a data da última atualização", async () => {
   const { texto } = await abrir();
@@ -86,7 +111,7 @@ it("conta o caminho da Selic de novembro de 2026 em seis passos, depois dos agen
   expect(texto).toMatch(
     new RegExp(
       [
-        "Conheça o agente",
+        "Escolha um agente",
         "O caminho de um dado",
         "1 Banco Central .*&quot;valor&quot;: &quot;13.75&quot;",
         "2 Raw .*&quot;13.75&quot; .*chegou em 11/12/2026, 18:47",
@@ -116,7 +141,8 @@ it("guarda o detalhe técnico de cada passo fechado, a um clique", async () => {
   );
 });
 
-it("no site público, mostra só o cartão do agente aberto e fala no singular", async () => {
+it("com o Turing fechado, mostra só o cartão de indicadores e fala no singular", async () => {
+  Object.assign((await import("@/lib/cadastro")).turing, { publico: false });
   const { html, texto } = await abrir();
 
   expect(texto).toContain("Conheça o agente");
@@ -126,13 +152,12 @@ it("no site público, mostra só o cartão do agente aberto e fala no singular",
   expect(html).not.toContain("alan-turing");
 });
 
-it("mostra um cartão para cada agente aberto do cadastro que tem página", async () => {
-  const { turing } = await import("@/lib/cadastro");
-  Object.assign(turing, { publico: true, aba: { nome: "Alan Turing", resumo: "" } });
+it("no site público, mostra um cartão e uma aba para cada agente", async () => {
   const { html, texto } = await abrir();
 
   expect(texto).toContain("Escolha um agente");
   expect(texto).toMatch(/Abrir os indicadores .*Conversar com Turing /);
   expect(texto).toContain("Turing, quais foram suas principais ideias?");
-  expect(html).toContain('href="/alan-turing"');
+  // Bar, phone's list and card.
+  for (const slug of ["indicadores", "alan-turing"]) expect(html.split(`href="/${slug}"`)).toHaveLength(4);
 });

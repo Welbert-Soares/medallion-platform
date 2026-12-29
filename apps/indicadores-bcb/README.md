@@ -1,12 +1,14 @@
-# indicadores-bcb (Databricks App)
+# Chat with Data (Databricks App `indicadores-bcb`)
 
-Next.js + Tailwind app, on its way to being the Chat with Data site (one page per Genie Agent). Its page
+Next.js + Tailwind app: the Chat with Data site, with a home and one page per Genie Agent. The folder and the app
+keep their first name because Vercel points at the folder and renaming the app would recreate it.
+
+`/` is the home: a card per agent, the tour of one number from the source to the answer, the platform's numbers.
 `/indicadores` has KPIs and charts of the Banco Central indicators (meta Selic, IPCA, dólar PTAX)
 followed by a chat with the Genie Agent "Indicadores do Banco Central" (`genie/indicadores_bcb.geniespace.json`).
 `/alan-turing` tells Alan Turing's life, ideas, people and legacy from Wikidata, followed by a chat with "Converse
-com Alan Turing" (`genie/historia_turing.geniespace.json`); for now it opens only inside Databricks Apps.
-The Chat with Data home waits at the provisional address `/home` (no link to it, `noindex`); until it opens,
-`/` shows the same page as `/indicadores`.
+com Alan Turing" (`genie/historia_turing.geniespace.json`). `/home`, the home's address before it opened,
+redirects to `/` (`next.config.ts`).
 
 - Declared in `../../databricks.yml` (`resources.apps.app_indicadores_bcb`); the deploy workflow creates and
   starts it (`lifecycle.started`). Runtime command and env: `app.yaml`.
@@ -24,12 +26,11 @@ The Chat with Data home waits at the provisional address `/home` (no link to it,
   so the id never comes from the browser. An unknown agent gets 404, and so does one with
   `publico: false` anywhere on Vercel (public site and previews, `lib/agentes.ts`); inside Databricks Apps
   the closed one still answers. The page of a closed agent and its shared image are refused the same way
-  (`exigirDisponivel`). Alan Turing is closed for now.
+  (`exigirDisponivel`). To close an open one, set `publico: false` and merge.
 - The bar (`components/Barra.tsx`) shows one tab per agent that has `aba` in the register and is open to that
-  site's visitors; an agent gets its `aba` together with its page. Each page has its own title, description
-  and shared image (`app/<slug>/opengraph-image.tsx`, drawn at build time).
-
-- The home (`app/home/page.tsx`) shows one card per agent that has a tab in the bar (texts in `cartao` of the
+  site's visitors; an agent gets its `aba` together with its page. Each page, the home included, has its own title,
+  description and shared image (`opengraph-image.tsx` beside the page, drawn at build time).
+- The home (`app/page.tsx`) shows one card per agent that has a tab in the bar (texts in `cartao` of the
   register, drawing in `components/CartaoAgente.tsx`). Its numbers (`lib/numeros.ts`) come from the `metrics.json` the
   platform publishes on GitHub Pages, never from the warehouse, and the section is left out when the file is
   missing or more than 48 hours old.
@@ -38,6 +39,32 @@ The Chat with Data home waits at the provisional address `/home` (no link to it,
   page: it never queries the warehouse or the agent. To renew it, pick a month whose IPCA is out and change every
   step and the date together. The bronze and silver snippets repeat `stg_bronze_bcb__selic_meta` and
   `stg_silver_bcb__selic_meta`: change them when those models change.
+
+## Adding an agent
+
+Two pull requests, so the agent is tested before visitors reach it. The first one brings the agent, closed:
+
+1. **Agent.** `genie/<name>.geniespace.json` with tables, instructions, example SQL and benchmarks, and its entry
+   under `genie_spaces` in `databricks.yml`, with `CAN_RUN` for the two service principals the other agents list
+   (the app and the public site). Only silver and gold tables.
+2. **Access to the data.** Both service principals in the dbt `grants` of every table the agent reads, and each table
+   (`SELECT`) and the space (`CAN_RUN`) in `resources.apps.app_indicadores_bcb.resources`. dbt applies its grants on
+   the next Run, not on deploy.
+3. **Space id.** An environment variable of its own in `app.yaml`, filled from the app resource of step 2.
+4. **Register.** An entry in `lib/cadastro.ts`, added to `AGENTES`, with that variable in `espacoEnv`, `aba` and
+   `publico: false`. The bar, the home's card, the chat, its limits and the shared link's text come from it.
+5. **Page.** `app/<slug>/page.tsx` with the four parts every agent has: presentation, a visual of the data (the only
+   one made to measure, with its own data route), `Chat` and `Origem`. Start from `app/alan-turing/`, and keep
+   `exigirDisponivel` in the page, its metadata and its `opengraph-image.tsx`, and `agenteDisponivel` in the data route.
+6. **Drawing of the card**, by address, in `components/CartaoAgente.tsx`. Without one, the card gets a plain band.
+
+`tests/test_genie_spaces.py` (in the repository's root) fails when the agent lacks an access,
+its app resource, its variable or its entry in the register (steps 1 to 4). After the deploy and
+a Run, the agent answers inside Databricks Apps: ask it the benchmarks, the page's suggested questions and some
+questions outside its data.
+
+The second one opens it. First add the variable of step 3 to the Vercel project, with the space id; without it the
+page opens but its chat answers with an error. Then set `publico: true` and merge.
 
 ## Look and motion
 

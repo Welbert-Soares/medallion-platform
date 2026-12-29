@@ -1,4 +1,4 @@
-import { beforeEach, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { FakeDatabricks } from "./fakes/databricks";
 
 // The real register: each agent answers through the variable that app.yaml and the Vercel project set.
@@ -20,24 +20,19 @@ async function perguntar(agente: string, pergunta: string) {
   return POST(request, { params: Promise.resolve({ agente }) });
 }
 
-it("o agente de indicadores responde no site público pelo espaço de GENIE_SPACE_ID", async () => {
-  vi.stubEnv("NEXT_PUBLIC_SITE_PUBLICO", "1");
+describe.each([
+  ["no Databricks Apps", ""],
+  ["no site público", "1"],
+])("%s", (_onde, publico) => {
+  beforeEach(() => vi.stubEnv("NEXT_PUBLIC_SITE_PUBLICO", publico));
 
-  expect((await perguntar("indicadores", "E a Selic?")).status).toBe(200);
-  expect(genie.perguntas("espaco-bcb")).toEqual(["E a Selic?"]);
-});
+  it("o agente de indicadores responde pelo espaço de GENIE_SPACE_ID", async () => {
+    expect((await perguntar("indicadores", "E a Selic?")).status).toBe(200);
+    expect(genie.perguntas("espaco-bcb")).toEqual(["E a Selic?"]);
+  });
 
-it("o agente do Turing responde no Databricks Apps pelo espaço de GENIE_SPACE_ID_TURING", async () => {
-  expect((await perguntar("alan-turing", "Onde você estudou?")).status).toBe(200);
-  expect(genie.perguntas("espaco-turing")).toEqual(["Onde você estudou?"]);
-});
-
-it.each([
-  ["no site público", "NEXT_PUBLIC_SITE_PUBLICO"],
-  ["em qualquer ambiente da Vercel, mesmo sem a variável do site público", "VERCEL"],
-])("o chat do Turing é recusado %s", async (_onde, variavel) => {
-  vi.stubEnv(variavel, "1");
-
-  expect((await perguntar("alan-turing", "Oi?")).status).toBe(404);
-  expect(genie.chamadas).toBe(0);
+  it("o agente do Turing responde pelo espaço de GENIE_SPACE_ID_TURING", async () => {
+    expect((await perguntar("alan-turing", "Onde você estudou?")).status).toBe(200);
+    expect(genie.perguntas("espaco-turing")).toEqual(["Onde você estudou?"]);
+  });
 });
