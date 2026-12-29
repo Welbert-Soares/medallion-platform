@@ -8,9 +8,9 @@ import { FakeDatabricks } from "./fakes/databricks";
 
 const base = { descricao: "", exemplo: "", sugestoes: [], origem: "" };
 const AGENTES: Agente[] = [
-  { ...base, slug: "aberto", nome: "Aberto", espacoEnv: "ESPACO_ABERTO", publico: true },
+  { ...base, slug: "aberto", nome: "Aberto", aba: { nome: "Aberto", resumo: "" }, espacoEnv: "ESPACO_ABERTO", publico: true },
   { ...base, slug: "outro", nome: "Outro", espacoEnv: "ESPACO_OUTRO", publico: true },
-  { ...base, slug: "fechado", nome: "Fechado", espacoEnv: "ESPACO_FECHADO", publico: false },
+  { ...base, slug: "fechado", nome: "Fechado", aba: { nome: "Fechado", resumo: "" }, espacoEnv: "ESPACO_FECHADO", publico: false },
 ];
 vi.mock("@/lib/cadastro", () => ({ AGENTES }));
 
@@ -106,6 +106,19 @@ describe("resposta", () => {
   });
 });
 
+describe("abas da barra", () => {
+  const abas = async () => (await import("@/lib/agentes")).abas().map((a) => a.slug);
+
+  it("não têm o agente fechado no site público, nem agente sem página", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_PUBLICO", "1");
+    expect(await abas()).toEqual(["aberto"]);
+  });
+
+  it("têm o agente fechado dentro do Databricks Apps", async () => {
+    expect(await abas()).toEqual(["aberto", "fechado"]);
+  });
+});
+
 describe("limites do site público", () => {
   beforeEach(() => vi.stubEnv("NEXT_PUBLIC_SITE_PUBLICO", "1"));
 
@@ -117,10 +130,28 @@ describe("limites do site público", () => {
     expect((await perguntar("outro")).status).toBe(200);
   });
 
+  it("a recusa por hora traz o aviso com a espera", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-29T12:00:00Z") });
+    try {
+      for (let i = 0; i < 5; i++) await perguntar("aberto");
+      vi.setSystemTime(new Date("2026-12-29T12:18:00Z"));
+
+      expect(await perguntar("aberto")).toEqual({
+        status: 429,
+        corpo: {
+          erro: "Você já fez 5 perguntas na última hora. Tente de novo em 42 min.",
+          limite: { titulo: "Você já fez 5 perguntas na última hora.", orientacao: "Tente de novo em 42 min.", volte: "em 42 min", esperaMin: 42 },
+        },
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("40 conversas novas por dia, contadas por agente", async () => {
     for (let i = 0; i < 40; i++) expect((await perguntar("aberto", {}, `10.0.0.${i}`)).status).toBe(200);
 
-    expect((await perguntar("aberto", {}, "2.2.2.2")).status).toBe(429);
+    expect(await perguntar("aberto", {}, "2.2.2.2")).toMatchObject({ status: 429, corpo: { limite: { volte: "amanhã" } } });
     expect((await perguntar("outro", {}, "2.2.2.2")).status).toBe(200);
   });
 
@@ -137,7 +168,7 @@ describe("limites do site público", () => {
     const { conversationId } = corpo;
     for (let i = 1; i < 5; i++) expect((await perguntar("aberto", { conversationId }, `10.0.0.${i}`)).status).toBe(200);
 
-    expect((await perguntar("aberto", { conversationId }, "2.2.2.2")).status).toBe(429);
+    expect(await perguntar("aberto", { conversationId }, "2.2.2.2")).toMatchObject({ status: 429, corpo: { limite: { volte: null } } });
     expect(genie.perguntas("espaco-aberto")).toHaveLength(5);
   });
 });

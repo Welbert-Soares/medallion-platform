@@ -28,7 +28,7 @@ the overview, the job diagram and the `make` targets.
   data first.
 - `apps/indicadores-bcb/` — Databricks App (Next.js + Tailwind): BCB KPIs/charts + chat with the Genie
   Agent, declared in the bundle (`apps`). CI lints, tests and builds it. Agents are
-  registered in `lib/cadastro.ts`: the chat routes and the page texts read it (`publico: false`, today Alan
+  registered in `lib/cadastro.ts`: the bar's tabs, the chat routes and the page texts read it (`publico: false`, today Alan
   Turing, answers only inside Databricks Apps). The same code runs as an open
   site on Vercel (`NEXT_PUBLIC_SITE_PUBLICO=1`, SP `site-indicadores-bcb`, limits in `lib/limites.ts`);
   that SP's SELECT comes from dbt `grants` on the BCB marts and the two Wikidata gold marts, which must

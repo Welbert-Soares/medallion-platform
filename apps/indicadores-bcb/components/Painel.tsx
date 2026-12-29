@@ -136,7 +136,8 @@ export function Painel() {
   const ultimoIpca = dados ? [...dados.mensal].reverse().find((x) => x.ipca_12m !== null) : undefined;
 
   return (
-    <section ref={raiz} id="painel" aria-label="Indicadores">
+    // Clip: on phones, the cards waiting to slide in from the right would give the page a horizontal scroll.
+    <section ref={raiz} id="painel" aria-label="Indicadores" className="overflow-x-clip">
       <div data-hero-palco className="relative overflow-hidden bg-gradient-to-br from-primary/5 to-primary/10 pb-16 pt-10 dark:from-primary/10 dark:to-primary/5">
         <div data-brilho="a" aria-hidden="true" className="pointer-events-none absolute -left-24 -top-24 h-80 w-80 rounded-full bg-primary/20 blur-3xl" />
         <div data-brilho="b" aria-hidden="true" className="pointer-events-none absolute -right-16 top-40 h-72 w-72 rounded-full bg-gold/20 blur-3xl" />
@@ -144,7 +145,7 @@ export function Painel() {
           <div className="mb-10 grid items-center gap-8 md:grid-cols-[3fr_2fr]">
             <div data-hero-texto>
               <p data-hero className="mb-3 text-sm font-semibold uppercase tracking-widest text-primary">
-                Plataforma Medallion · camada gold
+                Plataforma Medallion · camadas silver e gold
               </p>
               <h1 data-hero className="text-4xl font-bold tracking-tight md:text-6xl">
                 Indicadores do <span className="text-primary">Banco Central</span>

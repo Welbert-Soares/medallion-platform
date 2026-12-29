@@ -1,7 +1,11 @@
+import type { Metadata } from "next";
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { MotionProvider } from "@/components/MotionProvider";
 import "./globals.css";
+
+// Base of the absolute addresses (canonical, shared image): the open site.
+export const metadata: Metadata = { metadataBase: new URL("https://medallion-platform.vercel.app") };
 
 // Applies the saved (or system) theme before React hydrates, so the page never flashes.
 const temaInicial = `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})()`;

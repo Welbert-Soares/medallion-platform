@@ -28,7 +28,21 @@ export const LIMITES = {
   porConversa: inteiro(process.env.LIMITE_POR_CONVERSA, 5),
 };
 
-export class LimiteExcedido extends Error {}
+/** What the chat shows when a question is refused by a limit. */
+export type Limite = {
+  titulo: string;
+  orientacao: string;
+  /** When asking works again ("em 42 min", "amanhã"); null when a new conversation is enough. */
+  volte: string | null;
+  /** Minutes until the chat may offer the field again by itself; null when only a new conversation does. */
+  esperaMin: number | null;
+};
+
+export class LimiteExcedido extends Error {
+  constructor(readonly limite: Limite) {
+    super(`${limite.titulo} ${limite.orientacao}`);
+  }
+}
 
 const HORA_MS = 60 * 60 * 1000;
 /** Question times by agent and visitor. */
@@ -45,9 +59,12 @@ function registrarVisitante(space: string, ip: string) {
   const recentes = (porVisitante.get(chave) ?? []).filter((t) => agora - t < HORA_MS);
   if (recentes.length >= LIMITES.porHora) {
     const minutos = Math.ceil((HORA_MS - (agora - recentes[0])) / 60_000);
-    throw new LimiteExcedido(
-      `Você já fez ${perguntas(LIMITES.porHora)} na última hora. Tente de novo em ${minutos} min.`,
-    );
+    throw new LimiteExcedido({
+      titulo: `Você já fez ${perguntas(LIMITES.porHora)} na última hora.`,
+      orientacao: `Tente de novo em ${minutos} min.`,
+      volte: `em ${minutos} min`,
+      esperaMin: minutos,
+    });
   }
   recentes.push(agora);
   porVisitante.set(chave, recentes);
@@ -102,12 +119,20 @@ export async function verificarLimites(request: Request, space: string, conversa
   if (!sitePublico) return;
   if (conversationId) {
     if ((await perguntasNaConversa(space, conversationId)) >= LIMITES.porConversa) {
-      throw new LimiteExcedido(
-        `Esta conversa chegou a ${perguntas(LIMITES.porConversa)}. Clique em "Nova conversa" para continuar.`,
-      );
+      throw new LimiteExcedido({
+        titulo: `Esta conversa chegou a ${perguntas(LIMITES.porConversa)}.`,
+        orientacao: 'Clique em "Nova conversa" para continuar.',
+        volte: null,
+        esperaMin: null,
+      });
     }
   } else if ((await conversasHoje(space)) >= LIMITES.conversasDia) {
-    throw new LimiteExcedido("O agente atingiu o limite de conversas de hoje no site público. Volte amanhã!");
+    throw new LimiteExcedido({
+      titulo: "O agente atingiu o limite de conversas de hoje no site público.",
+      orientacao: "Volte amanhã!",
+      volte: "amanhã",
+      esperaMin: null,
+    });
   }
   registrarVisitante(space, visitante(request));
   const contagem = contagens.get(space);

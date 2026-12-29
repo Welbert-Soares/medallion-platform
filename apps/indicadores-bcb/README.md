@@ -1,8 +1,10 @@
 # indicadores-bcb (Databricks App)
 
-Next.js + Tailwind app: KPIs and charts of the Banco Central indicators (meta Selic, IPCA, dólar PTAX)
+Next.js + Tailwind app, on its way to being the Chat with Data site (one page per Genie Agent). Its page
+`/indicadores` has KPIs and charts of the Banco Central indicators (meta Selic, IPCA, dólar PTAX)
 followed by a chat with the Genie Agent "Indicadores do Banco Central" (`genie/indicadores_bcb.geniespace.json`).
 It also serves the data and chat of a second agent, "Converse com Alan Turing", which has no page yet.
+Until the Chat with Data home opens, `/` shows the same page as `/indicadores`.
 
 - Declared in `../../databricks.yml` (`resources.apps.app_indicadores_bcb`); the deploy workflow creates and
   starts it (`lifecycle.started`). Runtime command and env: `app.yaml`.
@@ -19,6 +21,9 @@ It also serves the data and chat of a second agent, "Converse com Alan Turing", 
   so the id never comes from the browser. An unknown agent gets 404, and so does one with
   `publico: false` anywhere on Vercel (public site and previews, `lib/agentes.ts`); inside Databricks Apps
   the closed one still answers. Alan Turing is closed for now.
+- The bar (`components/Barra.tsx`) shows one tab per agent that has `aba` in the register and is open to that
+  site's visitors; an agent gets its `aba` together with its page. Each page has its own title, description
+  and shared image (`app/<slug>/opengraph-image.tsx`, drawn at build time).
 
 ## Look and motion
 
@@ -45,7 +50,7 @@ npm run dev
 ## Tests
 
 `npm test` (Vitest, `tests/`) drives the server routes with an in-memory Databricks in place of the network
-(`tests/fakes/databricks.ts`): right space per agent, unknown or closed agent refused, limits per agent,
+(`tests/fakes/databricks.ts`): right space per agent, unknown or closed agent refused, limits per agent, tabs of the bar,
 Turing's data.
 CI runs it with lint and build. `next build` leaves the
 tests out, so building the app never needs Vitest; `npm run typecheck:tests` checks their types.
@@ -88,5 +93,8 @@ With `NEXT_PUBLIC_SITE_PUBLICO=1` (`lib/limites.ts`), each agent counted on its 
 - **Per conversation**: `LIMITE_POR_CONVERSA` questions (default 5).
 - The data routes send `s-maxage=3600`: Vercel's CDN serves one copy to everyone, so page views
   don't wake the warehouse. Only chat questions do (2X-Small serverless, auto-stop 10 min).
+
+A question over a limit gets 429 with `limite` (title, what to do, when to come back), which the chat shows as
+a notice instead of an error.
 
 The Genie Conversation API also caps questions per minute per workspace; above it the chat shows the error.
