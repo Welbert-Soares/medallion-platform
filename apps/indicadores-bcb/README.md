@@ -26,7 +26,7 @@ redirects to `/` (`next.config.ts`).
   so the id never comes from the browser. An unknown agent gets 404, and so does one with
   `publico: false` anywhere on Vercel (public site and previews, `lib/agentes.ts`); inside Databricks Apps
   the closed one still answers. The page of a closed agent and its shared image are refused the same way
-  (`exigirDisponivel`). Both agents are open today; to close one, set `publico: false` and merge.
+  (`exigirDisponivel`). To close an open one, set `publico: false` and merge.
 - The bar (`components/Barra.tsx`) shows one tab per agent that has `aba` in the register and is open to that
   site's visitors; an agent gets its `aba` together with its page. Each page, the home included, has its own title,
   description and shared image (`opengraph-image.tsx` beside the page, drawn at build time).
@@ -58,7 +58,8 @@ Two pull requests, so the agent is tested before visitors reach it. The first on
    `exigirDisponivel` in the page, its metadata and its `opengraph-image.tsx`, and `agenteDisponivel` in the data route.
 6. **Drawing of the card**, by address, in `components/CartaoAgente.tsx`. Without one, the card gets a plain band.
 
-`tests/test_genie_spaces.py` (in the repository's root) fails when a step from 1 to 3 is missing. After the deploy and
+`tests/test_genie_spaces.py` (in the repository's root) fails when the agent lacks an access,
+its app resource, its variable or its entry in the register (steps 1 to 4). After the deploy and
 a Run, the agent answers inside Databricks Apps: ask it the benchmarks, the page's suggested questions and some
 questions outside its data.
 

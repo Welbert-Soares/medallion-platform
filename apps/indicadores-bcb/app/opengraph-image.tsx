@@ -9,8 +9,8 @@ export const size = TAMANHO;
 export const contentType = "image/png";
 
 export default function Imagem() {
-  // One question per agent, as in the page's opening.
-  const perguntas = agentesComPagina().map(({ cartao }) => cartao.balao ?? cartao.pergunta);
+  // A question for each of the first two agents: more balloons would not fit the image.
+  const perguntas = agentesComPagina().slice(0, 2).map(({ cartao }) => cartao.balao ?? cartao.pergunta);
   return imagemDaPagina(
     { nome: TITULO, descricao: home.descricao },
     <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", width: 340 }}>

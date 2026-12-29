@@ -29,8 +29,8 @@ the overview, the job diagram and the `make` targets.
 - `apps/indicadores-bcb/` — Chat with Data, a Databricks App (Next.js + Tailwind) declared in the bundle (`apps`):
   the home (`/`, numbers from `metrics.json`, never the warehouse) and one page per Genie Agent (`/indicadores`,
   `/alan-turing`), its data + chat. CI lints, tests and builds it. Agents are registered in `lib/cadastro.ts`: the
-  bar's tabs, the home's cards, the chat routes and the page texts read it (`publico: false` would keep an agent
-  inside Databricks Apps; today both are open). New agent: "Adding an agent" in its README. The same code runs as an open
+  bar's tabs, the home's cards, the chat routes and the page texts read it (`publico: false` keeps an agent
+  inside Databricks Apps). New agent: "Adding an agent" in its README. The same code runs as an open
   site on Vercel (`NEXT_PUBLIC_SITE_PUBLICO=1`, SP `site-indicadores-bcb`, limits in `lib/limites.ts`);
   that SP's SELECT comes from dbt `grants` on the BCB marts and the two Wikidata gold marts, which must
   keep listing both SPs.

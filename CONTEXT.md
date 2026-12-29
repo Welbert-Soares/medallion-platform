@@ -48,7 +48,7 @@ _Avoid_: staging, landing table
 
 **Agent**:
 A Genie Agent that answers questions in Portuguese about one subject, reading only silver and gold tables (e.g. Alan Turing). In the site's texts, *agente*.
-_Avoid_: bot, assistant, Genie space
+_Avoid_: bot, assistant; "space" only for the Databricks resource behind it (`genie_spaces`, the space id)
 
 **Chat with Data**:
 The site that gathers every Agent: a home and one page per Agent, open on Vercel and, for signed-in users, in Databricks Apps. The name stays in English; its texts are in Portuguese.
