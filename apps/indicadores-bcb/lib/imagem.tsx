@@ -4,7 +4,7 @@ import { ImageResponse } from "next/og";
 import { Marca } from "@/components/Marca";
 import type { Pagina } from "./cadastro";
 
-// Image of a page's shared link: the page's opening, with no numbers, since it is drawn once at build time.
+// Image of a page's shared link: what the page is about, with no numbers from the platform, since it is drawn once at build time.
 
 export const TAMANHO = { width: 1200, height: 630 };
 export const VERDE = "#009966";

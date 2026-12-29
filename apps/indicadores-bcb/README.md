@@ -89,7 +89,7 @@ one green (`lib/cores.ts`) goes from it to the start of the tour, so the edges b
 `components/Lottie.tsx` (light player, lazy, only on screen, or frame-by-frame with the scroll).
 Everything stays static under "reduce motion". Chart colors live
 in `app/globals.css` (`--chart-*`), checked for color blindness in both themes; the tour has colors of its own, by Layer
-and the same in both themes, in `components/Tour.tsx`.
+and the same in both themes, in `components/Tour.tsx`, and shares with the scenes before it the greens in `lib/cores.ts`.
 
 ## Local run
 
