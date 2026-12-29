@@ -1,14 +1,15 @@
 import { connection } from "next/server";
 import type { IconType } from "react-icons";
 import { FaClock, FaDatabase, FaLayerGroup } from "react-icons/fa";
+import { COR_DA_CAMADA } from "@/lib/camadas";
 import { num } from "@/lib/formato";
 import { numerosDaPlataforma } from "@/lib/numeros";
 
 const CAMADAS = [
-  { id: "raw", cor: "bg-gray-400", texto: "como chegou da fonte" },
-  { id: "bronze", cor: "bg-bronze", texto: "tipos certos, sem repetição" },
-  { id: "silver", cor: "bg-silver", texto: "nomes de negócio" },
-  { id: "gold", cor: "bg-gold", texto: "pronta para perguntas" },
+  { id: "raw", cor: COR_DA_CAMADA.raw, texto: "como chegou da fonte" },
+  { id: "bronze", cor: COR_DA_CAMADA.bronze, texto: "tipos certos, sem repetição" },
+  { id: "silver", cor: COR_DA_CAMADA.silver, texto: "nomes de negócio" },
+  { id: "gold", cor: COR_DA_CAMADA.gold, texto: "pronta para perguntas" },
 ];
 
 const CARTAO = "rounded-lg bg-white p-6 shadow-md dark:bg-dark/50";

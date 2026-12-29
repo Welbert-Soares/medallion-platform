@@ -79,6 +79,43 @@ it("não consulta o Databricks: só lê o arquivo publicado, uma vez para vária
   expect(enderecos).toEqual(["https://welbert-soares.github.io/medallion-platform/metrics.json"]);
 });
 
+// The values are the ones captured on 2026-12-29 and approved with the design (issue #69).
+it("conta o caminho da Selic de novembro de 2026 em seis passos, depois dos agentes", async () => {
+  const { html, texto } = await abrir();
+
+  expect(texto).toMatch(
+    new RegExp(
+      [
+        "Conheça o agente",
+        "O caminho de um dado",
+        "1 Banco Central .*&quot;valor&quot;: &quot;13.75&quot;",
+        "2 Raw .*&quot;13.75&quot; .*chegou em 11/12/2026, 18:47",
+        "3 Bronze .*30 nov. 2026 .*13,75",
+        "4 Silver .*data de referência 30 nov. 2026 .*13,75",
+        "5 Gold .*13,75% a.a. .*0,36% .*R\\$ 5,6645",
+        "6 Agente .*Qual era a meta Selic em novembro de 2026\\? .*13,75% ao ano",
+        "copiados da plataforma em 29/12/2026",
+        "Por dentro do projeto",
+      ].join(".*"),
+    ),
+  );
+  expect(html).toContain('href="/indicadores#chat"');
+  expect(html).toContain('href="#tour"');
+  expect(html).toContain('id="tour"');
+});
+
+it("guarda o detalhe técnico de cada passo fechado, a um clique", async () => {
+  const { html } = await abrir();
+  const tour = html.slice(html.indexOf('id="tour"'), html.indexOf('id="titulo-projeto"'));
+  const detalhes = tour.match(/<details[\s\S]*?<\/details>/g) ?? [];
+
+  expect(detalhes).toHaveLength(6);
+  expect(detalhes.filter((d) => /^<details[^>]* open/.test(d))).toEqual([]);
+  ["bcdata.sgs.432", "_ingested_at", "row_number()", "taxa_percentual_aa", "selic_meta_fim_mes", "medallion_gold"].forEach((trecho, i) =>
+    expect(detalhes[i]).toContain(trecho),
+  );
+});
+
 it("no site público, mostra só o cartão do agente aberto e fala no singular", async () => {
   const { html, texto } = await abrir();
 
