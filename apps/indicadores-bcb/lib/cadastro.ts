@@ -7,7 +7,10 @@ export type Agente = {
   nome: string;
   /** Its tab in the bar: a short name and, in the phone's list, one line about it. Leave it out while the agent has no page. */
   aba?: { nome: string; resumo: string };
-  /** Its card on the home: what it answers, a question to try and the link's text. `balao` is the question on the home's opening when it names the agent. */
+  /**
+   * Its card on the home: what it answers, a question to try and the link's text. `balao` is the same question
+   * for the home's opening, where it has to name the agent.
+   */
   cartao: { texto: string; pergunta: string; balao?: string; link: string };
   /** Short description, for people outside the field; also the text of the shared link. */
   descricao: string;

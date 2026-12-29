@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { Agente } from "@/lib/cadastro";
+import { CartaoVivo } from "./CartaoVivo";
 
 /** An agent on the home. The link covers the whole card; with a single agent, the card takes the full width. */
 export function CartaoAgente({ agente, largo }: { agente: Agente; largo: boolean }) {
   const { slug, nome, cartao } = agente;
   return (
-    <li
-      className={`relative flex flex-col overflow-hidden rounded-lg bg-white shadow-md transition duration-300 hover:-translate-y-1 hover:shadow-xl motion-reduce:hover:translate-y-0 dark:bg-dark/50 ${
+    <CartaoVivo
+      className={`relative flex flex-col overflow-hidden rounded-lg bg-white shadow-md transition-shadow hover:shadow-xl dark:bg-dark/50 ${
         largo ? "md:flex-row" : ""
       }`}
     >
@@ -28,7 +29,7 @@ export function CartaoAgente({ agente, largo }: { agente: Agente; largo: boolean
           {cartao.link} <span aria-hidden="true">→</span>
         </Link>
       </div>
-    </li>
+    </CartaoVivo>
   );
 }
 

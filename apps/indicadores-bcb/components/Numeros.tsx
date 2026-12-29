@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import type { IconType } from "react-icons";
 import { FaClock, FaDatabase, FaLayerGroup } from "react-icons/fa";
+import { num } from "@/lib/formato";
 import { numerosDaPlataforma } from "@/lib/numeros";
 
 const CAMADAS = [
@@ -54,7 +55,7 @@ export async function Numeros() {
           <Numero
             icone={FaDatabase}
             titulo="Registros na gold"
-            valor={registrosGold.toLocaleString("pt-BR")}
+            valor={num(registrosGold, 0)}
             texto="A camada que chega mais pronta para as perguntas."
           />
           <Numero
@@ -79,7 +80,7 @@ export async function Numeros() {
                     <li key={`${t.schema}.${t.table}`} className="flex justify-between gap-3">
                       <span className="break-all">{t.schema}.{t.table}</span>
                       <span>
-                        {t.rows.toLocaleString("pt-BR")}
+                        {num(t.rows, 0)}
                         <span className="sr-only"> registros</span>
                       </span>
                     </li>

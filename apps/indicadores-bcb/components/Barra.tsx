@@ -8,7 +8,8 @@ import { Marca } from "./Marca";
 
 /**
  * Sticky bar of every page: home, one tab per agent and the theme toggle. It gets shorter, blurrier and
- * shadowed after 8px of scroll. On phones the tabs become a list opened by a button with the current agent ("Agentes" on the home, which has no `atual`).
+ * shadowed after 8px of scroll. On phones the tabs become a list opened by a button with the current agent,
+ * or "Agentes" on the home, which has no `atual`.
  */
 export function Barra({ abas, atual }: { abas: Aba[]; atual?: string }) {
   const [rolou, setRolou] = useState(false);
@@ -59,7 +60,7 @@ export function Barra({ abas, atual }: { abas: Aba[]; atual?: string }) {
       }`}
     >
       <nav aria-label="Principal" className="relative mx-auto flex max-w-7xl items-center px-4 sm:px-6 lg:px-8">
-        <Link href="/" aria-current={atual ? undefined : "page"} className="mr-3 flex shrink-0 items-center gap-2 whitespace-nowrap font-semibold">
+        <Link href="/" className="mr-3 flex shrink-0 items-center gap-2 whitespace-nowrap font-semibold">
           <Marca className="h-8 w-8" />
           <span>
             Chat with <span className="text-primary">Data</span>

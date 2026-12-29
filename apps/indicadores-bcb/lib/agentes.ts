@@ -14,7 +14,7 @@ export type Aba = { slug: string; nome: string; resumo: string };
 export const agentesComPagina = (): Agente[] => disponiveis.filter((a) => a.aba);
 
 /** The bar's tabs: the same agents. */
-export const abas = (): Aba[] => disponiveis.flatMap(({ slug, aba }) => (aba ? [{ slug, ...aba }] : []));
+export const abas = (): Aba[] => agentesComPagina().flatMap(({ slug, aba }) => (aba ? [{ slug, ...aba }] : []));
 
 export const agenteNaoEncontrado = () => Response.json({ erro: "Agente não encontrado." }, { status: 404 });
 

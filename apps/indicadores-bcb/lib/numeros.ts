@@ -23,9 +23,10 @@ export async function numerosDaPlataforma(): Promise<Numeros | null> {
   try {
     const { generated_at, runs, tables } = await carregar();
     const idade = Date.now() - Date.parse(generated_at);
+    const atualizadoEm = new Date(runs.last_run_at ?? NaN);
     // Written so that an invalid date (NaN) also hides the numbers.
-    if (!(idade <= VALIDADE_MS) || !runs.last_run_at || !tables.length) return null;
-    return { tabelas: tables, atualizadoEm: new Date(runs.last_run_at) };
+    if (!(idade <= VALIDADE_MS) || Number.isNaN(atualizadoEm.getTime()) || !tables.length) return null;
+    return { tabelas: tables, atualizadoEm };
   } catch (e) {
     console.error("metrics.json:", e);
     return null;

@@ -2,7 +2,7 @@ import { renderToReadableStream } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
 import metricas from "./fakes/metrics.json";
 
-// The home at its provisional address, rendered as the server answers it. Only the network is fake. The
+// The home at its provisional address, rendered as the server answers it. Only the network and the clock are fake. The
 // metrics are the platform's own file, published on 2026-12-28 (tests/fakes/metrics.json); the expected
 // numbers are the ones on the approved design.
 
@@ -54,6 +54,7 @@ it.each([
   ["a rede falha", semRede],
   ["o arquivo vem sem a data de geração", () => Response.json({ ...metricas, generated_at: undefined })],
   ["nenhum Run terminou ainda", () => Response.json({ ...metricas, runs: { ...metricas.runs, last_run_at: null } })],
+  ["a data da última atualização é inválida", () => Response.json({ ...metricas, runs: { ...metricas.runs, last_run_at: "ontem" } })],
 ])("esconde os números, e só eles, quando %s", async (_caso, resposta) => {
   publicado = resposta;
   const { texto } = await abrir();
