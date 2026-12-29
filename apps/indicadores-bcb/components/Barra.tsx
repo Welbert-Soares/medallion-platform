@@ -9,7 +9,8 @@ import { Marca } from "./Marca";
 /**
  * Sticky bar of every page: home, one tab per agent and the theme toggle. It gets shorter, blurrier and
  * shadowed after 8px of scroll. On phones the tabs become a list opened by a button with the current agent,
- * or "Agentes" on the home, which has no `atual`.
+ * or "Agentes" on the home, which has no `atual`. The home's opening (components/Abertura.tsx) starts under it and
+ * counts on its height at the top of the page, 77px: change both together.
  */
 export function Barra({ abas, atual }: { abas: Aba[]; atual?: string }) {
   const [rolou, setRolou] = useState(false);
