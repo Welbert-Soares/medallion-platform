@@ -8,6 +8,7 @@ import { useDados } from "@/lib/useDados";
 import { ErroDados } from "./ErroDados";
 import { Faixa } from "./Faixa";
 import { LinhaDoTempo, MORREU, NASCEU } from "./LinhaDoTempo";
+import { LinkExterno } from "./LinkExterno";
 import { LinkWikidata } from "./LinkWikidata";
 import { Lottie } from "./Lottie";
 import { Titulo } from "./Titulo";
@@ -183,7 +184,7 @@ function Cartao({ pessoa: { nome, anos, papel, descricao, link } }: { pessoa: Pe
         {anos && <p className="text-gray-500 dark:text-gray-400">{anos}</p>}
         {papel && <p className={`mt-1 ${DESCRICAO}`}>{papel}</p>}
         {descricao && <p className={`mt-1 ${DESCRICAO}`}>{descricao}</p>}
-        <a
+        <LinkExterno
           href={link.url}
           className={`mt-1.5 inline-block ${
             link.nome === "Wikipédia"
@@ -192,7 +193,7 @@ function Cartao({ pessoa: { nome, anos, papel, descricao, link } }: { pessoa: Pe
           }`}
         >
           {link.nome}<span className="sr-only">: {nome}</span> <span aria-hidden="true">›</span>
-        </a>
+        </LinkExterno>
       </div>
     </li>
   );
@@ -225,9 +226,9 @@ function Legado({ legado: { comData, semData } }: { legado: Turing["legado"] }) 
               {semData.map((f) => (
                 <li key={f.id}>
                   {f.url ? (
-                    <a href={f.url} className={`${ETIQUETA} transition-colors hover:bg-primary/10 hover:text-primary`}>
-                      {f.titulo}<span className="sr-only"> (abre o Wikidata)</span>
-                    </a>
+                    <LinkExterno href={f.url} aviso="abre o Wikidata em nova aba" className={`${ETIQUETA} transition-colors hover:bg-primary/10 hover:text-primary`}>
+                      {f.titulo}
+                    </LinkExterno>
                   ) : (
                     <span className={ETIQUETA}>{f.titulo}</span>
                   )}

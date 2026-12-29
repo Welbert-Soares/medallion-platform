@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Barra } from "@/components/Barra";
 import { CartaoAgente } from "@/components/CartaoAgente";
+import { LinkExterno } from "@/components/LinkExterno";
 import { Lottie } from "@/components/Lottie";
 import { Numeros } from "@/components/Numeros";
 import { Rodape } from "@/components/Rodape";
@@ -115,7 +116,7 @@ export default function Home() {
           <ul className="mt-8 grid gap-6 md:grid-cols-2">
             {LINKS.map((l) => (
               <li key={l.href}>
-                <a
+                <LinkExterno
                   href={l.href}
                   className="flex h-full flex-col rounded-lg border border-gray-200 p-6 transition-colors hover:border-primary dark:border-gray-800 dark:hover:border-primary"
                 >
@@ -125,7 +126,7 @@ export default function Home() {
                   <span className="mt-auto font-medium text-primary-strong dark:text-primary">
                     {l.link} <span aria-hidden="true">›</span>
                   </span>
-                </a>
+                </LinkExterno>
               </li>
             ))}
           </ul>

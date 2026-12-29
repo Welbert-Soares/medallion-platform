@@ -1,3 +1,5 @@
+import { LinkExterno } from "./LinkExterno";
+
 export type Fonte = { etiqueta: string; nome: string; descricao: string; camadas: "silver e gold" | "gold" };
 
 /** Last part of an agent's page: where its data comes from, one card per source. The code's link closes `links`. */
@@ -23,9 +25,9 @@ export function Origem({ texto, fontes, links = [] }: { texto: string; fontes: F
       </ul>
       <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3">
         {[...links, { nome: "Ver o código", href: "https://github.com/Welbert-Soares/medallion-platform" }].map((l) => (
-          <a key={l.href} href={l.href} className="font-medium text-primary-strong hover:underline dark:text-primary">
+          <LinkExterno key={l.href} href={l.href} className="font-medium text-primary-strong hover:underline dark:text-primary">
             {l.nome} <span aria-hidden="true">›</span>
-          </a>
+          </LinkExterno>
         ))}
       </div>
     </section>
