@@ -34,6 +34,14 @@ describe.each([
     expect(html).toContain('href="https://www.wikidata.org/wiki/Q7251"');
   });
 
+  it("abre os outros sites em nova aba e mantém a navegação interna na mesma", async () => {
+    const links = (await abrir()).html.match(/<a [^>]*>/g) ?? [];
+    const externos = links.filter((a) => a.includes('href="http'));
+
+    expect(externos).toHaveLength(2);
+    for (const a of links) expect(a.includes('target="_blank"')).toBe(externos.includes(a));
+  });
+
   it("tem a própria aba, marcada como a página atual", async () => {
     expect((await abrir()).html).toMatch(/<a [^>]*aria-current="page"[^>]*href="\/alan-turing"|<a [^>]*href="\/alan-turing"[^>]*aria-current="page"/);
   });

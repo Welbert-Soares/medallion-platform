@@ -161,3 +161,11 @@ it("no site público, mostra um cartão e uma aba para cada agente", async () =>
   // Bar, phone's list and card.
   for (const slug of ["indicadores", "alan-turing"]) expect(html.split(`href="/${slug}"`)).toHaveLength(4);
 });
+
+it("abre os outros sites em nova aba e mantém a navegação interna na mesma", async () => {
+  const links = (await abrir()).html.match(/<a [^>]*>/g) ?? [];
+  const externos = links.filter((a) => a.includes('href="http'));
+
+  expect(externos).toHaveLength(2);
+  for (const a of links) expect(a.includes('target="_blank"')).toBe(externos.includes(a));
+});
