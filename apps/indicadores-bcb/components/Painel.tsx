@@ -11,6 +11,7 @@ import { cardHover } from "@/lib/animacoes";
 import { data, mesAno, mesCurto, num, pct, pp, reais, variacao } from "@/lib/formato";
 import { MOTION, animarAbertura, animarTitulos, gsap, reveal, useGSAP } from "@/lib/gsap";
 import { useDados } from "@/lib/useDados";
+import { useFicarNoChat } from "@/lib/useFicarNoChat";
 import { AoVer } from "./AoVer";
 import { ErroDados } from "./ErroDados";
 import { Faixa } from "./Faixa";
@@ -55,6 +56,7 @@ export function Painel() {
   const [periodo, setPeriodo] = useState<Periodo>("36m");
   const raiz = useRef<HTMLElement>(null);
 
+  useFicarNoChat(dados ?? falha);
   useGSAP(() => animarAbertura(raiz.current!), { scope: raiz });
 
   // KPI cards and chart cards rise in as they enter the screen, once the data is there.

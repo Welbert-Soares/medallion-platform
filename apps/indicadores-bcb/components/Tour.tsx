@@ -1,16 +1,16 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { indicadores } from "@/lib/cadastro";
+import { COR_DA_CAMADA } from "@/lib/camadas";
 import { PassoTour } from "./PassoTour";
 
 // The path of one value, the meta Selic of 2026-11-30, from the source to the agent's answer. A fixed copy taken on
 // 2026-12-29: what the source answers, the real row of each Layer and a real answer of the public agent. Being fixed,
 // the steps always match, a visit never reaches the warehouse or the agent, and the site needs no access to raw and bronze.
 
-type Passo = { nome: string; cor: string; frase: string; dado: ReactNode; detalhe: string; onde: string; codigo: string };
+type Passo = { nome: string; cor: string; frase: string; dado: ReactNode; detalhe?: string; onde: string; codigo: string };
 
 const VERDE = "rounded bg-primary/15 px-1.5 text-primary-strong dark:text-emerald-300";
-const DETALHE = "Ver o detalhe técnico";
 
 const PASSOS: Passo[] = [
   {
@@ -18,7 +18,6 @@ const PASSOS: Passo[] = [
     cor: "bg-primary",
     frase: "Publica a meta Selic de cada dia em um serviço aberto.",
     dado: <pre className="py-1.5 font-mono text-sm leading-relaxed">{`{ "data": "30/11/2026",\n  "valor": "13.75" }`}</pre>,
-    detalhe: DETALHE,
     onde: "API do SGS, série 432",
     codigo: `GET https://api.bcb.gov.br
   /dados/serie/bcdata.sgs.432/dados
@@ -28,7 +27,7 @@ const PASSOS: Passo[] = [
   },
   {
     nome: "Raw",
-    cor: "bg-gray-400",
+    cor: COR_DA_CAMADA.raw,
     frase: "Guarda o registro como veio e anota quando ele chegou.",
     dado: (
       <Linha>
@@ -37,7 +36,6 @@ const PASSOS: Passo[] = [
         <Campo nome="chegou em" valor="11/12/2026, 18:47" mudou="tudo" />
       </Linha>
     ),
-    detalhe: DETALHE,
     onde: "medallion_raw.bcb.selic_meta",
     codigo: `data          30/11/2026   (texto)
 valor         13.75        (texto)
@@ -46,7 +44,7 @@ _ingested_at  2026-12-11T21:47:48.818Z`,
   },
   {
     nome: "Bronze",
-    cor: "bg-bronze",
+    cor: COR_DA_CAMADA.bronze,
     frase: "Transforma o texto em data e número. Se algo chega repetido, fica só o mais recente.",
     dado: (
       <Linha>
@@ -54,7 +52,6 @@ _ingested_at  2026-12-11T21:47:48.818Z`,
         <Campo nome="valor" valor="13,75" mudou="valor" />
       </Linha>
     ),
-    detalhe: DETALHE,
     onde: "medallion_bronze.bcb.selic_meta",
     codigo: `select
   to_date(data, 'dd/MM/yyyy') as data,
@@ -65,7 +62,7 @@ qualify row_number() over (
   },
   {
     nome: "Silver",
-    cor: "bg-silver",
+    cor: COR_DA_CAMADA.silver,
     frase: "Dá aos campos nomes que dizem o que eles são.",
     dado: (
       <Linha>
@@ -73,7 +70,6 @@ qualify row_number() over (
         <Campo nome="taxa, em % ao ano" valor="13,75" mudou="nome" />
       </Linha>
     ),
-    detalhe: DETALHE,
     onde: "medallion_silver.bcb.selic_meta",
     codigo: `select
   data  as reference_date,
@@ -83,7 +79,7 @@ qualify row_number() over (
   },
   {
     nome: "Gold",
-    cor: "bg-gold",
+    cor: COR_DA_CAMADA.gold,
     frase: "Junta o valor do último dia do mês à inflação e ao dólar, em uma linha só.",
     dado: (
       <Linha>
@@ -92,7 +88,6 @@ qualify row_number() over (
         <Campo nome="dólar médio" valor="R$ 5,6645" mudou="tudo" />
       </Linha>
     ),
-    detalhe: DETALHE,
     onde: "medallion_gold.bcb.indicadores_mensais",
     codigo: `reference_month         2026-11-01
 selic_meta_fim_mes      13.75
@@ -174,7 +169,7 @@ export function Tour() {
   );
 }
 
-function Cartao({ passo: { nome, cor, frase, dado, detalhe, onde, codigo } }: { passo: Passo }) {
+function Cartao({ passo: { nome, cor, frase, dado, detalhe = "Ver o detalhe técnico", onde, codigo } }: { passo: Passo }) {
   return (
     // Lit on keyboard focus too, which can reach a step before the scroll does.
     <div className="flex min-w-0 flex-1 flex-col rounded-lg bg-white p-5 shadow-md transition-opacity duration-500 focus-within:opacity-100! motion-safe:group-data-apagado:opacity-40 dark:bg-gray-900">

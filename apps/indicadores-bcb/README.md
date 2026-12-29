@@ -36,7 +36,8 @@ The Chat with Data home waits at the provisional address `/home` (no link to it,
 - The home's tour (`components/Tour.tsx`) follows the meta Selic of November 2026 from the source to the agent's
   answer. Its values are a fixed copy of the real rows and of a real answer, with the date of the copy on the
   page: it never queries the warehouse or the agent. To renew it, pick a month whose IPCA is out and change every
-  step and the date together.
+  step and the date together. The bronze and silver snippets repeat `stg_bronze_bcb__selic_meta` and
+  `stg_silver_bcb__selic_meta`: change them when those models change.
 
 ## Look and motion
 
@@ -45,7 +46,8 @@ tokens, Geist (bundled by the `geist` package, so the build fetches no fonts), c
 anti-flash script, GSAP for load and scroll reveals and the KPI count-up, Framer Motion (`LazyMotion` + `m.*`)
 for card hover (`y: -4`) and chat messages. Scroll: Lenis smooth scroll on desktop, a reading progress bar, hero parallax, a two-row facts
 strip that slides with the scroll, chart cards entering from their side and charts that mount (and
-draw) only when scrolled to (`components/AoVer.tsx`), tour steps that light up one by one (`components/PassoTour.tsx`). Lottie illustrations from LottieFiles live in
+draw) only when scrolled to (`components/AoVer.tsx`), tour steps that light up one by one
+(`components/PassoTour.tsx`). Lottie illustrations from LottieFiles live in
 `public/animations/` (recolored, credits and license in its LICENSE.md) and play through
 `components/Lottie.tsx` (light player, lazy, only on screen, or frame-by-frame with the scroll).
 Everything stays static under "reduce motion". Chart colors live
