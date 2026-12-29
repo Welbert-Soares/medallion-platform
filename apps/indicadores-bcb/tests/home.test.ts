@@ -68,8 +68,26 @@ it("mostra os números da plataforma, com a data da última atualização", asyn
   const { texto } = await abrir();
 
   expect(texto).toMatch(/raw 8 .*bronze 8 .*silver 9 .*gold 5 /);
-  expect(texto).toContain("Registros na gold 571");
-  expect(texto).toContain("Última atualização 28/12/2026 Às 14:20, no horário de Brasília.");
+  expect(texto).toContain("571 registros na gold, a camada que chega mais pronta para as perguntas.");
+  expect(texto).toContain("28/12/2026 Última atualização, às 14:20, no horário de Brasília.");
+});
+
+// The number on screen counts up from zero, so it stays out of the accessibility tree and a still copy goes in it.
+it("entrega aos leitores de tela o valor final de cada contagem", async () => {
+  const { html } = await abrir();
+  const contagens = [...html.matchAll(/<span class="sr-only">([\d.]+)[^<]*<\/span><span aria-hidden="true" data-contagem="[^"]*">([\d.]+)<\/span>/g)];
+
+  expect(contagens.map(([, lido, visto]) => [lido, visto])).toEqual([["8", "8"], ["8", "8"], ["9", "9"], ["5", "5"], ["571", "571"]]);
+});
+
+it("lista as tabelas de cada camada, com os registros", async () => {
+  expect((await abrir()).texto).toMatch(/Ver as tabelas de cada camada .*bcb\.selic_meta .*registros/);
+});
+
+it("leva ao artigo e ao código em duas linhas, com título, explicação e convite", async () => {
+  expect((await abrir()).texto).toMatch(
+    /Por dentro do projeto Meu pipeline ficou 26 dias parado e nenhum teste percebeu O que aconteceu, .* Ler o artigo › .*medallion-platform no GitHub Tudo que está por trás deste site: .* Ver o código ›/,
+  );
 });
 
 const semRede = () => Promise.reject(new Error("sem rede"));
@@ -91,7 +109,7 @@ it.each([
 
 it("esconde os números quando o arquivo foi gerado há mais de 48 horas", async () => {
   vi.setSystemTime(new Date("2026-12-30T21:02:46Z")); // exactly 48 h later
-  expect((await abrir()).texto).toContain("Registros na gold 571");
+  expect((await abrir()).texto).toContain("571 registros na gold");
 
   vi.setSystemTime(new Date("2026-12-30T21:02:47Z"));
   expect((await abrir()).texto).not.toContain("Os dados por trás");
@@ -160,7 +178,7 @@ it("conta o caminho da Selic de novembro de 2026 em seis etapas, entre a abertur
         "Gold .*São 83 meses assim, prontos para perguntas\\. .*13,75% ao ano .*IPCA do mês 0,36% dólar médio R\\$ 5,6645",
         "Agente .*Qual era a meta Selic em novembro de 2026\\? A meta Selic em novembro de 2026 era de 13,75% ao ano",
         "Valores reais, copiados da plataforma em 29/12/2026",
-        "Escolha um agente",
+        "Agora, pergunte você",
         "Por dentro do projeto",
       ].join(".*"),
     ),
@@ -209,7 +227,7 @@ it("com o Turing fechado, mostra só o cartão de indicadores e fala no singular
   const { html, texto } = await abrir();
 
   expect(texto).toContain("Conhecer o agente");
-  expect(texto).toContain("Conheça o agente");
+  expect(texto).toContain("Agora, pergunte você O agente responde só com os dados que conhece.");
   expect(texto).toContain("Abrir os indicadores");
   expect(html).toContain('href="/indicadores"');
   expect(texto).not.toContain("Turing");
@@ -219,7 +237,7 @@ it("com o Turing fechado, mostra só o cartão de indicadores e fala no singular
 it("no site público, mostra um cartão e uma aba para cada agente", async () => {
   const { html, texto } = await abrir();
 
-  expect(texto).toContain("Escolha um agente");
+  expect(texto).toContain("Agora, pergunte você Cada agente responde sobre um assunto, só com os dados que conhece.");
   expect(texto).toMatch(/Abrir os indicadores .*Conversar com Turing /);
   expect(texto).toContain("Quais foram suas principais ideias?");
   // Bar, phone's list and card.

@@ -1,18 +1,12 @@
 import { connection } from "next/server";
-import type { IconType } from "react-icons";
-import { FaClock, FaDatabase, FaLayerGroup } from "react-icons/fa";
 import { COR_DA_CAMADA } from "@/lib/camadas";
+import { LARGURA, TITULO_DA_SECAO } from "@/lib/estilos";
 import { num } from "@/lib/formato";
 import { numerosDaPlataforma } from "@/lib/numeros";
+import { CenaNumeros } from "./CenaNumeros";
 
-const CAMADAS = [
-  { id: "raw", cor: COR_DA_CAMADA.raw, texto: "como chegou da fonte" },
-  { id: "bronze", cor: COR_DA_CAMADA.bronze, texto: "tipos certos, sem repetição" },
-  { id: "silver", cor: COR_DA_CAMADA.silver, texto: "nomes de negócio" },
-  { id: "gold", cor: COR_DA_CAMADA.gold, texto: "pronta para perguntas" },
-];
+const CAMADAS = ["raw", "bronze", "silver", "gold"] as const;
 
-const CARTAO = "rounded-lg bg-white p-6 shadow-md dark:bg-dark/50";
 const emBrasilia = (quando: Date, partes: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", ...partes }).format(quando);
 
@@ -23,63 +17,65 @@ export async function Numeros() {
   if (!numeros) return null;
 
   const { tabelas, atualizadoEm } = numeros;
-  const camadas = CAMADAS.map((c) => ({ ...c, tabelas: tabelas.filter((t) => t.layer === c.id) }));
+  const camadas = CAMADAS.map((id) => ({ id, cor: COR_DA_CAMADA[id], tabelas: tabelas.filter((t) => t.layer === id) }));
   const maior = Math.max(...camadas.map((c) => c.tabelas.length));
   const registrosGold = tabelas.filter((t) => t.layer === "gold").reduce((soma, t) => soma + t.rows, 0);
 
   return (
-    <section aria-labelledby="titulo-numeros" className="border-b border-gray-200 dark:border-gray-800">
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <h2 id="titulo-numeros" className="text-3xl font-bold md:text-4xl">
-          Os dados por <span className="text-primary">trás</span>
-        </h2>
-        <p className="mt-2 max-w-2xl text-gray-600 dark:text-gray-300">
+    <section
+      aria-labelledby="titulo-numeros"
+      className="bg-gradient-to-br from-primary/5 to-primary/10 py-[clamp(4rem,8vw,6rem)] dark:from-primary/10 dark:to-primary/5"
+    >
+      <CenaNumeros className={LARGURA}>
+        <h2 id="titulo-numeros" className={TITULO_DA_SECAO}>Os dados por trás</h2>
+        <p className="mt-2.5 max-w-2xl text-gray-600 dark:text-gray-300">
           Os números são da plataforma inteira, não só do que os agentes usam.
         </p>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-[2fr_1fr_1fr]">
-          <div className={CARTAO}>
-            <Titulo icone={FaLayerGroup} texto="Tabelas em cada camada" />
-            <ul className="mt-3 flex flex-col gap-2.5">
+        <div className="mt-10 grid gap-x-16 gap-y-10 md:grid-cols-[3fr_2fr]">
+          <div>
+            <h3 className="text-lg font-semibold">Tabelas em cada camada</h3>
+            <ul className="mt-3">
               {camadas.map((c) => (
-                <li key={c.id} className="grid grid-cols-[3.75rem_1fr_1.5rem] items-center gap-3 text-sm sm:grid-cols-[3.75rem_1fr_1.5rem_12rem]">
-                  <span className="font-medium capitalize">{c.id}</span>
-                  <span aria-hidden="true" className="h-2.5 rounded-full bg-gray-100 dark:bg-gray-800">
-                    <span className={`block h-full rounded-full ${c.cor}`} style={{ width: `${(c.tabelas.length / maior) * 100}%` }} />
+                <li key={c.id} className="grid grid-cols-[4.2rem_1fr_2.4rem] items-center gap-4 py-2 font-medium">
+                  <span className="capitalize">{c.id}</span>
+                  <span aria-hidden="true">
+                    <span data-barra className={`block h-5.5 origin-left rounded-md ${c.cor}`} style={{ width: `${(c.tabelas.length / maior) * 100}%` }} />
                   </span>
-                  <span className="text-right font-bold">{c.tabelas.length}</span>
-                  <span className="hidden text-xs text-gray-500 sm:block dark:text-gray-400">{c.texto}</span>
+                  <span className="text-right text-2xl font-bold">
+                    <Contagem valor={c.tabelas.length} unidade="tabelas" />
+                  </span>
                 </li>
               ))}
             </ul>
           </div>
-          <Numero
-            icone={FaDatabase}
-            titulo="Registros na gold"
-            valor={num(registrosGold, 0)}
-            texto="A camada que chega mais pronta para as perguntas."
-          />
-          <Numero
-            icone={FaClock}
-            titulo="Última atualização"
-            valor={emBrasilia(atualizadoEm, { day: "2-digit", month: "2-digit", year: "numeric" })}
-            texto={`Às ${emBrasilia(atualizadoEm, { hour: "2-digit", minute: "2-digit" })}, no horário de Brasília.`}
-          />
+          <div className="grid content-center gap-7">
+            <div>
+              <p className={GRANDE}><Contagem valor={registrosGold} /></p>
+              <p className="text-gray-600 dark:text-gray-300">registros na gold, a camada que chega mais pronta para as perguntas.</p>
+            </div>
+            <div>
+              <p className={GRANDE}>{emBrasilia(atualizadoEm, { day: "2-digit", month: "2-digit", year: "numeric" })}</p>
+              <p className="text-gray-600 dark:text-gray-300">
+                {`Última atualização, às ${emBrasilia(atualizadoEm, { hour: "2-digit", minute: "2-digit" })}, no horário de Brasília.`}
+              </p>
+            </div>
+          </div>
         </div>
 
-        <details className="mt-6 rounded-lg border border-gray-200 px-5 py-4 text-sm dark:border-gray-800">
-          <summary className="cursor-pointer font-medium">Ver as tabelas de cada camada</summary>
-          <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <details className="group mt-10 border-t border-gray-200 pt-2.5 dark:border-gray-800">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium [&::-webkit-details-marker]:hidden">
+            <span aria-hidden="true" className="text-xl text-primary-strong before:content-['+'] group-open:before:content-['−'] dark:text-primary" />
+            Ver as tabelas de cada camada
+          </summary>
+          <div className="grid gap-x-8 gap-y-6 pt-3 sm:grid-cols-2 lg:grid-cols-4">
             {camadas.map((c) => (
               <div key={c.id}>
-                <h3 className="flex items-center gap-2 font-semibold capitalize">
-                  <span aria-hidden="true" className={`h-2 w-2 rounded-full ${c.cor}`} />
-                  {c.id}
-                </h3>
-                <ul className="mt-2 flex flex-col gap-1.5 font-mono text-xs text-gray-600 dark:text-gray-300">
+                <h3 className="font-semibold capitalize">{c.id}</h3>
+                <ul className="mt-1 font-mono text-[.82rem] leading-[1.9] text-gray-600 dark:text-gray-300">
                   {c.tabelas.map((t) => (
-                    <li key={`${t.schema}.${t.table}`} className="flex justify-between gap-3">
-                      <span className="break-all">{t.schema}.{t.table}</span>
+                    <li key={`${t.schema}.${t.table}`} className="flex justify-between gap-4">
+                      <span className="wrap-anywhere">{`${t.schema}.${t.table}`}</span>
                       <span>
                         {num(t.rows, 0)}
                         <span className="sr-only"> registros</span>
@@ -91,28 +87,19 @@ export async function Numeros() {
             ))}
           </div>
         </details>
-      </div>
+      </CenaNumeros>
     </section>
   );
 }
 
-function Titulo({ icone: Icone, texto }: { icone: IconType; texto: string }) {
+const GRANDE = "text-[clamp(3rem,6vw,4.6rem)] font-bold leading-[1.05] tracking-[-.04em] text-primary-strong dark:text-primary";
+
+/** A number that counts up on screen (components/CenaNumeros.tsx) and is read, whole, by screen readers. */
+function Contagem({ valor, unidade }: { valor: number; unidade?: string }) {
   return (
     <>
-      <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10">
-        <Icone aria-hidden="true" className="h-5 w-5 text-primary" />
-      </div>
-      <h3 className="text-sm font-medium text-gray-600 dark:text-gray-300">{texto}</h3>
+      <span className="sr-only">{`${num(valor, 0)}${unidade ? ` ${unidade}` : ""}`}</span>
+      <span aria-hidden="true" data-contagem={valor}>{num(valor, 0)}</span>
     </>
-  );
-}
-
-function Numero({ icone, titulo, valor, texto }: { icone: IconType; titulo: string; valor: string; texto: string }) {
-  return (
-    <div className={CARTAO}>
-      <Titulo icone={icone} texto={titulo} />
-      <p className="mt-1 text-4xl font-bold tracking-tight text-primary">{valor}</p>
-      <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">{texto}</p>
-    </div>
   );
 }
