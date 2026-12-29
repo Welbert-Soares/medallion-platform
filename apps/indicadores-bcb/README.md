@@ -33,6 +33,10 @@ The Chat with Data home waits at the provisional address `/home` (no link to it,
   register, drawing in `components/CartaoAgente.tsx`). Its numbers (`lib/numeros.ts`) come from the `metrics.json` the
   platform publishes on GitHub Pages, never from the warehouse, and the section is left out when the file is
   missing or more than 48 hours old.
+- The home's tour (`components/Tour.tsx`) follows the meta Selic of November 2026 from the source to the agent's
+  answer. Its values are a fixed copy of the real rows and of a real answer, with the date of the copy on the
+  page: it never queries the warehouse or the agent. To renew it, pick a month whose IPCA is out and change every
+  step and the date together.
 
 ## Look and motion
 
@@ -41,7 +45,7 @@ tokens, Geist (bundled by the `geist` package, so the build fetches no fonts), c
 anti-flash script, GSAP for load and scroll reveals and the KPI count-up, Framer Motion (`LazyMotion` + `m.*`)
 for card hover (`y: -4`) and chat messages. Scroll: Lenis smooth scroll on desktop, a reading progress bar, hero parallax, a two-row facts
 strip that slides with the scroll, chart cards entering from their side and charts that mount (and
-draw) only when scrolled to (`components/AoVer.tsx`). Lottie illustrations from LottieFiles live in
+draw) only when scrolled to (`components/AoVer.tsx`), tour steps that light up one by one (`components/PassoTour.tsx`). Lottie illustrations from LottieFiles live in
 `public/animations/` (recolored, credits and license in its LICENSE.md) and play through
 `components/Lottie.tsx` (light player, lazy, only on screen, or frame-by-frame with the scroll).
 Everything stays static under "reduce motion". Chart colors live
@@ -60,7 +64,7 @@ npm run dev
 
 `npm test` (Vitest, `tests/`) drives the server routes with an in-memory Databricks in place of the network
 (`tests/fakes/databricks.ts`): right space per agent, unknown or closed agent refused, limits per agent, tabs of the bar,
-Turing's data and page, the home's cards and numbers.
+Turing's data and page, the home's cards, tour and numbers.
 CI runs it with lint and build. `next build` leaves the
 tests out, so building the app never needs Vitest; `npm run typecheck:tests` checks their types.
 

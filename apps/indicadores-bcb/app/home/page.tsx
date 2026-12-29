@@ -6,10 +6,11 @@ import { Lottie } from "@/components/Lottie";
 import { Numeros } from "@/components/Numeros";
 import { Rodape } from "@/components/Rodape";
 import { Rolagem } from "@/components/Rolagem";
+import { Tour } from "@/components/Tour";
 import { abas, agentesComPagina } from "@/lib/agentes";
 
 // The Chat with Data home. Until it opens at the root (#75), it lives here with no link to it and out of the
-// search engines. The Selic tour goes between the agents and the numbers (#73).
+// search engines.
 
 export const metadata: Metadata = {
   title: "Chat with Data",
@@ -64,12 +65,17 @@ export default function Home() {
               <p className="mt-4 max-w-xl text-lg text-gray-600 dark:text-gray-300">
                 {varios ? "Escolha um agente, pergunte" : "Pergunte"} com as suas palavras e receba a resposta com a consulta que a gerou.
               </p>
-              <a
-                href="#agentes"
-                className="mt-7 inline-flex items-center gap-2 rounded-md bg-primary-strong px-5 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-primary-stronger"
-              >
-                {varios ? "Escolher um agente" : "Conhecer o agente"} <span aria-hidden="true">↓</span>
-              </a>
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+                <a
+                  href="#agentes"
+                  className="inline-flex items-center gap-2 rounded-md bg-primary-strong px-5 py-2.5 text-sm font-medium text-white transition-colors duration-200 hover:bg-primary-stronger"
+                >
+                  {varios ? "Escolher um agente" : "Conhecer o agente"} <span aria-hidden="true">↓</span>
+                </a>
+                <a href="#tour" className="text-sm font-medium text-primary-strong hover:underline dark:text-primary">
+                  Ver o caminho dos dados <span aria-hidden="true">›</span>
+                </a>
+              </div>
             </div>
             <div aria-hidden="true" className="flex items-end gap-3">
               <Lottie src="/animations/robo.json" className="h-24 w-24 shrink-0 md:h-32 md:w-32" />
@@ -98,6 +104,8 @@ export default function Home() {
             {agentes.map((a) => <CartaoAgente key={a.slug} agente={a} largo={!varios} />)}
           </ul>
         </section>
+
+        <Tour />
 
         <Suspense fallback={null}>
           <Numeros />
