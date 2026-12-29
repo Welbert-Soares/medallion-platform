@@ -15,6 +15,8 @@ models:
           - not_null
       - name: descricao
         description: "Descrição curta do Wikidata."
+      - name: idioma_descricao
+        description: "Idioma da descrição: pt ou en. Nulo sem descrição ou em linhas anteriores à coluna."
       - name: data_nascimento
         description: "Data de nascimento."
       - name: data_morte

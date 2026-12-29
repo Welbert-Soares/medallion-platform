@@ -11,7 +11,9 @@ import { databricks } from "./databricks";
 // - per conversation: LIMITE_POR_CONVERSA questions, also counted by the Genie API.
 // The Genie API's own per-workspace throughput limit sits on top of all three.
 
-export const sitePublico = process.env.NEXT_PUBLIC_SITE_PUBLICO === "1";
+// Everything on Vercel is open to visitors, previews included: its system variable VERCEL=1 also counts,
+// so limits and closed agents hold where NEXT_PUBLIC_SITE_PUBLICO was forgotten. Server only.
+export const sitePublico = process.env.NEXT_PUBLIC_SITE_PUBLICO === "1" || process.env.VERCEL === "1";
 
 const perguntas = (n: number) => `${n} ${n === 1 ? "pergunta" : "perguntas"}`;
 

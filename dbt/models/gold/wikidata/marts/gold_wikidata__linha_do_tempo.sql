@@ -10,6 +10,7 @@ select
     cast(categoria as string)           as categoria,
     cast(titulo as string)              as titulo,
     cast(descricao as string)           as descricao,
+    cast(idioma_descricao as string)    as idioma_descricao,
     cast(data_inicio as date)           as data_inicio,
     cast(data_fim as date)              as data_fim,
     cast(ano as int)                    as ano,

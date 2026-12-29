@@ -2,20 +2,23 @@
 
 Next.js + Tailwind app: KPIs and charts of the Banco Central indicators (meta Selic, IPCA, dólar PTAX)
 followed by a chat with the Genie Agent "Indicadores do Banco Central" (`genie/indicadores_bcb.geniespace.json`).
+It also serves the data and chat of a second agent, "Converse com Alan Turing", which has no page yet.
 
 - Declared in `../../databricks.yml` (`resources.apps.app_indicadores_bcb`); the deploy workflow creates and
   starts it (`lifecycle.started`). Runtime command and env: `app.yaml`.
 - Runs as the app's own service principal. Its resources grant it the SQL warehouse (`CAN_USE`), the
-  Genie Agent (`CAN_RUN`) and `SELECT` on the four BCB tables.
+  two Genie Agents (`CAN_RUN`) and `SELECT` on the four BCB tables and the two Wikidata ones.
 - KPIs use the same definitions as the agent's curation: IPCA 12 meses compounds the monthly IPCAs;
   juro real ex-post = (1 + Selic) / (1 + IPCA 12m) − 1.
-- Server routes: `GET /api/indicadores` (three warehouse queries, cached 10 min), `POST /api/chat/<agente>`
+- Server routes: `GET /api/indicadores` (three warehouse queries, cached 10 min), `GET /api/alan-turing`
+  (Turing's facts and people from the two gold tables, same cache, closed like his agent), `POST /api/chat/<agente>`
   (starts or continues a Genie conversation) and `GET /api/chat/<agente>/<conversa>/<mensagem>` (polled
   by the browser until the answer is ready, since Genie can take up to a minute).
 - Agents live in one register, `lib/cadastro.ts`: address, texts, suggested questions, data origin, the
   environment variable with the Genie space id and `publico`. The server turns the agent into its space,
   so the id never comes from the browser. An unknown agent gets 404, and so does one with
-  `publico: false` on the public site; inside Databricks Apps the closed one still answers.
+  `publico: false` anywhere on Vercel (public site and previews, `lib/agentes.ts`); inside Databricks Apps
+  the closed one still answers. Alan Turing is closed for now.
 
 ## Look and motion
 
@@ -35,14 +38,15 @@ in `app/globals.css` (`--chart-*`), checked for color blindness in both themes.
 ```bash
 npm install
 export DATABRICKS_HOST=https://<workspace> DATABRICKS_TOKEN=<PAT with sql + genie scopes>
-export DATABRICKS_WAREHOUSE_ID=<warehouse id> GENIE_SPACE_ID=<space id>
+export DATABRICKS_WAREHOUSE_ID=<warehouse id> GENIE_SPACE_ID=<space id> GENIE_SPACE_ID_TURING=<space id>
 npm run dev
 ```
 
 ## Tests
 
-`npm test` (Vitest, `tests/`) drives the chat routes with an in-memory Genie API in place of the network
-(`tests/fakes/databricks.ts`): right space per agent, unknown or closed agent refused, limits per agent.
+`npm test` (Vitest, `tests/`) drives the server routes with an in-memory Databricks in place of the network
+(`tests/fakes/databricks.ts`): right space per agent, unknown or closed agent refused, limits per agent,
+Turing's data.
 CI runs it with lint and build. `next build` leaves the
 tests out, so building the app never needs Vitest; `npm run typecheck:tests` checks their types.
 
@@ -51,8 +55,8 @@ tests out, so building the app never needs Vitest; `npm run typecheck:tests` che
 Databricks Apps only serves signed-in workspace users, so the same code also runs as an open site
 on Vercel. There it signs in as the service principal `site-indicadores-bcb`
 (application id `16a27c15-82a8-4bdb-8ee8-42b8ac58f1f2`), which can only use the warehouse (through
-the `users` group), run the Genie Agent (`genie_spaces.indicadores_bcb.permissions` in
-`databricks.yml`) and read the BCB tables (dbt `grants` on the four marts; USE CATALOG/SCHEMA in
+the `users` group), run the Genie Agents (`genie_spaces.*.permissions` in `databricks.yml`) and read
+their tables (dbt `grants` on the four BCB marts and the two Wikidata gold ones; USE CATALOG/SCHEMA in
 `catalog_structure.yml`).
 
 Setup, once:
@@ -69,6 +73,7 @@ Setup, once:
    | `DATABRICKS_CLIENT_SECRET` | the secret from step 1 (Sensitive) |
    | `DATABRICKS_WAREHOUSE_ID` | `12ca72db06431bb2` |
    | `GENIE_SPACE_ID` | `01f1f5b32dec14b08d53664be75320fc` |
+   | `GENIE_SPACE_ID_TURING` | id of the "Converse com Alan Turing" agent (in its URL in the workspace) |
    | `NEXT_PUBLIC_SITE_PUBLICO` | `1` |
 
 3. Optional, against bots: a Cloudflare Turnstile widget (mode *Invisible* or *Managed*, domain of
@@ -81,7 +86,7 @@ With `NEXT_PUBLIC_SITE_PUBLICO=1` (`lib/limites.ts`), each agent counted on its 
 - **Per day**: `LIMITE_CONVERSAS_DIA` new conversations (default 40), counted through the Genie API,
   so every instance shares the count without a database.
 - **Per conversation**: `LIMITE_POR_CONVERSA` questions (default 5).
-- `/api/indicadores` sends `s-maxage=3600`: Vercel's CDN serves one copy to everyone, so page views
+- The data routes send `s-maxage=3600`: Vercel's CDN serves one copy to everyone, so page views
   don't wake the warehouse. Only chat questions do (2X-Small serverless, auto-stop 10 min).
 
 The Genie Conversation API also caps questions per minute per workspace; above it the chat shows the error.

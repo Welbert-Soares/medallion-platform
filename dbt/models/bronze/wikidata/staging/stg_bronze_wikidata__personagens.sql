@@ -5,6 +5,7 @@ with typed as (
         relacao,
         nome,
         descricao,
+        idioma_descricao,
         {{ wikidata_date('nascimento') }}   as data_nascimento,
         {{ wikidata_date('morte') }}        as data_morte,
         local_nascimento,

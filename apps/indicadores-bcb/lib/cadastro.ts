@@ -15,7 +15,7 @@ export type Agente = {
   origem: string;
   /** Environment variable holding the id of the agent's Genie space. The id never reaches the browser. */
   espacoEnv: string;
-  /** false: answers only inside Databricks Apps, and the public site behaves as if it did not exist. */
+  /** false: answers only inside Databricks Apps, and Vercel (site and previews) behaves as if it did not exist. */
   publico: boolean;
 };
 
@@ -35,4 +35,20 @@ export const indicadores: Agente = {
   publico: true,
 };
 
-export const AGENTES: Agente[] = [indicadores];
+export const turing: Agente = {
+  slug: "alan-turing",
+  nome: "Alan Turing",
+  descricao: "O pai da computação conta a própria vida, em um agente que responde a partir do Wikidata",
+  sugestoes: [
+    "Onde você estudou?",
+    "Quem foi seu orientador?",
+    "Quais foram suas principais ideias?",
+    "O que leva o seu nome hoje?",
+  ],
+  exemplo: "o que você fez durante a guerra?",
+  origem: "Fatos do Wikidata, consultados todo dia pela plataforma Medallion na Databricks.",
+  espacoEnv: "GENIE_SPACE_ID_TURING",
+  publico: false,
+};
+
+export const AGENTES: Agente[] = [indicadores, turing];

@@ -15,5 +15,12 @@ O Genie responde a partir de SQL, então a persona fica no tom das respostas. Pa
 mais livre, o passo seguinte é um agente com prompt de persona que usa este Genie como ferramenta
 de fatos, e textos biográficos (Wikipédia) para dar voz ao personagem.
 
+O app `apps/indicadores-bcb` conversa com este agente e lê as duas tabelas (`GET /api/alan-turing`), por
+enquanto só dentro do Databricks Apps: no site público o agente está fechado (`publico: false` em
+`lib/cadastro.ts`). Os acessos das duas identidades estão no bundle e nos `grants` dos dois modelos gold.
+
+O Wikidata devolve inglês quando falta português; `idioma_descricao` (`pt` ou `en`) diz em qual língua cada
+descrição veio. Em nascimento e morte ela é nula, porque a descrição é o nome do lugar.
+
 Para outro protagonista, acrescente o QID dele às consultas de `config/platform/ingestions/wikidata.yml`
 e crie um agente próprio (as tabelas já trazem `protagonista_id`).

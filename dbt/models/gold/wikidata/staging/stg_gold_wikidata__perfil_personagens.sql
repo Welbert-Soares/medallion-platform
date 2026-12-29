@@ -25,6 +25,7 @@ select
     l.pessoa_id,
     pe.nome,
     pe.descricao,
+    pe.idioma_descricao,
     l.relacoes,
     pe.data_nascimento,
     pe.data_morte,

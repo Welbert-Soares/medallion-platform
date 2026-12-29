@@ -1,4 +1,5 @@
-import { query, type Row } from "./sql";
+import { comCache } from "./cache";
+import { num, query, str, type Row } from "./sql";
 
 // Same definitions as the Genie Agent's curation (genie/indicadores_bcb.geniespace.json):
 // IPCA 12 meses compounds the monthly IPCAs; juro real ex-post = (1 + Selic) / (1 + IPCA 12m) - 1.
@@ -65,9 +66,6 @@ export type Indicadores = { atual: Atual; mensal: Mensal[]; dolarDiario: DolarDi
 const juroReal = (selic: number | null, ipca12m: number | null) =>
   selic === null || ipca12m === null ? null : Math.round(((1 + selic / 100) / (1 + ipca12m / 100) - 1) * 10000) / 100;
 
-const num = (v: Row[string]) => (v === null ? null : Number(v));
-const str = (v: Row[string]) => (v === null ? null : String(v));
-
 function asAtual(r: Row): Atual {
   return {
     selic_data: String(r.selic_data),
@@ -95,24 +93,13 @@ function asMensal(r: Row): Mensal {
   };
 }
 
-// The data changes once a day (the medallion job runs at 06:00 BRT): a short in-memory cache keeps
-// the warehouse from running the same three queries on every page view.
-const TTL_MS = 10 * 60 * 1000;
-let cache: { at: number; value: Promise<Indicadores> } | null = null;
-
-export function carregarIndicadores(): Promise<Indicadores> {
-  if (cache && Date.now() - cache.at < TTL_MS) return cache.value;
-  const value = (async () => {
-    const [mensal, dolar, atual] = await Promise.all([query(MENSAL), query(DOLAR_DIARIO), query(ATUAL)]);
-    if (atual.length === 0) throw new Error("Sem dados de Selic/dólar");
-    return {
-      atual: asAtual(atual[0]),
-      mensal: mensal.map(asMensal),
-      dolarDiario: dolar.map((r) => ({ data: String(r.data), dolar: Number(r.dolar) })),
-      geradoEm: new Date().toISOString(),
-    };
-  })();
-  cache = { at: Date.now(), value };
-  value.catch(() => { cache = null; });
-  return value;
-}
+export const carregarIndicadores = comCache(async (): Promise<Indicadores> => {
+  const [mensal, dolar, atual] = await Promise.all([query(MENSAL), query(DOLAR_DIARIO), query(ATUAL)]);
+  if (atual.length === 0) throw new Error("Sem dados de Selic/dólar");
+  return {
+    atual: asAtual(atual[0]),
+    mensal: mensal.map(asMensal),
+    dolarDiario: dolar.map((r) => ({ data: String(r.data), dolar: Number(r.dolar) })),
+    geradoEm: new Date().toISOString(),
+  };
+});

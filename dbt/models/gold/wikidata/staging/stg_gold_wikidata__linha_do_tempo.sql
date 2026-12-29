@@ -10,6 +10,8 @@ with protagonistas as (
 eventos as (
     select concat('nascimento|', protagonista_id) as evento_id, protagonista_id,
            'nascimento' as categoria, 'Nascimento' as titulo, local_nascimento as descricao,
+           -- O local é nome próprio: sem idioma.
+           cast(null as string) as idioma_descricao,
            data_nascimento as data_inicio, cast(null as date) as data_fim, url_wikidata
     from protagonistas
     where data_nascimento is not null
@@ -17,20 +19,20 @@ eventos as (
     union all
 
     select concat('morte|', protagonista_id), protagonista_id, 'morte', 'Morte', local_morte,
-           data_morte, cast(null as date), url_wikidata
+           cast(null as string), data_morte, cast(null as date), url_wikidata
     from protagonistas
     where data_morte is not null
 
     union all
 
     select declaracao_id, protagonista_id, categoria, valor_nome, valor_descricao,
-           data_referencia, data_fim, concat('https://www.wikidata.org/wiki/', valor_id)
+           idioma_valor_descricao, data_referencia, data_fim, concat('https://www.wikidata.org/wiki/', valor_id)
     from {{ ref('silver_wikidata__trajetoria') }}
 
     union all
 
     select concat('legado|', legado_id), protagonista_id, 'legado', nome, descricao,
-           data_referencia, cast(null as date), url_wikidata
+           idioma_descricao, data_referencia, cast(null as date), url_wikidata
     from {{ ref('silver_wikidata__legado') }}
 )
 
@@ -41,6 +43,7 @@ select
     e.categoria,
     e.titulo,
     e.descricao,
+    e.idioma_descricao,
     e.data_inicio,
     e.data_fim,
     year(e.data_inicio) as ano,

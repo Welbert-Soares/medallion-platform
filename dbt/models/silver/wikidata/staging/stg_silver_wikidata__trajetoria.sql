@@ -21,6 +21,7 @@ select
     valor_id,
     valor_nome,
     valor_descricao,
+    idioma_valor_descricao,
     data_inicio,
     data_fim,
     coalesce(data_pontual, data_inicio, data_obra) as data_referencia

@@ -3,6 +3,7 @@ select
     pessoa_id,
     nome,
     descricao,
+    idioma_descricao,
     data_nascimento,
     data_morte,
     cast(floor(months_between(data_morte, data_nascimento) / 12) as int) as idade_ao_morrer,

@@ -6,5 +6,7 @@ env:
     valueFrom: sql-warehouse
   - name: GENIE_SPACE_ID
     valueFrom: genie-space
+  - name: GENIE_SPACE_ID_TURING
+    valueFrom: genie-space-turing
   - name: NEXT_TELEMETRY_DISABLED
     value: "1"
