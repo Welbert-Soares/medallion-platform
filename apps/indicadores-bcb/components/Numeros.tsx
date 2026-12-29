@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { COR_DA_CAMADA } from "@/lib/camadas";
+import { LARGURA, TITULO_DA_SECAO } from "@/lib/estilos";
 import { num } from "@/lib/formato";
 import { numerosDaPlataforma } from "@/lib/numeros";
 import { CenaNumeros } from "./CenaNumeros";
@@ -10,7 +11,7 @@ const emBrasilia = (quando: Date, partes: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", ...partes }).format(quando);
 
 /** The home's medallion numbers. Without a recent file the whole section is left out. */
-export async function Numeros({ largura, titulo }: { largura: string; titulo: string }) {
+export async function Numeros() {
   await connection(); // at request time: the file changes every day and its age counts from the visit
   const numeros = await numerosDaPlataforma();
   if (!numeros) return null;
@@ -25,8 +26,8 @@ export async function Numeros({ largura, titulo }: { largura: string; titulo: st
       aria-labelledby="titulo-numeros"
       className="bg-gradient-to-br from-primary/5 to-primary/10 py-[clamp(4rem,8vw,6rem)] dark:from-primary/10 dark:to-primary/5"
     >
-      <CenaNumeros className={largura}>
-        <h2 id="titulo-numeros" className={titulo}>Os dados por trás</h2>
+      <CenaNumeros className={LARGURA}>
+        <h2 id="titulo-numeros" className={TITULO_DA_SECAO}>Os dados por trás</h2>
         <p className="mt-2.5 max-w-2xl text-gray-600 dark:text-gray-300">
           Os números são da plataforma inteira, não só do que os agentes usam.
         </p>

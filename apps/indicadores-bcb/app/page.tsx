@@ -13,15 +13,12 @@ import { Rolagem } from "@/components/Rolagem";
 import { Tour } from "@/components/Tour";
 import { abas, agentesComPagina } from "@/lib/agentes";
 import { home, indicadores } from "@/lib/cadastro";
+import { LARGURA, TITULO_DA_SECAO } from "@/lib/estilos";
 import { metadadosDaPagina } from "@/lib/metadados";
 
 // The Chat with Data home.
 
 export const metadata: Metadata = metadadosDaPagina(home);
-
-const LARGURA = "mx-auto max-w-7xl px-4 sm:px-6 lg:px-8";
-
-const TITULO = "text-[clamp(1.9rem,4vw,2.6rem)] font-bold leading-[1.1] tracking-[-.02em]";
 
 const LINKS = [
   {
@@ -54,9 +51,9 @@ export default function Home() {
         {/* Clips the cards while they are still tilted, before they open. */}
         <section id="agentes" aria-labelledby="titulo-agentes" className="scroll-mt-6 overflow-clip py-[clamp(4rem,9vw,7rem)]">
           <div className={LARGURA}>
-            <h2 id="titulo-agentes" className={TITULO}>Agora, pergunte você</h2>
+            <h2 id="titulo-agentes" className={TITULO_DA_SECAO}>Agora, pergunte você</h2>
             <p className="mt-2.5 max-w-2xl text-gray-600 dark:text-gray-300">
-              {varios ? "Cada agente responde sobre um assunto, só com os dados que conhece." : "Ele responde só com os dados que conhece."}
+              {varios ? "Cada agente responde sobre um assunto, só com os dados que conhece." : "O agente responde só com os dados que conhece."}
             </p>
             <ListaAgentes className={`mt-9 grid gap-6 ${varios ? "md:grid-cols-2" : ""}`}>
               {agentes.map((a) => <CartaoAgente key={a.slug} agente={a} largo={!varios} />)}
@@ -65,11 +62,11 @@ export default function Home() {
         </section>
 
         <Suspense fallback={null}>
-          <Numeros largura={LARGURA} titulo={TITULO} />
+          <Numeros />
         </Suspense>
 
         <section aria-labelledby="titulo-projeto" className={`py-[clamp(4rem,8vw,6rem)] ${LARGURA}`}>
-          <h2 id="titulo-projeto" className={TITULO}>Por dentro do projeto</h2>
+          <h2 id="titulo-projeto" className={TITULO_DA_SECAO}>Por dentro do projeto</h2>
           <ListaLinks className="mt-7 border-t border-gray-200 dark:border-gray-800">
             {LINKS.map((l) => (
               <li key={l.href}>

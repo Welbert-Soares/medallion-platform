@@ -227,7 +227,7 @@ it("com o Turing fechado, mostra só o cartão de indicadores e fala no singular
   const { html, texto } = await abrir();
 
   expect(texto).toContain("Conhecer o agente");
-  expect(texto).toContain("Agora, pergunte você Ele responde só com os dados que conhece.");
+  expect(texto).toContain("Agora, pergunte você O agente responde só com os dados que conhece.");
   expect(texto).toContain("Abrir os indicadores");
   expect(html).toContain('href="/indicadores"');
   expect(texto).not.toContain("Turing");
