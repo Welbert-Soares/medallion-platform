@@ -1,12 +1,12 @@
 import { indicadores } from "@/lib/cadastro";
-import { DOURADO, TAMANHO, VERDE, imagemDoAgente } from "@/lib/imagem";
+import { DOURADO, TAMANHO, VERDE, imagemDaPagina } from "@/lib/imagem";
 
 export const alt = `Chat with Data: ${indicadores.nome}. ${indicadores.descricao}.`;
 export const size = TAMANHO;
 export const contentType = "image/png";
 
 export default function Imagem() {
-  return imagemDoAgente(
+  return imagemDaPagina(
     indicadores,
     <svg width="340" height="290" viewBox="0 0 340 290">
       {[90, 140, 180, 200, 158].map((h, i) => (

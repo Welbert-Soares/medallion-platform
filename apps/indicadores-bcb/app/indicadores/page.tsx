@@ -7,11 +7,11 @@ import { Rodape } from "@/components/Rodape";
 import { Rolagem } from "@/components/Rolagem";
 import { abas } from "@/lib/agentes";
 import { indicadores } from "@/lib/cadastro";
-import { metadadosDoAgente } from "@/lib/metadados";
+import { metadadosDaPagina } from "@/lib/metadados";
 
 const { slug, sugestoes, exemplo, chat, origem } = indicadores;
 
-export const metadata: Metadata = metadadosDoAgente(indicadores);
+export const metadata: Metadata = metadadosDaPagina(indicadores);
 
 const FONTES: Fonte[] = [
   { etiqueta: "SGS 432", nome: "Meta Selic", descricao: "Meta da taxa definida pelo Copom, em % ao ano. Um valor por dia.", camadas: "silver e gold" },

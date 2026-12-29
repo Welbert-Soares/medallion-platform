@@ -223,8 +223,15 @@ it("não guarda uma falha: a visita seguinte tenta de novo", async () => {
   expect((await buscar()).status).toBe(200);
 });
 
-it("é recusada no site público, sem ler nada", async () => {
+it("responde também no site público", async () => {
   vi.stubEnv("NEXT_PUBLIC_SITE_PUBLICO", "1");
+
+  expect((await buscar()).status).toBe(200);
+});
+
+it("com o agente fechado, é recusada no site público, sem ler nada", async () => {
+  vi.stubEnv("NEXT_PUBLIC_SITE_PUBLICO", "1");
+  Object.assign((await import("@/lib/cadastro")).turing, { publico: false });
   const r = await buscar();
 
   expect(r).toMatchObject({ status: 404, corpo: { erro: "Agente não encontrado." } });

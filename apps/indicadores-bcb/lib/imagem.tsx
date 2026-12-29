@@ -2,9 +2,9 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { Marca } from "@/components/Marca";
-import type { Agente } from "./cadastro";
+import type { Pagina } from "./cadastro";
 
-// Image of an agent's shared link: the page's opening, with no numbers, since it is drawn once at build time.
+// Image of a page's shared link: the page's opening, with no numbers, since it is drawn once at build time.
 
 export const TAMANHO = { width: 1200, height: 630 };
 export const VERDE = "#009966";
@@ -15,7 +15,7 @@ const fonte = (peso: string) => readFile(join(process.cwd(), `node_modules/geist
 const [regular, bold] = await Promise.all([fonte("Regular"), fonte("Bold")]);
 
 /** `desenho` is the page's own drawing, up to 340 px wide. */
-export function imagemDoAgente({ nome, descricao }: Agente, desenho: React.ReactElement) {
+export function imagemDaPagina({ nome, descricao }: Omit<Pagina, "slug">, desenho: React.ReactElement) {
   return new ImageResponse(
     (
       <div

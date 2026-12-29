@@ -1,6 +1,9 @@
 // The register of agents: the one place that describes each Genie Agent the app offers. A new agent
 // starts here: the chat routes find it by address and the pages take their texts from it.
 
+/** What identifies a page: its address (`/<slug>`), its title and its description, also shown by the shared link. */
+export type Pagina = Pick<Agente, "slug" | "nome" | "descricao">;
+
 export type Agente = {
   /** Address of the agent: its page is `/<slug>` and its chat routes are `/api/chat/<slug>`. */
   slug: string;
@@ -34,6 +37,13 @@ export type Agente = {
   espacoEnv: string;
   /** false: answers only inside Databricks Apps, and Vercel (site and previews) behaves as if it did not exist. */
   publico: boolean;
+};
+
+/** The site's root. It is not an agent, so it stays out of AGENTES. */
+export const home: Pagina = {
+  slug: "",
+  nome: "Chat with Data",
+  descricao: "Converse com dados públicos em português e veja a consulta que gerou cada resposta",
 };
 
 export const indicadores: Agente = {
@@ -91,7 +101,7 @@ export const turing: Agente = {
   origem:
     "Todo dia, às 6h, a plataforma Medallion consulta o Wikidata e trata os dados no Databricks. O Wikidata é aberto e escrito por voluntários, então pode ter lacunas e erros. Quando a descrição não existe em português, mostramos só o nome.",
   espacoEnv: "GENIE_SPACE_ID_TURING",
-  publico: false,
+  publico: true,
 };
 
 export const AGENTES: Agente[] = [indicadores, turing];

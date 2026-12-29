@@ -150,14 +150,14 @@ resources:
             dependencies:
               - dbt-databricks>=1.10,<2.0
 
-  # Databricks App (Next.js + Tailwind, apps/indicadores-bcb): KPIs and charts of the Banco Central
-  # indicators, then a chat with the Genie Agents below. It runs as its own service principal: these
+  # Chat with Data (Next.js + Tailwind, apps/indicadores-bcb): a home and one page per Genie Agent
+  # below, with its data and chat. It runs as its own service principal: these
   # resources grant it the warehouse, the agents and SELECT on the tables it reads. Runtime command
   # and env live in its app.yaml.
   apps:
     app_indicadores_bcb:
       name: indicadores-bcb
-      description: Indicadores do Banco Central (Selic, IPCA, dólar PTAX) com chat do agente Genie
+      description: "Chat with Data: uma página por agente Genie, com os dados e o chat dele"
       source_code_path: ./apps/indicadores-bcb
       lifecycle:
         started: true
@@ -236,8 +236,7 @@ resources:
         própria vida, obras, mestres, alunos e legado, a partir do Wikidata (Source System wikidata).
       warehouse_id: ${var.warehouse_id}
       file_path: genie/historia_turing.geniespace.json
-      # Same two service principals as above. The public site may run the agent, but the app keeps it
-      # closed there while `publico` is false in apps/indicadores-bcb/lib/cadastro.ts.
+      # Same two service principals as above.
       permissions:
         - service_principal_name: a40207e3-dd4c-4acf-8e48-dfd0413052e6
           level: CAN_RUN

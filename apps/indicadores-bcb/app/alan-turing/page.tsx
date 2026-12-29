@@ -7,13 +7,13 @@ import { Rodape } from "@/components/Rodape";
 import { Rolagem } from "@/components/Rolagem";
 import { abas, exigirDisponivel } from "@/lib/agentes";
 import { turing } from "@/lib/cadastro";
-import { metadadosDoAgente } from "@/lib/metadados";
+import { metadadosDaPagina } from "@/lib/metadados";
 
 const { slug, sugestoes, exemplo, chat, origem } = turing;
 
 export function generateMetadata(): Metadata {
   exigirDisponivel(turing);
-  return metadadosDoAgente(turing);
+  return metadadosDaPagina(turing);
 }
 
 const FONTES: Fonte[] = [
