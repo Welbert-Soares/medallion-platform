@@ -34,7 +34,8 @@ redirects to `/` (`next.config.ts`).
 - The home (`app/page.tsx`) shows one card per agent that has a tab in the bar (texts in `cartao` of the
   register, drawing in `components/CartaoAgente.tsx`). Its numbers (`lib/numeros.ts`) come from the `metrics.json` the
   platform publishes on GitHub Pages, never from the warehouse, and the section is left out when the file is
-  missing or more than 48 hours old.
+  missing or more than 48 hours old. That section arrives after the page (`Suspense`) and its list of tables opens, so
+  `components/CenaNumeros.tsx` has ScrollTrigger measure the page again each time.
 - The home opens with a question to the agent and its answer (`components/Abertura.tsx`), then a sentence that leads to
   the tour (`components/Frase.tsx`). The question and the answer are a real pair, copied once into `lib/conversa.ts`,
   which the tour's last step also shows.
@@ -76,7 +77,7 @@ page opens but its chat answers with an error. Then set `publico: true` and merg
 Same visual language as the portfolio (Welbert-Soares/welbert-soares-data-engineer): emerald `primary`
 tokens, Geist (bundled by the `geist` package, so the build fetches no fonts), class-based dark mode with an
 anti-flash script, GSAP for load and scroll reveals and the KPI count-up, Framer Motion (`LazyMotion` + `m.*`)
-for card hover (`y: -4`) and chat messages. Scroll: Lenis smooth scroll on desktop, a reading progress bar, hero parallax, a two-row facts
+for the hover of the agent pages' cards (`y: -4`) and chat messages. Scroll: Lenis smooth scroll on desktop, a reading progress bar, hero parallax, a two-row facts
 strip that slides with the scroll, chart cards entering from their side and charts that mount (and
 draw) only when scrolled to (`components/AoVer.tsx`). The home tells its story in three scenes: the opening
 (`components/Abertura.tsx`), the sentence (`components/Frase.tsx`) and the tour (`components/CenaTour.tsx`). In each the
@@ -84,7 +85,11 @@ screen holds still with `position: sticky`, never ScrollTrigger's pin (it jumps 
 while the scroll runs it. Their layout uses the `cena:` variant (`app/globals.css`), whose condition must match
 `CENA` in `lib/gsap.ts`; under "reduce motion", on screens shorter than 520 px or without JavaScript they are plain
 sections, all complete. The number that grows is SVG text scaled by its `transform` attribute (CSS scaling blurs it), and
-one green (`lib/cores.ts`) goes from it to the start of the tour, so the edges between the scenes don't show. Lottie illustrations from LottieFiles live in
+one green (`lib/cores.ts`) goes from it to the start of the tour, so the edges between the scenes don't show.
+After the tour, the agents' cards arrive together and open with the scroll (`components/ListaAgentes.tsx`; on phones, or
+with a single agent, each one rises), the bars and counts of the numbers grow (`components/CenaNumeros.tsx`, with the final
+value always there for screen readers) and the two links rise (`components/ListaLinks.tsx`). GSAP moves the cards, so their
+hover is CSS, on the element inside: the two never animate the same one. Lottie illustrations from LottieFiles live in
 `public/animations/` (recolored, credits and license in its LICENSE.md) and play through
 `components/Lottie.tsx` (light player, lazy, only on screen, or frame-by-frame with the scroll).
 Everything stays static under "reduce motion". Chart colors live
