@@ -12,6 +12,9 @@ export type StatementResponse = {
 
 export type Row = Record<string, string | number | null>;
 
+export const num = (v: Row[string]) => (v === null ? null : Number(v));
+export const str = (v: Row[string]) => (v === null ? null : String(v));
+
 const NUMERIC = new Set(["DECIMAL", "DOUBLE", "FLOAT", "INT", "BIGINT", "SMALLINT", "TINYINT", "LONG", "SHORT", "BYTE"]);
 
 /** Turns a JSON_ARRAY result into objects, parsing numeric columns. */

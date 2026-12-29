@@ -1,5 +1,5 @@
 import { comCache } from "./cache";
-import { query, type Row } from "./sql";
+import { num, query, str, type Row } from "./sql";
 
 // Same definitions as the Genie Agent's curation (genie/indicadores_bcb.geniespace.json):
 // IPCA 12 meses compounds the monthly IPCAs; juro real ex-post = (1 + Selic) / (1 + IPCA 12m) - 1.
@@ -65,9 +65,6 @@ export type Indicadores = { atual: Atual; mensal: Mensal[]; dolarDiario: DolarDi
 
 const juroReal = (selic: number | null, ipca12m: number | null) =>
   selic === null || ipca12m === null ? null : Math.round(((1 + selic / 100) / (1 + ipca12m / 100) - 1) * 10000) / 100;
-
-const num = (v: Row[string]) => (v === null ? null : Number(v));
-const str = (v: Row[string]) => (v === null ? null : String(v));
 
 function asAtual(r: Row): Atual {
   return {

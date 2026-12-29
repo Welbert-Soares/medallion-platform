@@ -2,6 +2,7 @@
 
 Next.js + Tailwind app: KPIs and charts of the Banco Central indicators (meta Selic, IPCA, dólar PTAX)
 followed by a chat with the Genie Agent "Indicadores do Banco Central" (`genie/indicadores_bcb.geniespace.json`).
+It also serves the data and chat of a second agent, "Converse com Alan Turing", which has no page yet.
 
 - Declared in `../../databricks.yml` (`resources.apps.app_indicadores_bcb`); the deploy workflow creates and
   starts it (`lifecycle.started`). Runtime command and env: `app.yaml`.
@@ -85,7 +86,7 @@ With `NEXT_PUBLIC_SITE_PUBLICO=1` (`lib/limites.ts`), each agent counted on its 
 - **Per day**: `LIMITE_CONVERSAS_DIA` new conversations (default 40), counted through the Genie API,
   so every instance shares the count without a database.
 - **Per conversation**: `LIMITE_POR_CONVERSA` questions (default 5).
-- `/api/indicadores` sends `s-maxage=3600`: Vercel's CDN serves one copy to everyone, so page views
+- The data routes send `s-maxage=3600`: Vercel's CDN serves one copy to everyone, so page views
   don't wake the warehouse. Only chat questions do (2X-Small serverless, auto-stop 10 min).
 
 The Genie Conversation API also caps questions per minute per workspace; above it the chat shows the error.
