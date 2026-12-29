@@ -56,7 +56,7 @@ export function Barra({ abas, atual }: { abas: Aba[]; atual?: string }) {
   return (
     <header
       className={`sticky top-0 z-40 border-b border-gray-200/70 transition-all duration-300 dark:border-gray-800/70 ${
-        rolou ? "bg-white/70 py-2 shadow-sm backdrop-blur-md dark:bg-gray-950/70" : "bg-white py-5 dark:bg-gray-950"
+        rolou ? "bg-white/95 py-2 shadow-sm backdrop-blur-md dark:bg-gray-950/95" : "bg-white py-5 dark:bg-gray-950"
       }`}
     >
       <nav aria-label="Principal" className="relative mx-auto flex max-w-7xl items-center px-4 sm:px-6 lg:px-8">
