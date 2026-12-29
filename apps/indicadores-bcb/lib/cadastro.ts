@@ -18,6 +18,16 @@ export type Agente = {
   sugestoes: string[];
   /** Example question shown inside the empty text field. */
   exemplo: string;
+  /** How the page's chat introduces itself. */
+  chat: {
+    /** Title: `destaque` is the part in green. */
+    titulo: { antes: string; destaque: string };
+    texto: string;
+    /** Under every answer. */
+    aviso: string;
+    /** Added to the notice of a question refused by a limit: what still works. */
+    continua: string;
+  };
   /** Where the data comes from, as one sentence: opens the page's "De onde vêm os dados". */
   origem: string;
   /** Environment variable holding the id of the agent's Genie space. The id never reaches the browser. */
@@ -43,6 +53,12 @@ export const indicadores: Agente = {
     "Em quais meses o dólar mais subiu?",
   ],
   exemplo: "qual foi a Selic média em 2023?",
+  chat: {
+    titulo: { antes: "Pergunte ao", destaque: "agente" },
+    texto: "O agente “Indicadores do Banco Central” responde em português consultando as mesmas tabelas do painel.",
+    aviso: "Resposta gerada por IA a partir dos dados do painel. Confira os números antes de usar.",
+    continua: "O painel continua disponível.",
+  },
   origem: "Todo dia, às 6h, a plataforma Medallion busca estas séries na API do Banco Central e as trata no Databricks.",
   espacoEnv: "GENIE_SPACE_ID",
   publico: true,
@@ -51,6 +67,7 @@ export const indicadores: Agente = {
 export const turing: Agente = {
   slug: "alan-turing",
   nome: "Alan Turing",
+  aba: { nome: "Alan Turing", resumo: "A vida e as ideias dele, com dados do Wikidata" },
   cartao: {
     texto: "Conta a vida, as ideias e as pessoas ligadas ao pai da computação. É um agente que fala como ele, com dados do Wikidata: não são falas reais.",
     pergunta: "Quais foram suas principais ideias?",
@@ -65,7 +82,14 @@ export const turing: Agente = {
     "O que leva o seu nome hoje?",
   ],
   exemplo: "o que você fez durante a guerra?",
-  origem: "Fatos do Wikidata, consultados todo dia pela plataforma Medallion na Databricks.",
+  chat: {
+    titulo: { antes: "Converse com", destaque: "Turing" },
+    texto: "O agente responde em português, na voz de Turing, com os mesmos fatos desta página. Não são falas reais dele.",
+    aviso: "Resposta gerada por IA a partir do Wikidata. Não é uma fala real de Turing.",
+    continua: "A página continua disponível.",
+  },
+  origem:
+    "Todo dia, às 6h, a plataforma Medallion consulta o Wikidata e trata os dados no Databricks. O Wikidata é aberto e escrito por voluntários, então pode ter lacunas e erros. Quando a descrição não existe em português, mostramos só o nome.",
   espacoEnv: "GENIE_SPACE_ID_TURING",
   publico: false,
 };

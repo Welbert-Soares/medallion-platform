@@ -15,7 +15,7 @@ O Genie responde a partir de SQL, então a persona fica no tom das respostas. Pa
 mais livre, o passo seguinte é um agente com prompt de persona que usa este Genie como ferramenta
 de fatos, e textos biográficos (Wikipédia) para dar voz ao personagem.
 
-O app `apps/indicadores-bcb` conversa com este agente e lê as duas tabelas (`GET /api/alan-turing`), por
+O app `apps/indicadores-bcb` conversa com este agente e mostra as duas tabelas na página `/alan-turing`, por
 enquanto só dentro do Databricks Apps: no site público o agente está fechado (`publico: false` em
 `lib/cadastro.ts`). Os acessos das duas identidades estão no bundle e nos `grants` dos dois modelos gold.
 

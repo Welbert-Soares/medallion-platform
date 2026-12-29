@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { m } from "framer-motion";
 import { FaBalanceScale, FaChartLine, FaDollarSign, FaLandmark } from "react-icons/fa";
 import {
@@ -9,11 +9,14 @@ import {
 import type { Indicadores } from "@/lib/indicadores";
 import { cardHover } from "@/lib/animacoes";
 import { data, mesAno, mesCurto, num, pct, pp, reais, variacao } from "@/lib/formato";
-import { DESKTOP, MOTION, gsap, reveal, useGSAP } from "@/lib/gsap";
+import { MOTION, animarAbertura, animarTitulos, gsap, reveal, useGSAP } from "@/lib/gsap";
+import { useDados } from "@/lib/useDados";
 import { AoVer } from "./AoVer";
+import { ErroDados } from "./ErroDados";
 import { Faixa } from "./Faixa";
 import { Kpi, KpiCarregando } from "./Kpi";
 import { Lottie } from "./Lottie";
+import { Titulo } from "./Titulo";
 
 type Periodo = "12m" | "36m" | "tudo";
 const PERIODOS: { id: Periodo; rotulo: string; meses: number | null }[] = [
@@ -48,50 +51,11 @@ function rotuloFinal(total: number, texto: string, cor: string) {
 }
 
 export function Painel() {
-  const [dados, setDados] = useState<Indicadores | null>(null);
-  const [erro, setErro] = useState<string | null>(null);
+  const { dados, falha, tentarDeNovo } = useDados<Indicadores>("/api/indicadores");
   const [periodo, setPeriodo] = useState<Periodo>("36m");
-  const [tentativa, setTentativa] = useState(0);
   const raiz = useRef<HTMLElement>(null);
 
-  useEffect(() => {
-    let ativo = true;
-    fetch("/api/indicadores")
-      .then(async (r) => {
-        const body = await r.json();
-        if (!r.ok) throw new Error(body.erro ?? `Erro ${r.status}`);
-        return body as Indicadores;
-      })
-      .then((d) => ativo && setDados(d))
-      .catch((e: Error) => ativo && setErro(e.message));
-    return () => {
-      ativo = false;
-    };
-  }, [tentativa]);
-
-  // Hero: text rises in on load; on desktop, scrolling away moves text and illustration at
-  // different speeds (parallax) and fades the text, while the glow drifts.
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add(MOTION, () => {
-        gsap.fromTo(
-          raiz.current!.querySelectorAll("[data-hero]"),
-          { opacity: 0, y: 24 },
-          { opacity: 1, y: 0, duration: 0.9, ease: "power3.out", stagger: 0.12 },
-        );
-        gsap.fromTo("[data-hero-arte]", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 1.2, ease: "power3.out", delay: 0.2 });
-      });
-      mm.add(DESKTOP, () => {
-        const gatilho = { trigger: "[data-hero-palco]", start: "top top", end: "bottom top", scrub: 0.6 };
-        gsap.to("[data-hero-texto]", { y: -80, opacity: 0.2, ease: "none", scrollTrigger: gatilho });
-        gsap.to("[data-hero-arte]", { y: 60, rotate: -4, ease: "none", scrollTrigger: gatilho });
-        gsap.to("[data-brilho='a']", { x: 120, y: 80, ease: "none", scrollTrigger: { ...gatilho, end: "+=1200" } });
-        gsap.to("[data-brilho='b']", { x: -100, y: -60, ease: "none", scrollTrigger: { ...gatilho, end: "+=1200" } });
-      });
-    },
-    { scope: raiz },
-  );
+  useGSAP(() => animarAbertura(raiz.current!), { scope: raiz });
 
   // KPI cards and chart cards rise in as they enter the screen, once the data is there.
   const carregado = dados !== null;
@@ -111,14 +75,7 @@ export function Painel() {
             { opacity: 1, x: 0, y: 0, duration: 1, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 85%", once: true } },
           );
         });
-        // Section titles: each word rises in.
-        raiz.current!.querySelectorAll<HTMLElement>("[data-titulo]").forEach((el) => {
-          gsap.fromTo(
-            el.querySelectorAll("[data-palavra]"),
-            { opacity: 0, yPercent: 100 },
-            { opacity: 1, yPercent: 0, duration: 0.8, ease: "power3.out", stagger: 0.08, scrollTrigger: { trigger: el, start: "top 85%", once: true } },
-          );
-        });
+        animarTitulos(raiz.current!);
       });
     },
     { scope: raiz, dependencies: [carregado] },
@@ -171,8 +128,8 @@ export function Painel() {
             </div>
           </div>
 
-          {erro ? (
-            <Erro mensagem={erro} onTentar={() => { setErro(null); setTentativa((t) => t + 1); }} />
+          {falha ? (
+            <ErroDados titulo="Não foi possível carregar os indicadores." mensagem={falha.mensagem} onTentar={tentarDeNovo} />
           ) : !dados ? (
             <div className="flex flex-col gap-6">
               <div className="flex items-center gap-3 text-sm text-gray-600 dark:text-gray-300" role="status">
@@ -207,11 +164,7 @@ export function Painel() {
             <div className="flex items-center gap-4">
               <Lottie src="/animations/seta-crescimento.json" rolagem className="hidden h-20 w-20 shrink-0 sm:block" />
               <div>
-                <h2 data-titulo className="overflow-hidden text-3xl font-bold md:text-4xl">
-                  <span data-palavra className="inline-block">A</span>{" "}
-                  <span data-palavra className="inline-block text-primary">série</span>{" "}
-                  <span data-palavra className="inline-block">completa</span>
-                </h2>
+                <Titulo antes="A" destaque="série" depois="completa" />
                 <p className="mt-2 text-gray-600 dark:text-gray-300">Toque ou passe o mouse nos gráficos para ver cada valor.</p>
               </div>
             </div>
@@ -360,18 +313,6 @@ function Selo({ cor, texto }: { cor: string; texto: string }) {
       <span className={`h-2 w-2 rounded-full ${cor}`} aria-hidden="true" />
       {texto}
     </span>
-  );
-}
-
-function Erro({ mensagem, onTentar }: { mensagem: string; onTentar: () => void }) {
-  return (
-    <div className="rounded-lg border border-red-200 bg-red-50 p-6 text-sm dark:border-red-900 dark:bg-red-950/40" role="alert">
-      <p className="font-semibold">Não foi possível carregar os indicadores.</p>
-      <p className="mt-1 text-gray-600 dark:text-gray-300">{mensagem}</p>
-      <button onClick={onTentar} className="mt-4 rounded-md bg-primary-strong px-4 py-2 font-medium text-white transition-colors hover:bg-primary-stronger">
-        Tentar de novo
-      </button>
-    </div>
   );
 }
 

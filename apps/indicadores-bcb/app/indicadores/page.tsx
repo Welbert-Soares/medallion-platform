@@ -7,16 +7,11 @@ import { Rodape } from "@/components/Rodape";
 import { Rolagem } from "@/components/Rolagem";
 import { abas } from "@/lib/agentes";
 import { indicadores } from "@/lib/cadastro";
+import { metadadosDoAgente } from "@/lib/metadados";
 
-const { slug, nome, descricao, sugestoes, exemplo, origem } = indicadores;
+const { slug, sugestoes, exemplo, chat, origem } = indicadores;
 
-export const metadata: Metadata = {
-  title: nome,
-  description: descricao,
-  alternates: { canonical: `/${slug}` },
-  openGraph: { title: nome, description: descricao, url: `/${slug}`, siteName: "Chat with Data", locale: "pt_BR", type: "website" },
-  twitter: { card: "summary_large_image" },
-};
+export const metadata: Metadata = metadadosDoAgente(indicadores);
 
 const FONTES: Fonte[] = [
   { etiqueta: "SGS 432", nome: "Meta Selic", descricao: "Meta da taxa definida pelo Copom, em % ao ano. Um valor por dia.", camadas: "silver e gold" },
@@ -31,7 +26,7 @@ export default function PaginaIndicadores() {
       <Barra abas={abas()} atual={slug} />
       <main id="conteudo">
         <Painel />
-        <Chat agente={{ slug, nome, sugestoes, exemplo }} />
+        <Chat agente={{ slug, sugestoes, exemplo, chat }} />
         <Origem texto={origem} fontes={FONTES} />
       </main>
       <Rodape />
