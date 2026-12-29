@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { CONVERSA } from "@/lib/conversa";
+import { FUNDO_DO_TOUR } from "@/lib/cores";
 import { CenaTour, type Etapa } from "./CenaTour";
 
 // The path of one value, the meta Selic of 2026-11-30, from the source to the agent's answer. A fixed copy taken on
@@ -16,7 +18,7 @@ const SELIC_POR_MES = [
   15, 15, 14.75, 14.5, 14.5, 14.25, 14.25, 14, 13.75, 13.75, 13.75, // 2026
 ];
 
-const VERDE = { cor: "#4ade9f", fundo: "#063f2f" };
+const VERDE = { cor: "#4ade9f", fundo: FUNDO_DO_TOUR };
 
 // `data-destaque` marks what the step changed: it comes in a moment after the step.
 const ETAPAS: Etapa[] = [
@@ -139,12 +141,12 @@ dias_uteis_com_cotacao  19`,
     quadro: (
       <div className="my-auto flex flex-col gap-2 text-[clamp(.95rem,1.6vw,1.3rem)] leading-snug max-[359px]:text-[.8rem] sm:gap-3.5 apertada:gap-2">
         <p data-destaque className="max-w-[88%] self-end rounded-2xl rounded-br-sm bg-primary-strong px-4 py-2.5">
-          Qual era a meta Selic em novembro de 2026?
+          {CONVERSA.pergunta}
         </p>
         <p data-destaque className="max-w-[94%] self-start rounded-2xl rounded-bl-sm bg-white px-4 py-2.5 text-gray-900">
-          A meta Selic em novembro de 2026 era de{" "}
-          <strong className="text-[1.6em] font-bold leading-none tracking-tight text-primary-strong sm:text-[1.9em]">13,75%</strong> ao ano. O
-          dado corresponde ao valor do final do mês de novembro de 2026.
+          {CONVERSA.resposta.antes}{" "}
+          <strong className="text-[1.6em] font-bold leading-none tracking-tight text-primary-strong sm:text-[1.9em]">{CONVERSA.resposta.numero}</strong>{" "}
+          {CONVERSA.resposta.depois}
         </p>
       </div>
     ),
@@ -161,7 +163,7 @@ WHERE \`reference_month\` = '2026-11-01'
 
 /** The home's tour: one scene in which the same number goes through six steps, from the source to the agent's answer. */
 export function Tour() {
-  return <CenaTour etapas={ETAPAS} titulo="O caminho de um dado" nota="Valores reais, copiados da plataforma em 29/12/2026." />;
+  return <CenaTour etapas={ETAPAS} titulo="O caminho de um dado" nota={`Valores reais, copiados da plataforma em ${CONVERSA.copiadaEm}.`} />;
 }
 
 /** What the step changed. `junto` leaves the entrance to the row around it. */

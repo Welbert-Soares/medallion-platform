@@ -12,7 +12,7 @@ export type Agente = {
   aba?: { nome: string; resumo: string };
   /**
    * Its card on the home: what it answers, a question to try and the link's text. `balao` is the same question
-   * for the home's opening, where it has to name the agent.
+   * for the home's shared image, where it has to name the agent.
    */
   cartao: { texto: string; pergunta: string; balao?: string; link: string };
   /** Short description, for people outside the field; also the text of the shared link. */

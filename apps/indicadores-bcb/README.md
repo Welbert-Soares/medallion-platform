@@ -3,7 +3,8 @@
 Next.js + Tailwind app: the Chat with Data site, with a home and one page per Genie Agent. The folder and the app
 keep their first name because Vercel points at the folder and renaming the app would recreate it.
 
-`/` is the home: the tour of one number from the source to the answer, a card per agent, the platform's numbers.
+`/` is the home: an opening that takes a number out of an agent's answer, the tour of that number from the source to
+the answer, a card per agent, the platform's numbers.
 `/indicadores` has KPIs and charts of the Banco Central indicators (meta Selic, IPCA, dólar PTAX)
 followed by a chat with the Genie Agent "Indicadores do Banco Central" (`genie/indicadores_bcb.geniespace.json`).
 `/alan-turing` tells Alan Turing's life, ideas, people and legacy from Wikidata, followed by a chat with "Converse
@@ -34,11 +35,15 @@ redirects to `/` (`next.config.ts`).
   register, drawing in `components/CartaoAgente.tsx`). Its numbers (`lib/numeros.ts`) come from the `metrics.json` the
   platform publishes on GitHub Pages, never from the warehouse, and the section is left out when the file is
   missing or more than 48 hours old.
+- The home opens with a question to the agent and its answer (`components/Abertura.tsx`), then a sentence that leads to
+  the tour (`components/Frase.tsx`). The question and the answer are a real pair, copied once into `lib/conversa.ts`,
+  which the tour's last step also shows.
 - The home's tour (`components/Tour.tsx`) follows the meta Selic of November 2026 from the source to the agent's
   answer. Its values, the chart's 83 months included, are a fixed copy of the real rows and of a real answer, with the
   date of the copy on the page: it never queries the warehouse or the agent. To renew it, pick a month whose IPCA is
-  out and change every step, the chart (series, label and caption) and the date together. The bronze and silver
-  snippets repeat `stg_bronze_bcb__selic_meta` and `stg_silver_bcb__selic_meta`: change them when those models change.
+  out and change every step, the chart (series, label and caption) and `lib/conversa.ts` (question, answer and date)
+  together. The bronze and silver snippets repeat `stg_bronze_bcb__selic_meta` and `stg_silver_bcb__selic_meta`:
+  change them when those models change.
 
 ## Adding an agent
 
@@ -73,11 +78,13 @@ tokens, Geist (bundled by the `geist` package, so the build fetches no fonts), c
 anti-flash script, GSAP for load and scroll reveals and the KPI count-up, Framer Motion (`LazyMotion` + `m.*`)
 for card hover (`y: -4`) and chat messages. Scroll: Lenis smooth scroll on desktop, a reading progress bar, hero parallax, a two-row facts
 strip that slides with the scroll, chart cards entering from their side and charts that mount (and
-draw) only when scrolled to (`components/AoVer.tsx`). The home's tour (`components/CenaTour.tsx`) is one scene: the
+draw) only when scrolled to (`components/AoVer.tsx`). The home tells its story in three scenes: the opening
+(`components/Abertura.tsx`), the sentence (`components/Frase.tsx`) and the tour (`components/CenaTour.tsx`). In each the
 screen holds still with `position: sticky`, never ScrollTrigger's pin (it jumps on phones when the browser's bar hides),
-while the scroll runs the six steps. Its layout uses the `cena:` variant (`app/globals.css`), whose condition must match
-`CENA` in `lib/gsap.ts`; under "reduce motion", on screens shorter than 520 px or without JavaScript the steps are
-stacked, all complete. Lottie illustrations from LottieFiles live in
+while the scroll runs it. Their layout uses the `cena:` variant (`app/globals.css`), whose condition must match
+`CENA` in `lib/gsap.ts`; under "reduce motion", on screens shorter than 520 px or without JavaScript they are plain
+sections, all complete. The number that grows is SVG text scaled by its `transform` attribute (CSS scaling blurs it), and
+one green (`lib/cores.ts`) goes from it to the start of the tour, so the edges between the scenes don't show. Lottie illustrations from LottieFiles live in
 `public/animations/` (recolored, credits and license in its LICENSE.md) and play through
 `components/Lottie.tsx` (light player, lazy, only on screen, or frame-by-frame with the scroll).
 Everything stays static under "reduce motion". Chart colors live
@@ -97,7 +104,7 @@ npm run dev
 
 `npm test` (Vitest, `tests/`) drives the server routes with an in-memory Databricks in place of the network
 (`tests/fakes/databricks.ts`): right space per agent, unknown or closed agent refused, limits per agent, tabs of the bar,
-Turing's data and page, the home's cards, tour and numbers.
+Turing's data and page, the home's opening, cards, tour and numbers.
 CI runs it with lint and build. `next build` leaves the
 tests out, so building the app never needs Vitest; `npm run typecheck:tests` checks their types.
 

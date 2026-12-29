@@ -104,6 +104,46 @@ it("não consulta o Databricks: só lê o arquivo publicado, uma vez para vária
   expect(enderecos).toEqual(["https://welbert-soares.github.io/medallion-platform/metrics.json"]);
 });
 
+// Texts approved with the design (issue #89); the answer is a real one of the public agent, from 2026-12-29.
+it("abre com uma pergunta ao agente, a resposta real e a frase que leva ao tour", async () => {
+  const { texto } = await abrir();
+
+  expect(texto).toMatch(
+    new RegExp(
+      [
+        "Converse com os dados",
+        "Pergunte com as suas palavras e receba a resposta com a consulta que a gerou\\.",
+        "Escolher um agente",
+        "Seguir um dado",
+        "Indicadores do Banco Central",
+        "Qual era a meta Selic em novembro de 2026\\?",
+        "A meta Selic em novembro de 2026 era de 13,75% ao ano\\. O dado corresponde ao valor do final do mês de novembro de 2026\\.",
+        "Resposta real do agente, em 29/12/2026\\.",
+        "O Banco Central publica\\. A plataforma busca todo dia, confere e organiza\\. Só então o agente responde\\. Siga o caminho desse número\\.",
+        "O caminho de um dado",
+      ].join(".*"),
+    ),
+  );
+});
+
+it("os botões da abertura levam aos agentes e ao tour", async () => {
+  const { html } = await abrir();
+  const destino = (rotulo: string) => html.match(new RegExp(`<a (?=[^>]*href="([^"]+)")[^>]*>${rotulo}`))?.[1];
+
+  expect(destino("Escolher um agente")).toBe("#agentes");
+  expect(destino("Seguir um dado")).toBe("#tour");
+});
+
+it("deixa fora dos leitores de tela o que é só enfeite na abertura", async () => {
+  const { html } = await abrir();
+
+  for (const enfeite of ["Role para ver a resposta", "De onde veio esse número?"]) {
+    expect(html).toMatch(new RegExp(`<p [^>]*aria-hidden="true"[^>]*>${enfeite.replace("?", "\\?")}`));
+  }
+  // The number that flies out of the answer repeats the one written there.
+  expect(html).toMatch(/<svg [^>]*aria-hidden="true"[^>]*><g><text[^>]*>13,75%<\/text>/);
+});
+
 // The values are the ones captured on 2026-12-29 and approved with the design (issue #88).
 it("conta o caminho da Selic de novembro de 2026 em seis etapas, entre a abertura e os agentes", async () => {
   const { html, texto } = await abrir();
@@ -168,6 +208,7 @@ it("com o Turing fechado, mostra só o cartão de indicadores e fala no singular
   Object.assign((await import("@/lib/cadastro")).turing, { publico: false });
   const { html, texto } = await abrir();
 
+  expect(texto).toContain("Conhecer o agente");
   expect(texto).toContain("Conheça o agente");
   expect(texto).toContain("Abrir os indicadores");
   expect(html).toContain('href="/indicadores"');
@@ -180,7 +221,7 @@ it("no site público, mostra um cartão e uma aba para cada agente", async () =>
 
   expect(texto).toContain("Escolha um agente");
   expect(texto).toMatch(/Abrir os indicadores .*Conversar com Turing /);
-  expect(texto).toContain("Turing, quais foram suas principais ideias?");
+  expect(texto).toContain("Quais foram suas principais ideias?");
   // Bar, phone's list and card.
   for (const slug of ["indicadores", "alan-turing"]) expect(html.split(`href="/${slug}"`)).toHaveLength(4);
 });

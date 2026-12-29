@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { VERDE_DA_CENA } from "@/lib/cores";
 import { CENA, gsap, useGSAP } from "@/lib/gsap";
 import { rolarAte } from "./Rolagem";
 
@@ -45,6 +46,8 @@ export function CenaTour({ etapas, titulo, nota }: { etapas: Etapa[]; titulo: st
       gsap.matchMedia().add({ cena: CENA, largo: "(min-width: 900px)" }, ({ conditions }) => {
         if (!conditions!.cena) return;
         const salto = conditions!.largo ? 50 : 15;
+        // One tween for the green on both sides of the edge, the sentence's (components/Frase.tsx) and the tour's: no seam.
+        gsap.to(document.querySelectorAll("[data-chegada]"), { opacity: 0, ease: "none", scrollTrigger: { trigger: cena, start: "top 60%", end: "top top", scrub: true } });
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: { trigger: cena, start: "top top", end: "bottom bottom", scrub: 0.6 },
@@ -109,6 +112,8 @@ export function CenaTour({ etapas, titulo, nota }: { etapas: Etapa[]; titulo: st
       className="relative text-white cena:h-[760svh]"
       style={{ backgroundColor: etapas[0].fundo }}
     >
+      {/* The sentence's green, over the first step's background: it fades as the tour arrives. */}
+      <div data-chegada aria-hidden="true" className="absolute inset-x-0 top-0 hidden h-svh cena:block" style={{ backgroundColor: VERDE_DA_CENA }} />
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 cena:sticky cena:top-0 cena:grid cena:h-svh cena:grid-rows-[auto_minmax(0,1fr)_auto] cena:gap-[clamp(.5rem,2svh,1.5rem)] cena:overflow-clip cena:pb-2.5 cena:pt-16">
         <h2 id="titulo-tour" className="sr-only">{titulo}</h2>
 
