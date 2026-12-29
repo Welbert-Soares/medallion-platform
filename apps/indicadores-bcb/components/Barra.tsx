@@ -59,14 +59,14 @@ export function Barra({ abas, atual }: { abas: Aba[]; atual: string }) {
       }`}
     >
       <nav aria-label="Principal" className="relative mx-auto flex max-w-7xl items-center px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2 whitespace-nowrap font-semibold">
+        <Link href="/" className="mr-3 flex shrink-0 items-center gap-2 whitespace-nowrap font-semibold">
           <Marca className="h-8 w-8" />
           <span>
             Chat with <span className="text-primary">Data</span>
           </span>
         </Link>
 
-        <ul className="ml-13 hidden gap-7 md:flex">
+        <ul className="ml-10 hidden gap-7 md:flex">
           {abas.map((a) => (
             <li key={a.slug}>
               <Link
@@ -85,22 +85,14 @@ export function Barra({ abas, atual }: { abas: Aba[]; atual: string }) {
           onClick={() => setAberta(!aberta)}
           aria-expanded={aberta}
           aria-controls="lista-agentes"
-          className="ml-auto inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary-strong md:hidden dark:text-primary"
+          className="ml-auto inline-flex min-w-0 items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary-strong md:hidden dark:text-primary"
         >
           <span className="sr-only">Agentes, página atual: </span>
-          {abas.find((a) => a.slug === atual)?.nome}
-          <FaChevronDown aria-hidden="true" className={`h-3 w-3 transition-transform duration-300 ${aberta ? "rotate-180" : ""}`} />
+          <span className="truncate">{abas.find((a) => a.slug === atual)?.nome}</span>
+          <FaChevronDown aria-hidden="true" className={`h-3 w-3 shrink-0 transition-transform duration-300 ${aberta ? "rotate-180" : ""}`} />
         </button>
 
-        <button
-          onClick={alternarTema}
-          aria-label="Alternar tema claro e escuro"
-          className="ml-3 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-200 text-gray-700 transition-colors hover:border-primary hover:text-primary md:ml-auto dark:border-gray-700 dark:text-gray-200"
-        >
-          <FaMoon aria-hidden="true" className="h-4 w-4 rotate-0 transition-transform duration-500 dark:hidden" />
-          <FaSun aria-hidden="true" className="hidden h-4 w-4 transition-transform duration-500 dark:block dark:rotate-180" />
-        </button>
-
+        {/* Right after its button, so Tab goes from one to the other. */}
         <div
           ref={lista}
           id="lista-agentes"
@@ -124,6 +116,15 @@ export function Barra({ abas, atual }: { abas: Aba[]; atual: string }) {
             ))}
           </ul>
         </div>
+
+        <button
+          onClick={alternarTema}
+          aria-label="Alternar tema claro e escuro"
+          className="ml-3 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gray-200 text-gray-700 transition-colors hover:border-primary hover:text-primary md:ml-auto dark:border-gray-700 dark:text-gray-200"
+        >
+          <FaMoon aria-hidden="true" className="h-4 w-4 rotate-0 transition-transform duration-500 dark:hidden" />
+          <FaSun aria-hidden="true" className="hidden h-4 w-4 transition-transform duration-500 dark:block dark:rotate-180" />
+        </button>
       </nav>
     </header>
   );

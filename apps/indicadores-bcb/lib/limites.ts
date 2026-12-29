@@ -34,6 +34,8 @@ export type Limite = {
   orientacao: string;
   /** When asking works again ("em 42 min", "amanhã"); null when a new conversation is enough. */
   volte: string | null;
+  /** Minutes until the chat may offer the field again by itself; null when only a new conversation does. */
+  esperaMin: number | null;
 };
 
 export class LimiteExcedido extends Error {
@@ -61,6 +63,7 @@ function registrarVisitante(space: string, ip: string) {
       titulo: `Você já fez ${perguntas(LIMITES.porHora)} na última hora.`,
       orientacao: `Tente de novo em ${minutos} min.`,
       volte: `em ${minutos} min`,
+      esperaMin: minutos,
     });
   }
   recentes.push(agora);
@@ -120,6 +123,7 @@ export async function verificarLimites(request: Request, space: string, conversa
         titulo: `Esta conversa chegou a ${perguntas(LIMITES.porConversa)}.`,
         orientacao: 'Clique em "Nova conversa" para continuar.',
         volte: null,
+        esperaMin: null,
       });
     }
   } else if ((await conversasHoje(space)) >= LIMITES.conversasDia) {
@@ -127,6 +131,7 @@ export async function verificarLimites(request: Request, space: string, conversa
       titulo: "O agente atingiu o limite de conversas de hoje no site público.",
       orientacao: "Volte amanhã!",
       volte: "amanhã",
+      esperaMin: null,
     });
   }
   registrarVisitante(space, visitante(request));

@@ -140,7 +140,7 @@ describe("limites do site público", () => {
         status: 429,
         corpo: {
           erro: "Você já fez 5 perguntas na última hora. Tente de novo em 42 min.",
-          limite: { titulo: "Você já fez 5 perguntas na última hora.", orientacao: "Tente de novo em 42 min.", volte: "em 42 min" },
+          limite: { titulo: "Você já fez 5 perguntas na última hora.", orientacao: "Tente de novo em 42 min.", volte: "em 42 min", esperaMin: 42 },
         },
       });
     } finally {

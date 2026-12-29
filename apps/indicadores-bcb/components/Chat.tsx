@@ -36,6 +36,7 @@ export function Chat({ agente }: { agente: Pick<Agente, "slug" | "nome" | "suges
   const [texto, setTexto] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [conversa, setConversa] = useState<string | null>(null);
+  const [esperaCumprida, setEsperaCumprida] = useState<string | null>(null);
   const [usuario, setUsuario] = useState<string | null>(null);
   const fim = useRef<HTMLDivElement>(null);
   const { caixa: caixaTurnstile, obterToken } = useTurnstile();
@@ -72,9 +73,16 @@ export function Chat({ agente }: { agente: Pick<Agente, "slug" | "nome" | "suges
     if (mensagens.length > 0) fim.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [mensagens]);
 
-  // A question refused by a limit is always the last message; it holds the field until a new conversation.
+  // A question refused by a limit is always the last message. It holds the field until its wait ends or a new conversation.
   const ultima = mensagens.at(-1);
-  const limite = ultima?.autor === "limite" ? ultima.limite : null;
+  const recusa = ultima?.autor === "limite" && ultima.id !== esperaCumprida ? ultima : null;
+  const limite = recusa?.limite ?? null;
+
+  useEffect(() => {
+    if (!recusa?.limite.esperaMin) return;
+    const t = setTimeout(() => setEsperaCumprida(recusa.id), recusa.limite.esperaMin * 60_000);
+    return () => clearTimeout(t);
+  }, [recusa]);
 
   const atualizar = (id: string, resposta: Resposta) =>
     setMensagens((ms) => ms.map((m) => (m.id === id && m.autor === "agente" ? { ...m, resposta } : m)));
@@ -233,7 +241,7 @@ export function Chat({ agente }: { agente: Pick<Agente, "slug" | "nome" | "suges
 
 function AvisoLimite({ limite }: { limite: Limite }) {
   return (
-    <div role="status" className="flex max-w-md gap-3 rounded-lg border border-gold bg-gray-50 px-4 py-3 text-sm dark:bg-gray-900/60">
+    <div className="flex max-w-md gap-3 rounded-lg border border-gold bg-gray-50 px-4 py-3 text-sm dark:bg-gray-900/60">
       <FaClock aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
       <div>
         <p className="font-semibold">{limite.titulo}</p>
