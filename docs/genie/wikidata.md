@@ -11,6 +11,10 @@ instruções, os exemplos de SQL e o feedback. Para melhorar uma resposta ruim, 
 nos dados reais e acrescente-a como exemplo no JSON (ids de 32 hex, listas ordenadas por id;
 `tests/test_genie_spaces.py` confere).
 
+As instruções proíbem completar com o que o modelo sabe de fora das tabelas, mesmo que seja verdade, e pedem
+sobriedade sobre a condenação, a sexualidade e a morte de Turing. Depois de mudar o JSON, refaça as
+perguntas de teste da issue #74.
+
 O Genie responde a partir de SQL, então a persona fica no tom das respostas. Para uma conversa
 mais livre, o passo seguinte é um agente com prompt de persona que usa este Genie como ferramenta
 de fatos, e textos biográficos (Wikipédia) para dar voz ao personagem.
