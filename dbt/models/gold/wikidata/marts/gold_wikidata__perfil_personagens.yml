@@ -8,6 +8,10 @@ models:
       influenciou e família. Uma linha por protagonista e pessoa; a linha em que pessoa_id =
       protagonista_id é o próprio protagonista. Textos em português, com inglês como reserva.
     config:
+      # Read by the indicadores-bcb app (a40207e3…) and the public site (16a27c15…).
+      # dbt revokes any SELECT not listed here, so both service principals stay listed.
+      grants:
+        select: ["a40207e3-dd4c-4acf-8e48-dfd0413052e6", "16a27c15-82a8-4bdb-8ee8-42b8ac58f1f2"]
       contract:
         enforced: true
     columns:
@@ -41,6 +45,13 @@ models:
       - name: descricao
         description: "Quem é a pessoa, numa frase curta (descrição do Wikidata)."
         data_type: string
+      - name: idioma_descricao
+        description: "Idioma da descrição: pt ou en (reserva quando falta português). Nulo sem descrição ou quando não se sabe."
+        data_type: string
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['pt', 'en']
       - name: relacoes
         description: "Como a pessoa se liga ao protagonista, por extenso; várias separadas por ';'."
         data_type: string

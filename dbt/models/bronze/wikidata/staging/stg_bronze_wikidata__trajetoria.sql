@@ -6,6 +6,7 @@ select
     {{ wikidata_id('valor') }}          as valor_id,
     valor_nome,
     valor_descricao,
+    idioma_valor_descricao,
     {{ wikidata_date('inicio') }}       as data_inicio,
     {{ wikidata_date('fim') }}          as data_fim,
     {{ wikidata_date('data') }}         as data_pontual,

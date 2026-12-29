@@ -4,6 +4,7 @@ with typed as (
         {{ wikidata_id('item') }}           as item_id,
         nome,
         descricao,
+        idioma_descricao,
         nullif(tipos, '')                   as tipos,
         {{ wikidata_date('data') }}         as data_referencia,
         artigo_pt                           as artigo_wikipedia_pt,

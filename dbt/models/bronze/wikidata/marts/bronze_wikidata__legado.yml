@@ -21,6 +21,8 @@ models:
         description: "Nome do item em português (inglês se não houver)."
       - name: descricao
         description: "Descrição curta do item."
+      - name: idioma_descricao
+        description: "Idioma da descrição: pt ou en. Nulo sem descrição ou em linhas anteriores à coluna."
       - name: tipos
         description: "O que o item é (conceito, prêmio, edifício...), separado por vírgula."
       - name: data_referencia

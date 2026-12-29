@@ -45,12 +45,12 @@ layers:
       - principal: account users
         privileges: [BROWSE]
       # Service principal of the Databricks App indicadores-bcb (bundle resource
-      # apps.app_indicadores_bcb). SELECT on its BCB tables comes from the app's own resources;
+      # apps.app_indicadores_bcb). SELECT on its tables comes from the app's own resources;
       # USE SCHEMA sits here because Source System schemas declare no grants of their own.
       - principal: a40207e3-dd4c-4acf-8e48-dfd0413052e6
         privileges: [USE CATALOG, USE SCHEMA]
-      # Service principal site-indicadores-bcb: the public copy of the app (Vercel). SELECT on the
-      # BCB tables comes from the dbt grants of those marts.
+      # Service principal site-indicadores-bcb: the public copy of the app (Vercel). SELECT on
+      # the BCB and Wikidata tables comes from the dbt grants of those marts.
       - principal: 16a27c15-82a8-4bdb-8ee8-42b8ac58f1f2
         privileges: [USE CATALOG, USE SCHEMA]
     schemas:

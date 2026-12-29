@@ -345,6 +345,20 @@ def test_wikidata_queries_share_one_list_of_protagonists():
     assert len(lists) == 1, f"different protagonist lists: {lists}"
 
 
+def test_every_wikidata_description_comes_with_its_language():
+    """Labels fall back to English, and only the query still knows which language came."""
+    config = load_config(REPO_ROOT / "config" / "platform", CLOCK)
+    aliases = {
+        i.raw_table: set(re.findall(r"AS \?((?:idioma_)?\w*descricao)\)", i.source.params["query"]))
+        for i in config.ingestions if i.source_system == "wikidata"}
+
+    assert aliases == {
+        "personagens": {"descricao", "idioma_descricao"},
+        "trajetoria": {"valor_descricao", "idioma_valor_descricao"},
+        "legado": {"descricao", "idioma_descricao"},
+    }
+
+
 def test_validate_command_succeeds_on_valid_config(tmp_path, capsys):
     assert validate_main([str(write_config(tmp_path))]) == 0
     assert "OK" in capsys.readouterr().out

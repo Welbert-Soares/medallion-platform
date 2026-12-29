@@ -4,6 +4,7 @@ source_system: wikidata
 # Cada Ingestion é uma consulta inteira (snapshot) em torno dos protagonistas listados no VALUES;
 # a resposta vira o Watermark (hash) e só é gravada de novo no Raw quando muda.
 # Rótulos e descrições em português, com inglês como reserva (serviço wikibase:label "pt,en").
+# idioma_* diz em qual dos dois a descrição veio.
 #
 # Para adicionar um protagonista, acrescente o QID dele a todo VALUES ?protagonista abaixo
 # (hoje: wd:Q7251, Alan Turing).
@@ -30,6 +31,7 @@ ingestions:
         query: |
           SELECT ?protagonista ?pessoa ?relacao
             (SAMPLE(?nome_) AS ?nome) (SAMPLE(?descricao_) AS ?descricao)
+            (SAMPLE(LANG(?descricao_)) AS ?idioma_descricao)
             (MIN(?nascimento_) AS ?nascimento) (MIN(?morte_) AS ?morte)
             (SAMPLE(?local_nascimento_) AS ?local_nascimento) (SAMPLE(?local_morte_) AS ?local_morte)
             (GROUP_CONCAT(DISTINCT ?nacionalidade_; separator=", ") AS ?nacionalidades)
@@ -103,6 +105,7 @@ ingestions:
           SELECT ?protagonista ?declaracao ?propriedade ?valor
             (SAMPLE(?propriedade_nome_) AS ?propriedade_nome)
             (SAMPLE(?valor_nome_) AS ?valor_nome) (SAMPLE(?valor_descricao_) AS ?valor_descricao)
+            (SAMPLE(LANG(?valor_descricao_)) AS ?idioma_valor_descricao)
             (MIN(?inicio_) AS ?inicio) (MAX(?fim_) AS ?fim) (MIN(?data_) AS ?data)
             (MIN(?data_obra_) AS ?data_obra)
           WHERE {
@@ -146,6 +149,7 @@ ingestions:
         query: |
           SELECT ?protagonista ?item
             (SAMPLE(?nome_) AS ?nome) (SAMPLE(?descricao_) AS ?descricao)
+            (SAMPLE(LANG(?descricao_)) AS ?idioma_descricao)
             (GROUP_CONCAT(DISTINCT ?tipo_; separator=", ") AS ?tipos)
             (MIN(?data_) AS ?data) (SAMPLE(?artigo_pt_) AS ?artigo_pt)
           WHERE {

@@ -151,8 +151,8 @@ resources:
               - dbt-databricks>=1.10,<2.0
 
   # Databricks App (Next.js + Tailwind, apps/indicadores-bcb): KPIs and charts of the Banco Central
-  # indicators, then a chat with the Genie Agent below. It runs as its own service principal: these
-  # resources grant it the warehouse, the agent and SELECT on the tables it reads. Runtime command
+  # indicators, then a chat with the Genie Agents below. It runs as its own service principal: these
+  # resources grant it the warehouse, the agents and SELECT on the tables it reads. Runtime command
   # and env live in its app.yaml.
   apps:
     app_indicadores_bcb:
@@ -175,6 +175,11 @@ resources:
             name: Indicadores do Banco Central
             space_id: ${resources.genie_spaces.indicadores_bcb.id}
             permission: CAN_RUN
+        - name: genie-space-turing
+          genie_space:
+            name: Converse com Alan Turing
+            space_id: ${resources.genie_spaces.historia_turing.id}
+            permission: CAN_RUN
         - name: indicadores-mensais
           uc_securable:
             securable_type: TABLE
@@ -194,6 +199,16 @@ resources:
           uc_securable:
             securable_type: TABLE
             securable_full_name: medallion_silver.bcb.ipca
+            permission: SELECT
+        - name: linha-do-tempo
+          uc_securable:
+            securable_type: TABLE
+            securable_full_name: medallion_gold.wikidata.linha_do_tempo
+            permission: SELECT
+        - name: perfil-personagens
+          uc_securable:
+            securable_type: TABLE
+            securable_full_name: medallion_gold.wikidata.perfil_personagens
             permission: SELECT
 
   # Genie Agent over the Banco Central indicators. Its tables, column descriptions, instructions
@@ -221,3 +236,10 @@ resources:
         própria vida, obras, mestres, alunos e legado, a partir do Wikidata (Source System wikidata).
       warehouse_id: ${var.warehouse_id}
       file_path: genie/historia_turing.geniespace.json
+      # Same two service principals as above. The public site may run the agent, but the app keeps it
+      # closed there while `publico` is false in apps/indicadores-bcb/lib/cadastro.ts.
+      permissions:
+        - service_principal_name: a40207e3-dd4c-4acf-8e48-dfd0413052e6
+          level: CAN_RUN
+        - service_principal_name: 16a27c15-82a8-4bdb-8ee8-42b8ac58f1f2
+          level: CAN_RUN

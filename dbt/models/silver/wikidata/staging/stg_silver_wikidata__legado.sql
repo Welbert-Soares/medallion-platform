@@ -4,6 +4,7 @@ select
     item_id,
     nome,
     descricao,
+    idioma_descricao,
     tipos,
     data_referencia,
     artigo_wikipedia_pt,

@@ -25,6 +25,8 @@ models:
         description: "Nome do valor em português (inglês se não houver)."
       - name: valor_descricao
         description: "Descrição curta do valor."
+      - name: idioma_valor_descricao
+        description: "Idioma da descrição: pt ou en. Nulo sem descrição ou em linhas anteriores à coluna."
       - name: data_inicio
         description: "Início (qualificador P580)."
       - name: data_fim

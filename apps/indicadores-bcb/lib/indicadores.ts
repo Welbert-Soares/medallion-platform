@@ -1,3 +1,4 @@
+import { comCache } from "./cache";
 import { query, type Row } from "./sql";
 
 // Same definitions as the Genie Agent's curation (genie/indicadores_bcb.geniespace.json):
@@ -95,24 +96,13 @@ function asMensal(r: Row): Mensal {
   };
 }
 
-// The data changes once a day (the medallion job runs at 06:00 BRT): a short in-memory cache keeps
-// the warehouse from running the same three queries on every page view.
-const TTL_MS = 10 * 60 * 1000;
-let cache: { at: number; value: Promise<Indicadores> } | null = null;
-
-export function carregarIndicadores(): Promise<Indicadores> {
-  if (cache && Date.now() - cache.at < TTL_MS) return cache.value;
-  const value = (async () => {
-    const [mensal, dolar, atual] = await Promise.all([query(MENSAL), query(DOLAR_DIARIO), query(ATUAL)]);
-    if (atual.length === 0) throw new Error("Sem dados de Selic/dólar");
-    return {
-      atual: asAtual(atual[0]),
-      mensal: mensal.map(asMensal),
-      dolarDiario: dolar.map((r) => ({ data: String(r.data), dolar: Number(r.dolar) })),
-      geradoEm: new Date().toISOString(),
-    };
-  })();
-  cache = { at: Date.now(), value };
-  value.catch(() => { cache = null; });
-  return value;
-}
+export const carregarIndicadores = comCache(async (): Promise<Indicadores> => {
+  const [mensal, dolar, atual] = await Promise.all([query(MENSAL), query(DOLAR_DIARIO), query(ATUAL)]);
+  if (atual.length === 0) throw new Error("Sem dados de Selic/dólar");
+  return {
+    atual: asAtual(atual[0]),
+    mensal: mensal.map(asMensal),
+    dolarDiario: dolar.map((r) => ({ data: String(r.data), dolar: Number(r.dolar) })),
+    geradoEm: new Date().toISOString(),
+  };
+});

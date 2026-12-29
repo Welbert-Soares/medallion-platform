@@ -10,6 +10,7 @@ select
     cast(pessoa_id as string)            as pessoa_id,
     cast(nome as string)                 as nome,
     cast(descricao as string)            as descricao,
+    cast(idioma_descricao as string)     as idioma_descricao,
     cast(relacoes as string)             as relacoes,
     cast(data_nascimento as date)        as data_nascimento,
     cast(data_morte as date)             as data_morte,

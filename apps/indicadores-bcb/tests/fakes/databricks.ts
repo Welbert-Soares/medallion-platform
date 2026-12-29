@@ -1,14 +1,19 @@
 import { vi } from "vitest";
 
-// In-memory Genie Conversation API, standing where the network would be (global fetch). Shapes follow
-// https://docs.databricks.com/api/workspace/genie: only the fields the app reads.
+// In-memory Databricks, standing where the network would be (global fetch): the Genie Conversation API
+// and the SQL Statement Execution API over tables the test fills. Shapes follow
+// https://docs.databricks.com/api/workspace/genie and .../statementexecution: only the fields the app reads.
 
 const HOST = "https://workspace.teste";
 
 type Conversa = { conversation_id: string; created_timestamp: number; mensagens: { id: string; content: string }[] };
 
+export type Linha = Record<string, string | number | null>;
+
 export class FakeDatabricks {
   readonly espacos = new Map<string, Conversa[]>();
+  /** Rows by full table name. Every row of a table has the same columns. */
+  readonly tabelas = new Map<string, Linha[]>();
   chamadas = 0;
 
   constructor(...espacos: string[]) {
@@ -23,9 +28,38 @@ export class FakeDatabricks {
     return (this.espacos.get(espaco) ?? []).flatMap((c) => c.mensagens.map((m) => m.content));
   }
 
+  /** Runs `SELECT columns FROM table [WHERE column = 'text'] [ORDER BY ...]`; the order is left to the warehouse. */
+  private executar(sql: string) {
+    const falha = (message: string) => ({ statement_id: "s1", status: { state: "FAILED", error: { message } } });
+    const partes = /^\s*SELECT\s+([\w\s,]+?)\s+FROM\s+([\w.]+)(?:\s+WHERE\s+(\w+)\s*=\s*'([^']*)')?(?:\s+ORDER BY\s+[\w\s,]+)?\s*$/i.exec(sql);
+    if (!partes) return falha(`PARSE_SYNTAX_ERROR: ${sql}`);
+    const [, lista, tabela, filtro, valor] = partes;
+    const linhas = this.tabelas.get(tabela);
+    if (!linhas) return falha(`TABLE_OR_VIEW_NOT_FOUND: ${tabela}`);
+    const colunas = lista.split(",").map((c) => c.trim());
+    const desconhecida = [...colunas, ...(filtro ? [filtro] : [])].find((c) => linhas.some((l) => !(c in l)));
+    if (desconhecida) return falha(`UNRESOLVED_COLUMN: ${desconhecida}`);
+    // JSON_ARRAY: every value comes as text, whatever the column type.
+    return {
+      statement_id: "s1",
+      status: { state: "SUCCEEDED" },
+      manifest: {
+        schema: { columns: colunas.map((name) => ({ name, type_name: linhas.some((l) => typeof l[name] === "number") ? "INT" : "STRING" })) },
+      },
+      result: {
+        data_array: linhas
+          .filter((l) => !filtro || l[filtro] === valor)
+          .map((l) => colunas.map((c) => (l[c] === null ? null : String(l[c])))),
+      },
+    };
+  }
+
   private async responder(url: URL, init?: RequestInit): Promise<Response> {
     this.chamadas++;
     if (url.origin !== HOST) throw new Error(`Chamada fora do Databricks: ${url}`);
+    if (url.pathname === "/api/2.0/sql/statements") {
+      return Response.json(this.executar((JSON.parse(String(init?.body)) as { statement: string }).statement));
+    }
     const [, espaco, resto] = /^\/api\/2\.0\/genie\/spaces\/([^/]+)\/(.*)$/.exec(url.pathname) ?? [];
     const conversas = this.espacos.get(espaco);
     if (!conversas) return naoExiste(`Space ${espaco}`);
