@@ -3,7 +3,8 @@
 Next.js + Tailwind app, on its way to being the Chat with Data site (one page per Genie Agent). Its page
 `/indicadores` has KPIs and charts of the Banco Central indicators (meta Selic, IPCA, dólar PTAX)
 followed by a chat with the Genie Agent "Indicadores do Banco Central" (`genie/indicadores_bcb.geniespace.json`).
-It also serves the data and chat of a second agent, "Converse com Alan Turing", which has no page yet.
+`/alan-turing` tells Alan Turing's life, ideas, people and legacy from Wikidata, followed by a chat with "Converse
+com Alan Turing" (`genie/historia_turing.geniespace.json`); for now it opens only inside Databricks Apps.
 The Chat with Data home waits at the provisional address `/home` (no link to it, `noindex`); until it opens,
 `/` shows the same page as `/indicadores`.
 
@@ -14,14 +15,16 @@ The Chat with Data home waits at the provisional address `/home` (no link to it,
 - KPIs use the same definitions as the agent's curation: IPCA 12 meses compounds the monthly IPCAs;
   juro real ex-post = (1 + Selic) / (1 + IPCA 12m) − 1.
 - Server routes: `GET /api/indicadores` (three warehouse queries, cached 10 min), `GET /api/alan-turing`
-  (Turing's facts and people from the two gold tables, same cache, closed like his agent), `POST /api/chat/<agente>`
+  (Turing's facts and people from the two gold tables, already arranged as his page shows them: `lib/turing.ts` holds
+  the rules for dates, language and repeated items; same cache, closed like his agent), `POST /api/chat/<agente>`
   (starts or continues a Genie conversation) and `GET /api/chat/<agente>/<conversa>/<mensagem>` (polled
   by the browser until the answer is ready, since Genie can take up to a minute).
 - Agents live in one register, `lib/cadastro.ts`: address, texts, suggested questions, data origin, the
   environment variable with the Genie space id and `publico`. The server turns the agent into its space,
   so the id never comes from the browser. An unknown agent gets 404, and so does one with
   `publico: false` anywhere on Vercel (public site and previews, `lib/agentes.ts`); inside Databricks Apps
-  the closed one still answers. Alan Turing is closed for now.
+  the closed one still answers. The page of a closed agent and its shared image are refused the same way
+  (`exigirDisponivel`). Alan Turing is closed for now.
 - The bar (`components/Barra.tsx`) shows one tab per agent that has `aba` in the register and is open to that
   site's visitors; an agent gets its `aba` together with its page. Each page has its own title, description
   and shared image (`app/<slug>/opengraph-image.tsx`, drawn at build time).
@@ -57,7 +60,7 @@ npm run dev
 
 `npm test` (Vitest, `tests/`) drives the server routes with an in-memory Databricks in place of the network
 (`tests/fakes/databricks.ts`): right space per agent, unknown or closed agent refused, limits per agent, tabs of the bar,
-Turing's data, the home's cards and numbers.
+Turing's data and page, the home's cards and numbers.
 CI runs it with lint and build. `next build` leaves the
 tests out, so building the app never needs Vitest; `npm run typecheck:tests` checks their types.
 

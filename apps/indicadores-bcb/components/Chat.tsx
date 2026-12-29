@@ -4,8 +4,9 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
 import { FaClock, FaPaperPlane } from "react-icons/fa";
 import { fadeInUp } from "@/lib/animacoes";
-import { MOTION, gsap, useGSAP } from "@/lib/gsap";
+import { MOTION, animarTitulos, gsap, useGSAP } from "@/lib/gsap";
 import { Lottie } from "./Lottie";
+import { Titulo } from "./Titulo";
 import { useTurnstile } from "@/lib/useTurnstile";
 import type { Agente } from "@/lib/cadastro";
 import type { Resposta } from "@/lib/genie";
@@ -31,7 +32,7 @@ const pendente = (etapa: string): Resposta => ({
 const falha = (erro: string): Resposta => ({ ...pendente("Falhou"), status: "erro", erro });
 
 /** Chat with one agent of the register; the page passes only what the browser needs. */
-export function Chat({ agente }: { agente: Pick<Agente, "slug" | "nome" | "sugestoes" | "exemplo"> }) {
+export function Chat({ agente }: { agente: Pick<Agente, "slug" | "sugestoes" | "exemplo" | "chat"> }) {
   const [mensagens, setMensagens] = useState<Mensagem[]>([]);
   const [texto, setTexto] = useState("");
   const [ocupado, setOcupado] = useState(false);
@@ -46,11 +47,7 @@ export function Chat({ agente }: { agente: Pick<Agente, "slug" | "nome" | "suges
   useGSAP(
     () => {
       gsap.matchMedia().add(MOTION, () => {
-        gsap.fromTo(
-          "[data-palavra]",
-          { opacity: 0, yPercent: 100 },
-          { opacity: 1, yPercent: 0, duration: 0.8, ease: "power3.out", stagger: 0.1, scrollTrigger: { trigger: "[data-titulo]", start: "top 85%", once: true } },
-        );
+        animarTitulos(secao.current!);
         gsap.fromTo(
           "[data-cartao-chat]",
           { opacity: 0.3, scale: 0.92, y: 60 },
@@ -134,13 +131,9 @@ export function Chat({ agente }: { agente: Pick<Agente, "slug" | "nome" | "suges
       <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 text-center">
           <Lottie src="/animations/robo.json" className="mx-auto mb-2 h-28 w-28" />
-          <h2 data-titulo className="overflow-hidden text-3xl font-bold md:text-5xl">
-            <span data-palavra className="inline-block">Pergunte</span>{" "}
-            <span data-palavra className="inline-block">ao</span>{" "}
-            <span data-palavra className="inline-block text-primary">agente</span>
-          </h2>
+          <Titulo {...agente.chat.titulo} className="text-3xl font-bold md:text-5xl" />
           <p className="mx-auto mt-4 max-w-2xl text-lg text-gray-600 dark:text-gray-300">
-            O agente &ldquo;{agente.nome}&rdquo; responde em português consultando as mesmas tabelas do painel.
+            {agente.chat.texto}
           </p>
           <p className="mt-3 text-xs text-gray-500 dark:text-gray-400">
             {usuario ? `Conectado como ${usuario}. ` : ""}As consultas rodam com a identidade do app.
@@ -182,9 +175,9 @@ export function Chat({ agente }: { agente: Pick<Agente, "slug" | "nome" | "suges
                 ) : (
                   <m.div key={msg.id} {...fadeInUp} className="max-w-full">
                     {msg.autor === "limite" ? (
-                      <AvisoLimite limite={msg.limite} />
+                      <AvisoLimite limite={msg.limite} continua={agente.chat.continua} />
                     ) : (
-                      <RespostaAgente resposta={msg.resposta} onSugestao={enviar} ocupado={ocupado || limite !== null} />
+                      <RespostaAgente resposta={msg.resposta} aviso={agente.chat.aviso} onSugestao={enviar} ocupado={ocupado || limite !== null} />
                     )}
                   </m.div>
                 ),
@@ -239,7 +232,7 @@ export function Chat({ agente }: { agente: Pick<Agente, "slug" | "nome" | "suges
   );
 }
 
-function AvisoLimite({ limite }: { limite: Limite }) {
+function AvisoLimite({ limite, continua }: { limite: Limite; continua: string }) {
   return (
     <div className="flex max-w-md gap-3 rounded-lg border border-gold bg-gray-50 px-4 py-3 text-sm dark:bg-gray-900/60">
       <FaClock aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
@@ -247,14 +240,14 @@ function AvisoLimite({ limite }: { limite: Limite }) {
         <p className="font-semibold">{limite.titulo}</p>
         <p className="text-gray-600 dark:text-gray-300">
           {limite.orientacao}
-          {limite.volte && " O painel continua disponível."}
+          {limite.volte && ` ${continua}`}
         </p>
       </div>
     </div>
   );
 }
 
-function RespostaAgente({ resposta, onSugestao, ocupado }: { resposta: Resposta; onSugestao: (s: string) => void; ocupado: boolean }) {
+function RespostaAgente({ resposta, aviso, onSugestao, ocupado }: { resposta: Resposta; aviso: string; onSugestao: (s: string) => void; ocupado: boolean }) {
   if (resposta.status === "pendente") {
     return (
       <div className="flex items-center gap-3 text-sm text-gray-500 dark:text-gray-400" role="status">
@@ -310,7 +303,7 @@ function RespostaAgente({ resposta, onSugestao, ocupado }: { resposta: Resposta;
         </details>
       )}
 
-      <p className="text-xs text-gray-500 dark:text-gray-400">Resposta gerada por IA a partir dos dados do painel. Confira os números antes de usar.</p>
+      <p className="text-xs text-gray-500 dark:text-gray-400">{aviso}</p>
 
       {resposta.sugestoes.length > 0 && (
         <div className="flex flex-wrap gap-2">

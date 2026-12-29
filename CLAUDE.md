@@ -26,8 +26,8 @@ the overview, the job diagram and the `make` targets.
   instructions, example SQL, benchmarks). Deploy overwrites UI edits, so change the JSON; ids are
   32-hex and every id list sorted by id (`tests/test_genie_spaces.py`). Validate new SQL on real
   data first.
-- `apps/indicadores-bcb/` — Databricks App (Next.js + Tailwind): BCB KPIs/charts + chat with the Genie
-  Agent, declared in the bundle (`apps`). CI lints, tests and builds it. Agents are
+- `apps/indicadores-bcb/` — Databricks App (Next.js + Tailwind): one page per Genie Agent (`/indicadores`,
+  `/alan-turing`), its data + chat, declared in the bundle (`apps`). CI lints, tests and builds it. Agents are
   registered in `lib/cadastro.ts`: the bar's tabs, the home's cards, the chat routes and the page texts read it (`publico: false`, today Alan
   Turing, answers only inside Databricks Apps). The same code runs as an open
   site on Vercel (`NEXT_PUBLIC_SITE_PUBLICO=1`, SP `site-indicadores-bcb`, limits in `lib/limites.ts`);
