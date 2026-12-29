@@ -8,9 +8,9 @@ import { Marca } from "./Marca";
 
 /**
  * Sticky bar of every page: home, one tab per agent and the theme toggle. It gets shorter, blurrier and
- * shadowed after 8px of scroll. On phones the tabs become a list opened by a button with the current agent.
+ * shadowed after 8px of scroll. On phones the tabs become a list opened by a button with the current agent ("Agentes" on the home, which has no `atual`).
  */
-export function Barra({ abas, atual }: { abas: Aba[]; atual: string }) {
+export function Barra({ abas, atual }: { abas: Aba[]; atual?: string }) {
   const [rolou, setRolou] = useState(false);
   const [aberta, setAberta] = useState(false);
   const lista = useRef<HTMLDivElement>(null);
@@ -59,7 +59,7 @@ export function Barra({ abas, atual }: { abas: Aba[]; atual: string }) {
       }`}
     >
       <nav aria-label="Principal" className="relative mx-auto flex max-w-7xl items-center px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="mr-3 flex shrink-0 items-center gap-2 whitespace-nowrap font-semibold">
+        <Link href="/" aria-current={atual ? undefined : "page"} className="mr-3 flex shrink-0 items-center gap-2 whitespace-nowrap font-semibold">
           <Marca className="h-8 w-8" />
           <span>
             Chat with <span className="text-primary">Data</span>
@@ -87,8 +87,8 @@ export function Barra({ abas, atual }: { abas: Aba[]; atual: string }) {
           aria-controls="lista-agentes"
           className="ml-auto inline-flex min-w-0 items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary-strong md:hidden dark:text-primary"
         >
-          <span className="sr-only">Agentes, página atual: </span>
-          <span className="truncate">{abas.find((a) => a.slug === atual)?.nome}</span>
+          {atual && <span className="sr-only">Agentes, página atual: </span>}
+          <span className="truncate">{abas.find((a) => a.slug === atual)?.nome ?? "Agentes"}</span>
           <FaChevronDown aria-hidden="true" className={`h-3 w-3 shrink-0 transition-transform duration-300 ${aberta ? "rotate-180" : ""}`} />
         </button>
 

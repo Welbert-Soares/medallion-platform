@@ -6,7 +6,7 @@ import { FakeDatabricks } from "./fakes/databricks";
 // network is fake. Modules are reloaded per test because the public-site flag and the in-memory
 // counters live in them.
 
-const base = { descricao: "", exemplo: "", sugestoes: [], origem: "" };
+const base = { cartao: { texto: "", pergunta: "", link: "" }, descricao: "", exemplo: "", sugestoes: [], origem: "" };
 const AGENTES: Agente[] = [
   { ...base, slug: "aberto", nome: "Aberto", aba: { nome: "Aberto", resumo: "" }, espacoEnv: "ESPACO_ABERTO", publico: true },
   { ...base, slug: "outro", nome: "Outro", espacoEnv: "ESPACO_OUTRO", publico: true },

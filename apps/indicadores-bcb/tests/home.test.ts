@@ -1,0 +1,100 @@
+import { renderToReadableStream } from "react-dom/server";
+import { beforeEach, expect, it, vi } from "vitest";
+import metricas from "./fakes/metrics.json";
+
+// The home at its provisional address, rendered as the server answers it. Only the network is fake. The
+// metrics are the platform's own file, published on 2026-12-28 (tests/fakes/metrics.json); the expected
+// numbers are the ones on the approved design.
+
+vi.mock("next/server", () => ({ connection: async () => {} }));
+
+const GERADO_EM = "2026-12-28T21:02:46Z";
+let publicado: () => Response | Promise<Response>;
+let enderecos: string[];
+
+beforeEach(() => {
+  vi.resetModules();
+  vi.stubEnv("NEXT_PUBLIC_SITE_PUBLICO", "1");
+  vi.stubEnv("VERCEL", "");
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date(GERADO_EM) });
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  publicado = () => Response.json(metricas);
+  enderecos = [];
+  vi.stubGlobal("fetch", async (url: string) => {
+    enderecos.push(String(url));
+    return publicado();
+  });
+  return () => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  };
+});
+
+/** The page's visible text, plus its HTML for links. */
+async function abrir() {
+  const { default: Home } = await import("@/app/home/page");
+  const stream = await renderToReadableStream(Home());
+  await stream.allReady;
+  const html = await new Response(stream).text();
+  return { html, texto: html.replace(/<script.*?<\/script>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ") };
+}
+
+it("mostra os números da plataforma, com a data da última atualização", async () => {
+  const { texto } = await abrir();
+
+  expect(texto).toMatch(/raw 8 .*bronze 8 .*silver 9 .*gold 5 /);
+  expect(texto).toContain("Registros na gold 571");
+  expect(texto).toContain("Última atualização 28/12/2026 Às 14:20, no horário de Brasília.");
+});
+
+const semRede = () => Promise.reject(new Error("sem rede"));
+it.each([
+  ["o arquivo falta", () => new Response("Not Found", { status: 404 })],
+  ["o arquivo responde com erro, mesmo que traga dados", () => Response.json(metricas, { status: 500 })],
+  ["a rede falha", semRede],
+  ["o arquivo vem sem a data de geração", () => Response.json({ ...metricas, generated_at: undefined })],
+  ["nenhum Run terminou ainda", () => Response.json({ ...metricas, runs: { ...metricas.runs, last_run_at: null } })],
+])("esconde os números, e só eles, quando %s", async (_caso, resposta) => {
+  publicado = resposta;
+  const { texto } = await abrir();
+
+  expect(texto).not.toContain("Os dados por trás");
+  expect(texto).toContain("Converse com os dados");
+  expect(texto).toContain("Por dentro do projeto");
+});
+
+it("esconde os números quando o arquivo foi gerado há mais de 48 horas", async () => {
+  vi.setSystemTime(new Date("2026-12-30T21:02:46Z")); // exactly 48 h later
+  expect((await abrir()).texto).toContain("Registros na gold 571");
+
+  vi.setSystemTime(new Date("2026-12-30T21:02:47Z"));
+  expect((await abrir()).texto).not.toContain("Os dados por trás");
+});
+
+it("não consulta o Databricks: só lê o arquivo publicado, uma vez para várias visitas", async () => {
+  await abrir();
+  await abrir();
+
+  expect(enderecos).toEqual(["https://welbert-soares.github.io/medallion-platform/metrics.json"]);
+});
+
+it("no site público, mostra só o cartão do agente aberto e fala no singular", async () => {
+  const { html, texto } = await abrir();
+
+  expect(texto).toContain("Conheça o agente");
+  expect(texto).toContain("Abrir os indicadores");
+  expect(html).toContain('href="/indicadores"');
+  expect(texto).not.toContain("Turing");
+  expect(html).not.toContain("alan-turing");
+});
+
+it("mostra um cartão para cada agente aberto do cadastro que tem página", async () => {
+  const { turing } = await import("@/lib/cadastro");
+  Object.assign(turing, { publico: true, aba: { nome: "Alan Turing", resumo: "" } });
+  const { html, texto } = await abrir();
+
+  expect(texto).toContain("Escolha um agente");
+  expect(texto).toMatch(/Abrir os indicadores .*Conversar com Turing /);
+  expect(texto).toContain("Turing, quais foram suas principais ideias?");
+  expect(html).toContain('href="/alan-turing"');
+});

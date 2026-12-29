@@ -10,7 +10,10 @@ export function agenteDisponivel(slug: string): Agente | undefined {
 
 export type Aba = { slug: string; nome: string; resumo: string };
 
-/** The bar's tabs: every agent with a page that this site's visitors can open. */
+/** Every agent with a page that this site's visitors can open: the home's cards. */
+export const agentesComPagina = (): Agente[] => disponiveis.filter((a) => a.aba);
+
+/** The bar's tabs: the same agents. */
 export const abas = (): Aba[] => disponiveis.flatMap(({ slug, aba }) => (aba ? [{ slug, ...aba }] : []));
 
 export const agenteNaoEncontrado = () => Response.json({ erro: "Agente não encontrado." }, { status: 404 });

@@ -1,0 +1,542 @@
+{
+  "generated_at": "2026-12-28T21:02:46+00:00",
+  "platform": {
+    "source_systems": 5,
+    "ingestions_active": 8,
+    "layers": [
+      "raw",
+      "bronze",
+      "silver",
+      "gold"
+    ],
+    "dbt": {
+      "models": 44,
+      "tests": 100,
+      "sources": 9
+    }
+  },
+  "runs": {
+    "total": 34,
+    "succeeded": 26,
+    "success_rate": 0.7647,
+    "rows_written": 13168,
+    "first_run_at": "2026-10-03T21:17:23.440Z",
+    "last_run_at": "2026-12-28T17:20:24.335Z",
+    "hours_since_last_run": 3.7,
+    "stale": false
+  },
+  "tables": [
+    {
+      "layer": "raw",
+      "schema": "bcb",
+      "table": "dolar_ptax",
+      "rows": 1750
+    },
+    {
+      "layer": "raw",
+      "schema": "bcb",
+      "table": "ipca",
+      "rows": 103
+    },
+    {
+      "layer": "raw",
+      "schema": "bcb",
+      "table": "selic_meta",
+      "rows": 2553
+    },
+    {
+      "layer": "raw",
+      "schema": "ibge",
+      "table": "municipios",
+      "rows": 64
+    },
+    {
+      "layer": "raw",
+      "schema": "weather",
+      "table": "sao_paulo",
+      "rows": 8568
+    },
+    {
+      "layer": "raw",
+      "schema": "wikidata",
+      "table": "legado",
+      "rows": 47
+    },
+    {
+      "layer": "raw",
+      "schema": "wikidata",
+      "table": "personagens",
+      "rows": 29
+    },
+    {
+      "layer": "raw",
+      "schema": "wikidata",
+      "table": "trajetoria",
+      "rows": 86
+    },
+    {
+      "layer": "bronze",
+      "schema": "bcb",
+      "table": "dolar_ptax",
+      "rows": 1750
+    },
+    {
+      "layer": "bronze",
+      "schema": "bcb",
+      "table": "ipca",
+      "rows": 83
+    },
+    {
+      "layer": "bronze",
+      "schema": "bcb",
+      "table": "selic_meta",
+      "rows": 2553
+    },
+    {
+      "layer": "bronze",
+      "schema": "ibge",
+      "table": "municipios",
+      "rows": 32
+    },
+    {
+      "layer": "bronze",
+      "schema": "weather",
+      "table": "sao_paulo",
+      "rows": 8568
+    },
+    {
+      "layer": "bronze",
+      "schema": "wikidata",
+      "table": "legado",
+      "rows": 47
+    },
+    {
+      "layer": "bronze",
+      "schema": "wikidata",
+      "table": "personagens",
+      "rows": 15
+    },
+    {
+      "layer": "bronze",
+      "schema": "wikidata",
+      "table": "trajetoria",
+      "rows": 43
+    },
+    {
+      "layer": "silver",
+      "schema": "bcb",
+      "table": "dolar_ptax",
+      "rows": 1750
+    },
+    {
+      "layer": "silver",
+      "schema": "bcb",
+      "table": "ipca",
+      "rows": 83
+    },
+    {
+      "layer": "silver",
+      "schema": "bcb",
+      "table": "selic_meta",
+      "rows": 2553
+    },
+    {
+      "layer": "silver",
+      "schema": "ibge",
+      "table": "municipios",
+      "rows": 32
+    },
+    {
+      "layer": "silver",
+      "schema": "weather",
+      "table": "sao_paulo",
+      "rows": 8568
+    },
+    {
+      "layer": "silver",
+      "schema": "wikidata",
+      "table": "legado",
+      "rows": 47
+    },
+    {
+      "layer": "silver",
+      "schema": "wikidata",
+      "table": "personagens",
+      "rows": 12
+    },
+    {
+      "layer": "silver",
+      "schema": "wikidata",
+      "table": "relacoes",
+      "rows": 14
+    },
+    {
+      "layer": "silver",
+      "schema": "wikidata",
+      "table": "trajetoria",
+      "rows": 43
+    },
+    {
+      "layer": "gold",
+      "schema": "bcb",
+      "table": "indicadores_mensais",
+      "rows": 83
+    },
+    {
+      "layer": "gold",
+      "schema": "platform",
+      "table": "run_metrics",
+      "rows": 34
+    },
+    {
+      "layer": "gold",
+      "schema": "weather",
+      "table": "kpi_daily",
+      "rows": 357
+    },
+    {
+      "layer": "gold",
+      "schema": "wikidata",
+      "table": "linha_do_tempo",
+      "rows": 85
+    },
+    {
+      "layer": "gold",
+      "schema": "wikidata",
+      "table": "perfil_personagens",
+      "rows": 12
+    }
+  ],
+  "recent_runs": [
+    {
+      "run_id": 217929206669595,
+      "started_at": "2026-12-28T17:20:24.335Z",
+      "status": "success",
+      "ingestion_runs": 8,
+      "succeeded": 6,
+      "skipped": 2,
+      "failed": 0,
+      "rows_written": 367,
+      "ingest_seconds": 72.4
+    },
+    {
+      "run_id": 287649521118453,
+      "started_at": "2026-12-16T09:01:21.680Z",
+      "status": "success",
+      "ingestion_runs": 8,
+      "succeeded": 4,
+      "skipped": 4,
+      "failed": 0,
+      "rows_written": 28,
+      "ingest_seconds": 62.9
+    },
+    {
+      "run_id": 292648719096283,
+      "started_at": "2026-12-15T09:01:18.408Z",
+      "status": "success",
+      "ingestion_runs": 8,
+      "succeeded": 4,
+      "skipped": 4,
+      "failed": 0,
+      "rows_written": 27,
+      "ingest_seconds": 59.8
+    },
+    {
+      "run_id": 243580889606387,
+      "started_at": "2026-12-14T09:01:22.265Z",
+      "status": "success",
+      "ingestion_runs": 8,
+      "succeeded": 4,
+      "skipped": 4,
+      "failed": 0,
+      "rows_written": 27,
+      "ingest_seconds": 90.5
+    },
+    {
+      "run_id": 1048844243265188,
+      "started_at": "2026-12-13T09:01:20.481Z",
+      "status": "failed",
+      "ingestion_runs": 9,
+      "succeeded": 4,
+      "skipped": 4,
+      "failed": 1,
+      "rows_written": 27,
+      "ingest_seconds": 152.5
+    },
+    {
+      "run_id": 416958391541747,
+      "started_at": "2026-12-12T09:01:21.887Z",
+      "status": "success",
+      "ingestion_runs": 8,
+      "succeeded": 1,
+      "skipped": 7,
+      "failed": 0,
+      "rows_written": 2,
+      "ingest_seconds": 54.3
+    },
+    {
+      "run_id": 116990480545774,
+      "started_at": "2026-12-12T01:13:45.651Z",
+      "status": "success",
+      "ingestion_runs": 8,
+      "succeeded": 2,
+      "skipped": 6,
+      "failed": 0,
+      "rows_written": 16,
+      "ingest_seconds": 35.7
+    },
+    {
+      "run_id": 333317551997508,
+      "started_at": "2026-12-12T00:39:10.542Z",
+      "status": "failed",
+      "ingestion_runs": 9,
+      "succeeded": 1,
+      "skipped": 6,
+      "failed": 2,
+      "rows_written": 2,
+      "ingest_seconds": 191.5
+    },
+    {
+      "run_id": 1101522874792097,
+      "started_at": "2026-12-12T00:24:19.766Z",
+      "status": "failed",
+      "ingestion_runs": 9,
+      "succeeded": 3,
+      "skipped": 4,
+      "failed": 2,
+      "rows_written": 92,
+      "ingest_seconds": 169.9
+    },
+    {
+      "run_id": 135388041337601,
+      "started_at": "2026-12-12T00:05:48.830Z",
+      "status": "failed",
+      "ingestion_runs": 11,
+      "succeeded": 4,
+      "skipped": 1,
+      "failed": 6,
+      "rows_written": 27,
+      "ingest_seconds": 46.8
+    },
+    {
+      "run_id": 456268260610115,
+      "started_at": "2026-12-11T21:47:45.884Z",
+      "status": "success",
+      "ingestion_runs": 5,
+      "succeeded": 3,
+      "skipped": 2,
+      "failed": 0,
+      "rows_written": 4361,
+      "ingest_seconds": 42.3
+    },
+    {
+      "run_id": 776758416826583,
+      "started_at": "2026-12-11T09:01:14.973Z",
+      "status": "success",
+      "ingestion_runs": 2,
+      "succeeded": 1,
+      "skipped": 1,
+      "failed": 0,
+      "rows_written": 24,
+      "ingest_seconds": 16.3
+    },
+    {
+      "run_id": 959777548175134,
+      "started_at": "2026-12-10T09:01:27.519Z",
+      "status": "success",
+      "ingestion_runs": 2,
+      "succeeded": 1,
+      "skipped": 1,
+      "failed": 0,
+      "rows_written": 72,
+      "ingest_seconds": 18.2
+    },
+    {
+      "run_id": 152800192961994,
+      "started_at": "2026-12-07T09:01:31.226Z",
+      "status": "success",
+      "ingestion_runs": 2,
+      "succeeded": 1,
+      "skipped": 1,
+      "failed": 0,
+      "rows_written": 24,
+      "ingest_seconds": 21.6
+    },
+    {
+      "run_id": 552930918754265,
+      "started_at": "2026-12-06T09:01:22.057Z",
+      "status": "success",
+      "ingestion_runs": 2,
+      "succeeded": 1,
+      "skipped": 1,
+      "failed": 0,
+      "rows_written": 24,
+      "ingest_seconds": 19.7
+    },
+    {
+      "run_id": 43148106087040,
+      "started_at": "2026-12-05T09:01:20.237Z",
+      "status": "success",
+      "ingestion_runs": 2,
+      "succeeded": 1,
+      "skipped": 1,
+      "failed": 0,
+      "rows_written": 24,
+      "ingest_seconds": 17.6
+    },
+    {
+      "run_id": 976968813436618,
+      "started_at": "2026-12-04T09:01:29.999Z",
+      "status": "success",
+      "ingestion_runs": 2,
+      "succeeded": 1,
+      "skipped": 1,
+      "failed": 0,
+      "rows_written": 720,
+      "ingest_seconds": 20.2
+    },
+    {
+      "run_id": 802330366791018,
+      "started_at": "2026-11-08T09:01:27.414Z",
+      "status": "failed",
+      "ingestion_runs": 3,
+      "succeeded": 0,
+      "skipped": 1,
+      "failed": 2,
+      "rows_written": 0,
+      "ingest_seconds": 7.7
+    },
+    {
+      "run_id": 337722784595669,
+      "started_at": "2026-11-07T09:01:28.159Z",
+      "status": "failed",
+      "ingestion_runs": 3,
+      "succeeded": 0,
+      "skipped": 1,
+      "failed": 2,
+      "rows_written": 0,
+      "ingest_seconds": 8.1
+    },
+    {
+      "run_id": 888866960929205,
+      "started_at": "2026-11-06T09:01:25.009Z",
+      "status": "failed",
+      "ingestion_runs": 3,
+      "succeeded": 0,
+      "skipped": 1,
+      "failed": 2,
+      "rows_written": 0,
+      "ingest_seconds": 8.5
+    },
+    {
+      "run_id": 273274623324835,
+      "started_at": "2026-11-05T09:01:32.856Z",
+      "status": "failed",
+      "ingestion_runs": 4,
+      "succeeded": 0,
+      "skipped": 1,
+      "failed": 3,
+      "rows_written": 0,
+      "ingest_seconds": 9.3
+    },
+    {
+      "run_id": 536313497511524,
+      "started_at": "2026-11-04T09:01:35.632Z",
+      "status": "success",
+      "ingestion_runs": 2,
+      "succeeded": 1,
+      "skipped": 1,
+      "failed": 0,
+      "rows_written": 24,
+      "ingest_seconds": 19.0
+    },
+    {
+      "run_id": 144885727466174,
+      "started_at": "2026-11-03T09:01:19.765Z",
+      "status": "success",
+      "ingestion_runs": 2,
+      "succeeded": 0,
+      "skipped": 2,
+      "failed": 0,
+      "rows_written": 0,
+      "ingest_seconds": 4.9
+    },
+    {
+      "run_id": 632980998291598,
+      "started_at": "2026-11-03T03:14:51.193Z",
+      "status": "success",
+      "ingestion_runs": 2,
+      "succeeded": 0,
+      "skipped": 2,
+      "failed": 0,
+      "rows_written": 0,
+      "ingest_seconds": 3.8
+    },
+    {
+      "run_id": 232440945660158,
+      "started_at": "2026-11-03T03:03:43.722Z",
+      "status": "success",
+      "ingestion_runs": 2,
+      "succeeded": 0,
+      "skipped": 2,
+      "failed": 0,
+      "rows_written": 0,
+      "ingest_seconds": 5.0
+    },
+    {
+      "run_id": 872173057865315,
+      "started_at": "2026-11-03T02:38:05.046Z",
+      "status": "success",
+      "ingestion_runs": 2,
+      "succeeded": 0,
+      "skipped": 2,
+      "failed": 0,
+      "rows_written": 0,
+      "ingest_seconds": 4.8
+    },
+    {
+      "run_id": 112464412230140,
+      "started_at": "2026-11-03T01:46:18.556Z",
+      "status": "success",
+      "ingestion_runs": 2,
+      "succeeded": 1,
+      "skipped": 1,
+      "failed": 0,
+      "rows_written": 648,
+      "ingest_seconds": 18.3
+    },
+    {
+      "run_id": 936262005703766,
+      "started_at": "2026-10-07T09:01:40.012Z",
+      "status": "success",
+      "ingestion_runs": 2,
+      "succeeded": 1,
+      "skipped": 1,
+      "failed": 0,
+      "rows_written": 24,
+      "ingest_seconds": 25.0
+    },
+    {
+      "run_id": 14448865510470,
+      "started_at": "2026-10-06T09:01:44.480Z",
+      "status": "success",
+      "ingestion_runs": 2,
+      "succeeded": 1,
+      "skipped": 1,
+      "failed": 0,
+      "rows_written": 24,
+      "ingest_seconds": 26.2
+    },
+    {
+      "run_id": 1088195219270853,
+      "started_at": "2026-10-05T09:01:52.516Z",
+      "status": "success",
+      "ingestion_runs": 2,
+      "succeeded": 1,
+      "skipped": 1,
+      "failed": 0,
+      "rows_written": 24,
+      "ingest_seconds": 24.0
+    }
+  ]
+}
