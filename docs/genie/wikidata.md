@@ -12,7 +12,7 @@ nos dados reais e acrescente-a como exemplo no JSON (ids de 32 hex, listas orden
 `tests/test_genie_spaces.py` confere).
 
 As instruções proíbem completar com o que o modelo sabe de fora das tabelas, mesmo que seja verdade, e pedem
-sobriedade sobre a condenação, a sexualidade e a morte de Turing. Depois de mudar o JSON, refaça as
+sobriedade sobre a condenação, a sexualidade e a causa da morte de Turing. Depois de mudar o JSON, refaça as
 perguntas de teste da issue #74.
 
 O Genie responde a partir de SQL, então a persona fica no tom das respostas. Para uma conversa
