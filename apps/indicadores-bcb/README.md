@@ -4,7 +4,8 @@ Next.js + Tailwind app, on its way to being the Chat with Data site (one page pe
 `/indicadores` has KPIs and charts of the Banco Central indicators (meta Selic, IPCA, dólar PTAX)
 followed by a chat with the Genie Agent "Indicadores do Banco Central" (`genie/indicadores_bcb.geniespace.json`).
 It also serves the data and chat of a second agent, "Converse com Alan Turing", which has no page yet.
-Until the Chat with Data home opens, `/` shows the same page as `/indicadores`.
+The Chat with Data home waits at the provisional address `/home` (no link to it, `noindex`); until it opens,
+`/` shows the same page as `/indicadores`.
 
 - Declared in `../../databricks.yml` (`resources.apps.app_indicadores_bcb`); the deploy workflow creates and
   starts it (`lifecycle.started`). Runtime command and env: `app.yaml`.
@@ -24,6 +25,11 @@ Until the Chat with Data home opens, `/` shows the same page as `/indicadores`.
 - The bar (`components/Barra.tsx`) shows one tab per agent that has `aba` in the register and is open to that
   site's visitors; an agent gets its `aba` together with its page. Each page has its own title, description
   and shared image (`app/<slug>/opengraph-image.tsx`, drawn at build time).
+
+- The home (`app/home/page.tsx`) shows one card per agent that has a tab in the bar (texts in `cartao` of the
+  register, drawing in `components/CartaoAgente.tsx`). Its numbers (`lib/numeros.ts`) come from the `metrics.json` the
+  platform publishes on GitHub Pages, never from the warehouse, and the section is left out when the file is
+  missing or more than 48 hours old.
 
 ## Look and motion
 
@@ -51,7 +57,7 @@ npm run dev
 
 `npm test` (Vitest, `tests/`) drives the server routes with an in-memory Databricks in place of the network
 (`tests/fakes/databricks.ts`): right space per agent, unknown or closed agent refused, limits per agent, tabs of the bar,
-Turing's data.
+Turing's data, the home's cards and numbers.
 CI runs it with lint and build. `next build` leaves the
 tests out, so building the app never needs Vitest; `npm run typecheck:tests` checks their types.
 

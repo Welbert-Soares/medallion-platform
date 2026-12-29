@@ -7,6 +7,11 @@ export type Agente = {
   nome: string;
   /** Its tab in the bar: a short name and, in the phone's list, one line about it. Leave it out while the agent has no page. */
   aba?: { nome: string; resumo: string };
+  /**
+   * Its card on the home: what it answers, a question to try and the link's text. `balao` is the same question
+   * for the home's opening, where it has to name the agent.
+   */
+  cartao: { texto: string; pergunta: string; balao?: string; link: string };
   /** Short description, for people outside the field; also the text of the shared link. */
   descricao: string;
   /** Questions offered as buttons before the first message. */
@@ -25,6 +30,11 @@ export const indicadores: Agente = {
   slug: "indicadores",
   nome: "Indicadores do Banco Central",
   aba: { nome: "Indicadores", resumo: "Selic, IPCA e dólar desde 2020" },
+  cartao: {
+    texto: "Responde sobre a taxa Selic, a inflação e o dólar desde 2020. A página também traz gráficos para explorar.",
+    pergunta: "Quando o Copom mudou a Selic pela última vez?",
+    link: "Abrir os indicadores",
+  },
   descricao: "Selic, IPCA e dólar PTAX com um agente para perguntas em português",
   sugestoes: [
     "Qual foi a inflação acumulada em cada ano?",
@@ -41,6 +51,12 @@ export const indicadores: Agente = {
 export const turing: Agente = {
   slug: "alan-turing",
   nome: "Alan Turing",
+  cartao: {
+    texto: "Conta a vida, as ideias e as pessoas ligadas ao pai da computação. É um agente que fala como ele, com dados do Wikidata: não são falas reais.",
+    pergunta: "Quais foram suas principais ideias?",
+    balao: "Turing, quais foram suas principais ideias?",
+    link: "Conversar com Turing",
+  },
   descricao: "O pai da computação conta a própria vida, em um agente que responde a partir do Wikidata",
   sugestoes: [
     "Onde você estudou?",

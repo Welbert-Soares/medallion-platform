@@ -3,6 +3,7 @@ import { Barra } from "@/components/Barra";
 import { Chat } from "@/components/Chat";
 import { Origem, type Fonte } from "@/components/Origem";
 import { Painel } from "@/components/Painel";
+import { Rodape } from "@/components/Rodape";
 import { Rolagem } from "@/components/Rolagem";
 import { abas } from "@/lib/agentes";
 import { indicadores } from "@/lib/cadastro";
@@ -33,9 +34,7 @@ export default function PaginaIndicadores() {
         <Chat agente={{ slug, nome, sugestoes, exemplo }} />
         <Origem texto={origem} fontes={FONTES} />
       </main>
-      <footer className="border-t border-gray-200 py-8 text-center text-xs text-gray-500 dark:border-gray-800 dark:text-gray-400">
-        Chat with Data · Plataforma Medallion na Databricks
-      </footer>
+      <Rodape />
     </>
   );
 }

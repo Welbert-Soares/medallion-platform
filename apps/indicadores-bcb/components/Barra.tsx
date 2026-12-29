@@ -8,9 +8,10 @@ import { Marca } from "./Marca";
 
 /**
  * Sticky bar of every page: home, one tab per agent and the theme toggle. It gets shorter, blurrier and
- * shadowed after 8px of scroll. On phones the tabs become a list opened by a button with the current agent.
+ * shadowed after 8px of scroll. On phones the tabs become a list opened by a button with the current agent,
+ * or "Agentes" on the home, which has no `atual`.
  */
-export function Barra({ abas, atual }: { abas: Aba[]; atual: string }) {
+export function Barra({ abas, atual }: { abas: Aba[]; atual?: string }) {
   const [rolou, setRolou] = useState(false);
   const [aberta, setAberta] = useState(false);
   const lista = useRef<HTMLDivElement>(null);
@@ -87,8 +88,8 @@ export function Barra({ abas, atual }: { abas: Aba[]; atual: string }) {
           aria-controls="lista-agentes"
           className="ml-auto inline-flex min-w-0 items-center gap-2 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary-strong md:hidden dark:text-primary"
         >
-          <span className="sr-only">Agentes, página atual: </span>
-          <span className="truncate">{abas.find((a) => a.slug === atual)?.nome}</span>
+          {atual && <span className="sr-only">Agentes, página atual: </span>}
+          <span className="truncate">{abas.find((a) => a.slug === atual)?.nome ?? "Agentes"}</span>
           <FaChevronDown aria-hidden="true" className={`h-3 w-3 shrink-0 transition-transform duration-300 ${aberta ? "rotate-180" : ""}`} />
         </button>
 
