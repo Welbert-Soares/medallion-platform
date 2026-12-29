@@ -104,40 +104,63 @@ it("não consulta o Databricks: só lê o arquivo publicado, uma vez para vária
   expect(enderecos).toEqual(["https://welbert-soares.github.io/medallion-platform/metrics.json"]);
 });
 
-// The values are the ones captured on 2026-12-29 and approved with the design (issue #69).
-it("conta o caminho da Selic de novembro de 2026 em seis passos, depois dos agentes", async () => {
+// The values are the ones captured on 2026-12-29 and approved with the design (issue #88).
+it("conta o caminho da Selic de novembro de 2026 em seis etapas, entre a abertura e os agentes", async () => {
   const { html, texto } = await abrir();
 
   expect(texto).toMatch(
     new RegExp(
       [
-        "Escolha um agente",
+        "Converse com os dados",
         "O caminho de um dado",
-        "1 Banco Central .*&quot;valor&quot;: &quot;13.75&quot;",
-        "2 Raw .*&quot;13.75&quot; .*chegou em 11/12/2026, 18:47",
-        "3 Bronze .*30 nov. 2026 .*13,75",
-        "4 Silver .*data de referência 30 nov. 2026 .*13,75",
-        "5 Gold .*13,75% a.a. .*0,36% .*R\\$ 5,6645",
-        "6 Agente .*Qual era a meta Selic em novembro de 2026\\? .*13,75% ao ano",
-        "copiados da plataforma em 29/12/2026",
+        'Banco Central .*Publica a meta Selic .*&quot; ?13.75 ?&quot; .*data &quot;30/11/2026&quot;',
+        'Raw .*Guarda o registro .*ainda é texto &quot; ?13.75 ?&quot; .*chegou em 11/12/2026, 18:47',
+        "Bronze .*Transforma o texto .*agora é número 13,75 data 30 nov. 2026",
+        "Silver .*Dá aos campos nomes .*taxa, em % ao ano 13,75 data de referência 30 nov. 2026",
+        "Gold .*São 83 meses assim, prontos para perguntas\\. .*13,75% ao ano .*IPCA do mês 0,36% dólar médio R\\$ 5,6645",
+        "Agente .*Qual era a meta Selic em novembro de 2026\\? A meta Selic em novembro de 2026 era de 13,75% ao ano",
+        "Valores reais, copiados da plataforma em 29/12/2026",
+        "Escolha um agente",
         "Por dentro do projeto",
       ].join(".*"),
     ),
   );
-  expect(html).toContain('href="/indicadores#chat"');
-  expect(html).toContain('href="#tour"');
-  expect(html).toContain('id="tour"');
+  for (const [link, alvo] of [['href="#tour"', 'id="tour"'], ['href="#agentes"', 'id="agentes"']]) {
+    expect(html).toContain(link);
+    expect(html).toContain(alvo);
+  }
 });
 
-it("guarda o detalhe técnico de cada passo fechado, a um clique", async () => {
-  const { html } = await abrir();
-  const tour = html.slice(html.indexOf('id="tour"'), html.indexOf('id="titulo-projeto"'));
-  const detalhes = tour.match(/<details[\s\S]*?<\/details>/g) ?? [];
+it("descreve em palavras o gráfico da Selic", async () => {
+  expect((await abrir()).html).toContain(
+    'role="img" aria-label="Meta Selic no fim de cada mês, de janeiro de 2020 a novembro de 2026: mínima de 2%, máxima de 15% e 13,75% no último mês"',
+  );
+});
 
-  expect(detalhes).toHaveLength(6);
-  expect(detalhes.filter((d) => /^<details[^>]* open/.test(d))).toEqual([]);
+it("a trilha tem um botão para cada etapa e marca a primeira como atual", async () => {
+  const { html } = await abrir();
+  const trilha = html.match(/<nav aria-label="Etapas do caminho"[\s\S]*?<\/nav>/)?.[0] ?? "";
+  const botoes = trilha.match(/<button[\s\S]*?<\/button>/g) ?? [];
+
+  expect(botoes.map((b) => b.replace(/<[^>]+>/g, ""))).toEqual(["Banco Central", "Raw", "Bronze", "Silver", "Gold", "Agente"]);
+  expect(botoes.map((b) => b.includes('aria-current="step"'))).toEqual([true, false, false, false, false, false]);
+});
+
+it("guarda o detalhe técnico de cada etapa fechado, a um clique", async () => {
+  const { html } = await abrir();
+  const botoes = [...html.matchAll(/<button[^>]*aria-expanded="false"[^>]*aria-controls="(detalhe-[^"]+)"[^>]*>(.*?)<\/button>/g)];
+  const codigo = (id: string) => html.slice(html.indexOf(`id="${id}"`)).split("</pre>")[0];
+
+  expect(botoes.map(([, , rotulo]) => rotulo.replace(/<[^>]+>/g, ""))).toEqual([
+    "Ver o detalhe técnico: Banco Central",
+    "Ver o detalhe técnico: Raw",
+    "Ver o detalhe técnico: Bronze",
+    "Ver o detalhe técnico: Silver",
+    "Ver o detalhe técnico: Gold",
+    "Ver a consulta: Agente",
+  ]);
   ["bcdata.sgs.432", "_ingested_at", "row_number()", "taxa_percentual_aa", "selic_meta_fim_mes", "medallion_gold"].forEach((trecho, i) =>
-    expect(detalhes[i]).toContain(trecho),
+    expect(codigo(botoes[i][1])).toContain(trecho),
   );
 });
 

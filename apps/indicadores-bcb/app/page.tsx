@@ -91,7 +91,9 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="agentes" aria-labelledby="titulo-agentes" className={`py-16 ${LARGURA}`}>
+        <Tour />
+
+        <section id="agentes" aria-labelledby="titulo-agentes" className={`scroll-mt-6 py-16 ${LARGURA}`}>
           <h2 id="titulo-agentes" className="text-3xl font-bold md:text-4xl">
             {varios ? "Escolha um" : "Conheça o"} <span className="text-primary">agente</span>
           </h2>
@@ -102,8 +104,6 @@ export default function Home() {
             {agentes.map((a) => <CartaoAgente key={a.slug} agente={a} largo={!varios} />)}
           </ul>
         </section>
-
-        <Tour />
 
         <Suspense fallback={null}>
           <Numeros />

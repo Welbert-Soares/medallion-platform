@@ -11,6 +11,9 @@ export const MOTION = "(prefers-reduced-motion: no-preference)";
 /** Desktop without "reduce motion": smooth scroll and the heavier scrubbed effects. */
 export const DESKTOP = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
 
+/** Scenes that hold the screen still: never under "reduce motion" nor on short screens. Same condition as the `cena:` styles in globals.css. */
+export const CENA = "(prefers-reduced-motion: no-preference) and (min-height: 520px)";
+
 /** Reveals the targets once, when the trigger enters the screen (same easing as the portfolio). */
 export function reveal(targets: gsap.TweenTarget, trigger: Element, { y = 40, ...vars }: gsap.TweenVars = {}) {
   return gsap.fromTo(

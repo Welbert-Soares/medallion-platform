@@ -7,8 +7,9 @@ import "./globals.css";
 // Base of the absolute addresses (canonical, shared image): the open site.
 export const metadata: Metadata = { metadataBase: new URL("https://medallion-platform.vercel.app") };
 
-// Applies the saved (or system) theme before React hydrates, so the page never flashes.
-const temaInicial = `(function(){try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})()`;
+// Before React hydrates, so the page never flashes or jumps: marks that there is JavaScript and applies the saved (or
+// system) theme.
+const temaInicial = `(function(){document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

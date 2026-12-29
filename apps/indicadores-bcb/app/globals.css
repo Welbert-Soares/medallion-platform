@@ -23,6 +23,17 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* `js` is set on <html> before the first paint (app/layout.tsx). `cena:` holds for the home's scenes that keep the
+   screen still while the scroll runs through them: same condition as CENA in lib/gsap.ts. */
+@custom-variant sem-js (&:where(html:not(.js) *));
+@custom-variant cena {
+  @media (prefers-reduced-motion: no-preference) and (min-height: 520px) {
+    &:where(.js *) {
+      @slot;
+    }
+  }
+}
+
 /* Chart roles (dataviz palette checked with its validator in both modes). The IPCA line is also
    dashed and labelled, because emerald × orange is only 6.4 ΔE for protanopes in light mode. */
 :root {

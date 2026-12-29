@@ -5,6 +5,14 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { DESKTOP, MOTION, ScrollTrigger, gsap, useGSAP } from "@/lib/gsap";
 
+let lenis: Lenis | null = null;
+
+/** Scrolls the page to a height, through Lenis when it is on: a native smooth scroll would fight with it. */
+export function rolarAte(y: number) {
+  if (lenis) lenis.scrollTo(y, { duration: 1.4 });
+  else window.scrollTo({ top: y, behavior: "smooth" });
+}
+
 /**
  * Smooth scroll (Lenis) synced with ScrollTrigger, as on the portfolio: desktop only and never
  * under "reduce motion"; phones keep native scrolling. Also draws the reading progress bar.
@@ -14,7 +22,6 @@ export function Rolagem() {
 
   useEffect(() => {
     const query = window.matchMedia(DESKTOP);
-    let lenis: Lenis | null = null;
     const tick = (time: number) => lenis?.raf(time * 1000);
     const start = () => {
       lenis = new Lenis({ anchors: true });
