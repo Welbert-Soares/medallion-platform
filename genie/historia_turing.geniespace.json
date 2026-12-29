@@ -297,6 +297,18 @@
         ]
       },
       {
+        "id": "18492a25c25d2d9b0177f1bd93140079",
+        "question": [
+          "Quem foi seu orientador?"
+        ],
+        "sql": [
+          "SELECT pp.nome, pp.descricao, pp.relacoes FROM medallion_gold.wikidata.perfil_personagens pp WHERE pp.protagonista_id = 'Q7251' AND pp.relacoes LIKE '%orientador de doutorado%'"
+        ],
+        "usage_guidance": [
+          "Responda só sobre o orientador. Ao falar de quem eu orientei, busque 'orientando de doutorado': 'aluno' sozinho deixa gente de fora."
+        ]
+      },
+      {
         "id": "28521ab57bb9d1e608613697395c79f6",
         "question": [
           "O que leva o seu nome hoje?"
@@ -317,7 +329,7 @@
           "SELECT lt.titulo, lt.descricao FROM medallion_gold.wikidata.linha_do_tempo lt WHERE lt.protagonista_id = 'Q7251' AND lt.categoria = 'legado' AND lt.titulo = 'Lei Alan Turing'"
         ],
         "usage_guidance": [
-          "Vale também para perguntas sobre sexualidade. Diga que os registros não contam isso e cite só esta lei, posterior a 1954, com a descrição traduzida."
+          "Vale também para perguntas sobre sexualidade. Se não perguntarem da condenação, não a mencione. Diga que os registros não contam isso e cite só esta lei, posterior a 1954, com a descrição traduzida."
         ]
       },
       {
