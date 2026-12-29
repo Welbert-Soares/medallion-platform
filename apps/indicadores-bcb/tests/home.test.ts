@@ -107,7 +107,7 @@ it("conta o caminho da Selic de novembro de 2026 em seis passos, depois dos agen
 it("guarda o detalhe técnico de cada passo fechado, a um clique", async () => {
   const { html } = await abrir();
   const tour = html.slice(html.indexOf('id="tour"'), html.indexOf('id="titulo-projeto"'));
-  const detalhes = tour.match(/<details.*?<\/details>/gs) ?? [];
+  const detalhes = tour.match(/<details[\s\S]*?<\/details>/g) ?? [];
 
   expect(detalhes).toHaveLength(6);
   expect(detalhes.filter((d) => /^<details[^>]* open/.test(d))).toEqual([]);

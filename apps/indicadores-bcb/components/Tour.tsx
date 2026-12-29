@@ -4,8 +4,8 @@ import { indicadores } from "@/lib/cadastro";
 import { PassoTour } from "./PassoTour";
 
 // The path of one value, the meta Selic of 2026-11-30, from the source to the agent's answer. A fixed copy taken on
-// 2026-12-29: the source's own answer, the real row of each Layer and a real answer of the public agent. It is fixed so that the steps always
-// match each other, the visit never reaches the warehouse or the agent, and the site needs no access to raw and bronze.
+// 2026-12-29: what the source answers, the real row of each Layer and a real answer of the public agent. Being fixed,
+// the steps always match, a visit never reaches the warehouse or the agent, and the site needs no access to raw and bronze.
 
 type Passo = { nome: string; cor: string; frase: string; dado: ReactNode; detalhe: string; onde: string; codigo: string };
 
