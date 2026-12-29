@@ -1,0 +1,29 @@
+export type Fonte = { etiqueta: string; nome: string; descricao: string; camadas: "silver e gold" | "gold" };
+
+/** Last part of an agent's page: where its data comes from, one card per source. */
+export function Origem({ texto, fontes }: { texto: string; fontes: Fonte[] }) {
+  return (
+    <section id="origem" aria-labelledby="titulo-origem" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+      <h2 id="titulo-origem" className="text-3xl font-bold md:text-4xl">
+        De onde vêm os <span className="text-primary">dados</span>
+      </h2>
+      <p className="mt-2 max-w-2xl text-gray-600 dark:text-gray-300">{texto}</p>
+      <ul className="mt-8 grid gap-6 md:grid-cols-3">
+        {fontes.map((f) => (
+          <li key={f.nome} className="rounded-lg border border-gray-200 p-6 dark:border-gray-800">
+            <p className="text-sm text-primary-strong dark:text-primary">{f.etiqueta}</p>
+            <h3 className="mt-2 text-lg font-semibold">{f.nome}</h3>
+            <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">{f.descricao}</p>
+            <p className="mt-3 flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+              <span aria-hidden="true" className={`h-2 w-2 rounded-full ${f.camadas === "gold" ? "bg-gold" : "bg-silver"}`} />
+              {f.camadas === "gold" ? "Lida da camada gold" : "Lida das camadas silver e gold"}
+            </p>
+          </li>
+        ))}
+      </ul>
+      <a href="https://github.com/Welbert-Soares/medallion-platform" className="mt-8 inline-block font-medium text-primary-strong hover:underline dark:text-primary">
+        Ver o código <span aria-hidden="true">›</span>
+      </a>
+    </section>
+  );
+}

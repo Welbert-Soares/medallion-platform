@@ -19,7 +19,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/chat/[agent
     await verificarLimites(request, space, conversationId);
     return Response.json(await perguntar(space, pergunta, conversationId));
   } catch (e) {
-    if (e instanceof LimiteExcedido) return Response.json({ erro: e.message }, { status: 429 });
+    if (e instanceof LimiteExcedido) return Response.json({ erro: e.message, limite: e.limite }, { status: 429 });
     console.error("chat:", e);
     return Response.json({ erro: e instanceof Error ? e.message : String(e) }, { status: 502 });
   }

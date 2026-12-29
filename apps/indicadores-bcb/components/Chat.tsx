@@ -2,17 +2,19 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { AnimatePresence, m } from "framer-motion";
-import { FaPaperPlane } from "react-icons/fa";
+import { FaClock, FaPaperPlane } from "react-icons/fa";
 import { fadeInUp } from "@/lib/animacoes";
 import { MOTION, gsap, useGSAP } from "@/lib/gsap";
 import { Lottie } from "./Lottie";
 import { useTurnstile } from "@/lib/useTurnstile";
 import type { Agente } from "@/lib/cadastro";
 import type { Resposta } from "@/lib/genie";
+import type { Limite } from "@/lib/limites";
 
 type Mensagem =
   | { id: string; autor: "usuario"; texto: string }
-  | { id: string; autor: "agente"; resposta: Resposta };
+  | { id: string; autor: "agente"; resposta: Resposta }
+  | { id: string; autor: "limite"; limite: Limite };
 
 /** Numbers in pt-BR; whole numbers (years, counts) without a thousands separator. */
 const celula = (v: string | number | null) =>
@@ -70,12 +72,16 @@ export function Chat({ agente }: { agente: Pick<Agente, "slug" | "nome" | "suges
     if (mensagens.length > 0) fim.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [mensagens]);
 
+  // A question refused by a limit is always the last message; it holds the field until a new conversation.
+  const ultima = mensagens.at(-1);
+  const limite = ultima?.autor === "limite" ? ultima.limite : null;
+
   const atualizar = (id: string, resposta: Resposta) =>
     setMensagens((ms) => ms.map((m) => (m.id === id && m.autor === "agente" ? { ...m, resposta } : m)));
 
   async function enviar(pergunta: string) {
     pergunta = pergunta.trim();
-    if (!pergunta || ocupado) return;
+    if (!pergunta || ocupado || limite) return;
     setOcupado(true);
     setTexto("");
     const idAgente = crypto.randomUUID();
@@ -92,6 +98,10 @@ export function Chat({ agente }: { agente: Pick<Agente, "slug" | "nome" | "suges
         body: JSON.stringify({ pergunta, conversationId: conversa ?? undefined, turnstile: await obterToken() }),
       });
       const inicio = await r.json();
+      if (inicio.limite) {
+        setMensagens((ms) => ms.map((m) => (m.id === idAgente ? { id: m.id, autor: "limite", limite: inicio.limite } : m)));
+        return;
+      }
       if (!r.ok) throw new Error(inicio.erro ?? `Erro ${r.status}`);
       setConversa(inicio.conversationId);
 
@@ -163,7 +173,11 @@ export function Chat({ agente }: { agente: Pick<Agente, "slug" | "nome" | "suges
                   </m.div>
                 ) : (
                   <m.div key={msg.id} {...fadeInUp} className="max-w-full">
-                    <RespostaAgente resposta={msg.resposta} onSugestao={enviar} ocupado={ocupado} />
+                    {msg.autor === "limite" ? (
+                      <AvisoLimite limite={msg.limite} />
+                    ) : (
+                      <RespostaAgente resposta={msg.resposta} onSugestao={enviar} ocupado={ocupado || limite !== null} />
+                    )}
                   </m.div>
                 ),
               )}
@@ -183,19 +197,20 @@ export function Chat({ agente }: { agente: Pick<Agente, "slug" | "nome" | "suges
               id="pergunta"
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
-              placeholder={`Ex.: ${agente.exemplo}`}
+              disabled={limite !== null}
+              placeholder={limite ? (limite.volte ? `Volte ${limite.volte}` : "Comece uma nova conversa") : `Ex.: ${agente.exemplo}`}
               maxLength={1000}
               className="min-w-0 flex-1 rounded-md border border-gray-200 bg-white px-3 py-2 text-base outline-none sm:text-sm transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20 dark:border-gray-700 dark:bg-gray-900"
             />
             <button
               type="submit"
-              disabled={ocupado || !texto.trim()}
+              disabled={ocupado || limite !== null || !texto.trim()}
               className="inline-flex min-h-10 min-w-10 shrink-0 items-center justify-center gap-2 rounded-md bg-primary-strong px-3 py-2 text-sm font-medium sm:px-4 text-white transition-colors duration-200 hover:bg-primary-stronger disabled:opacity-50"
             >
               <FaPaperPlane aria-hidden="true" className={`h-3.5 w-3.5 transition-transform duration-300 ${ocupado ? "translate-x-1 -translate-y-1" : ""}`} />
               <span className="sr-only sm:not-sr-only">{ocupado ? "Aguarde…" : "Perguntar"}</span>
             </button>
-            {conversa && (
+            {mensagens.length > 0 && (
               <button
                 type="button"
                 disabled={ocupado}
@@ -213,6 +228,21 @@ export function Chat({ agente }: { agente: Pick<Agente, "slug" | "nome" | "suges
         </div>
       </div>
     </section>
+  );
+}
+
+function AvisoLimite({ limite }: { limite: Limite }) {
+  return (
+    <div role="status" className="flex max-w-md gap-3 rounded-lg border border-gold bg-gray-50 px-4 py-3 text-sm dark:bg-gray-900/60">
+      <FaClock aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+      <div>
+        <p className="font-semibold">{limite.titulo}</p>
+        <p className="text-gray-600 dark:text-gray-300">
+          {limite.orientacao}
+          {limite.volte && " O painel continua disponível."}
+        </p>
+      </div>
+    </div>
   );
 }
 

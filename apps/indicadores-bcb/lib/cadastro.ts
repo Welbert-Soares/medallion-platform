@@ -2,16 +2,18 @@
 // starts here: the chat routes find it by address and the pages take their texts from it.
 
 export type Agente = {
-  /** Address of the agent: its chat routes are `/api/chat/<slug>`. Its page will be `/<slug>` (#68; today the only one is at `/`). */
+  /** Address of the agent: its page is `/<slug>` and its chat routes are `/api/chat/<slug>`. */
   slug: string;
   nome: string;
+  /** Its tab in the bar: a short name and, in the phone's list, one line about it. Leave it out while the agent has no page. */
+  aba?: { nome: string; resumo: string };
   /** Short description, for people outside the field; also the text of the shared link. */
   descricao: string;
   /** Questions offered as buttons before the first message. */
   sugestoes: string[];
   /** Example question shown inside the empty text field. */
   exemplo: string;
-  /** Where the data comes from, as one sentence. */
+  /** Where the data comes from, as one sentence: opens the page's "De onde vêm os dados". */
   origem: string;
   /** Environment variable holding the id of the agent's Genie space. The id never reaches the browser. */
   espacoEnv: string;
@@ -22,6 +24,7 @@ export type Agente = {
 export const indicadores: Agente = {
   slug: "indicadores",
   nome: "Indicadores do Banco Central",
+  aba: { nome: "Indicadores", resumo: "Selic, IPCA e dólar desde 2020" },
   descricao: "Selic, IPCA e dólar PTAX com um agente para perguntas em português",
   sugestoes: [
     "Qual foi a inflação acumulada em cada ano?",
@@ -30,7 +33,7 @@ export const indicadores: Agente = {
     "Em quais meses o dólar mais subiu?",
   ],
   exemplo: "qual foi a Selic média em 2023?",
-  origem: "Séries do SGS (Banco Central), atualizadas todo dia pela plataforma Medallion na Databricks.",
+  origem: "Todo dia, às 6h, a plataforma Medallion busca estas séries na API do Banco Central e as trata no Databricks.",
   espacoEnv: "GENIE_SPACE_ID",
   publico: true,
 };
