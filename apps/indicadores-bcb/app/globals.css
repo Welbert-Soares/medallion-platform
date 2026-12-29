@@ -26,6 +26,12 @@
 /* `js` is set on <html> before the first paint (app/layout.tsx). `cena:` holds for the home's scenes that keep the
    screen still while the scroll runs through them: same condition as CENA in lib/gsap.ts. */
 @custom-variant sem-js (&:where(html:not(.js) *));
+/* Text over frame with little height: the scene gives up margins and type size to keep the frame's contents whole. */
+@custom-variant apertada {
+  @media (max-width: 899px) and (max-height: 680px) {
+    @slot;
+  }
+}
 @custom-variant cena {
   @media (prefers-reduced-motion: no-preference) and (min-height: 520px) {
     &:where(.js *) {

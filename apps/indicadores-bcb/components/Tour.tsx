@@ -71,7 +71,7 @@ _ingested_at  2026-12-11T21:47:48.818Z`,
     frase: "Transforma o texto em data e número. Se algo chega repetido, fica só o mais recente.",
     quadro: (
       <>
-        <Rotulo nome="valor" nota={<Marca>agora é número</Marca>} />
+        <Rotulo nome="valor" nota={<Destaque>agora é número</Destaque>} />
         <Numero />
         <Campos>
           <Campo nome="data" valor="30 nov. 2026" mudou="valor" />
@@ -93,7 +93,7 @@ qualify row_number() over (
     frase: "Dá aos campos nomes que dizem o que eles são.",
     quadro: (
       <>
-        <Rotulo nome={<Marca>taxa, em % ao ano</Marca>} />
+        <Rotulo nome={<Destaque>taxa, em % ao ano</Destaque>} />
         <Numero />
         <Campos>
           <Campo nome="data de referência" valor="30 nov. 2026" mudou="nome" />
@@ -115,13 +115,13 @@ qualify row_number() over (
     quadro: (
       <>
         <Rotulo nome="Selic em nov/2026" />
-        <p className="my-[.1em] whitespace-nowrap text-[min(17cqi,5.8rem)] font-extrabold leading-[1.1] tracking-[-.05em] sm:leading-none">
+        <p className="my-[.1em] whitespace-nowrap text-[min(17cqi,5.8rem)] cena:text-[min(17cqi,5.8rem,24cqb)] font-extrabold leading-[1.1] tracking-[-.05em] sm:leading-none">
           13,75%<small className="ml-[.4em] text-[.36em] font-semibold tracking-tight text-white/80">ao ano</small>
         </p>
         <Grafico />
         <Campos>
-          <Campo nome="IPCA do mês" valor="0,36%" mudou="valor" lado="-1" />
-          <Campo nome="dólar médio" valor="R$ 5,6645" mudou="valor" lado="1" />
+          <Campo nome="IPCA do mês" valor="0,36%" mudou="valor" lado="esquerda" />
+          <Campo nome="dólar médio" valor="R$ 5,6645" mudou="valor" lado="direita" />
         </Campos>
       </>
     ),
@@ -137,7 +137,7 @@ dias_uteis_com_cotacao  19`,
     nome: "Agente",
     frase: "Recebe a pergunta em português e busca a resposta na gold.",
     quadro: (
-      <div className="my-auto flex flex-col gap-2 text-[clamp(.95rem,1.6vw,1.3rem)] leading-snug sm:gap-3.5">
+      <div className="my-auto flex flex-col gap-2 text-[clamp(.95rem,1.6vw,1.3rem)] leading-snug max-[359px]:text-[.8rem] sm:gap-3.5 apertada:gap-2">
         <p data-destaque className="max-w-[88%] self-end rounded-2xl rounded-br-sm bg-primary-strong px-4 py-2.5">
           Qual era a meta Selic em novembro de 2026?
         </p>
@@ -164,9 +164,10 @@ export function Tour() {
   return <CenaTour etapas={ETAPAS} titulo="O caminho de um dado" nota="Valores reais, copiados da plataforma em 29/12/2026." />;
 }
 
-function Marca({ children }: { children: ReactNode }) {
+/** What the step changed. `junto` leaves the entrance to the row around it. */
+function Destaque({ junto = false, children }: { junto?: boolean; children: ReactNode }) {
   return (
-    <mark data-destaque className="inline-block rounded-[5px] bg-(--cor) px-[.4em] font-semibold text-gray-950">
+    <mark data-destaque={junto ? undefined : ""} className="inline-block rounded-[5px] bg-(--cor) px-[.4em] font-semibold text-gray-950">
       {children}
     </mark>
   );
@@ -184,32 +185,32 @@ function Rotulo({ nome, nota }: { nome: ReactNode; nota?: ReactNode }) {
 function Texto() {
   const aspas = <span className="text-(--cor)">&quot;</span>;
   return (
-    <p className="my-auto whitespace-nowrap font-mono text-[min(24cqi,9rem)] font-semibold leading-[1.1] tracking-[-.08em]">
+    <p className="my-auto whitespace-nowrap font-mono text-[min(24cqi,9rem)] cena:text-[min(24cqi,9rem,40cqb)] font-semibold leading-[1.1] tracking-[-.08em]">
       {aspas}13.75{aspas}
     </p>
   );
 }
 
 function Numero() {
-  return <p className="my-auto whitespace-nowrap text-[min(31cqi,11.5rem)] font-extrabold leading-[1.1] tracking-[-.05em]">13,75</p>;
+  return <p className="my-auto whitespace-nowrap text-[min(31cqi,11.5rem)] cena:text-[min(31cqi,11.5rem,45cqb)] font-extrabold leading-[1.1] tracking-[-.05em]">13,75</p>;
 }
 
 function Campos({ children }: { children: ReactNode }) {
-  return <dl className="text-[.95rem] sm:text-base">{children}</dl>;
+  return <dl className="text-[.95rem] max-[359px]:text-[.8rem] sm:text-base">{children}</dl>;
 }
 
+type PropsDoCampo = { nome: string; valor: string; mudou?: "nome" | "valor" | "tudo"; texto?: boolean; lado?: "esquerda" | "direita" };
+
 /** A field of the row. `mudou` highlights what this step changed; `lado` makes the whole field come in from that side. */
-function Campo({ nome, valor, mudou, texto = false, lado }: { nome: string; valor: string; mudou?: "nome" | "valor" | "tudo"; texto?: boolean; lado?: "-1" | "1" }) {
+function Campo({ nome, valor, mudou, texto = false, lado }: PropsDoCampo) {
   const marcar = (parte: "nome" | "valor", conteudo: string) =>
-    mudou !== parte && mudou !== "tudo" ? (
-      conteudo
-    ) : lado ? (
-      <mark className="rounded-[5px] bg-(--cor) px-[.4em] font-semibold text-gray-950">{conteudo}</mark>
-    ) : (
-      <Marca>{conteudo}</Marca>
-    );
+    mudou === parte || mudou === "tudo" ? <Destaque junto={mudou === "tudo" || lado !== undefined}>{conteudo}</Destaque> : conteudo;
   return (
-    <div data-lado={lado} className="flex items-baseline justify-between gap-4 border-t border-white/15 py-1.5 sm:py-2.5">
+    <div
+      data-lado={lado}
+      data-destaque={mudou === "tudo" ? "" : undefined}
+      className="flex items-baseline justify-between gap-4 border-t border-white/15 py-1.5 sm:py-2.5 apertada:py-1"
+    >
       <dt className="text-white/80">{marcar("nome", nome)}</dt>
       <dd className={`text-right font-semibold ${texto ? "font-mono" : ""}`}>{marcar("valor", valor)}</dd>
     </div>
@@ -228,7 +229,7 @@ function Grafico() {
         data-grafico
         role="img"
         aria-label="Meta Selic no fim de cada mês, de janeiro de 2020 a novembro de 2026: mínima de 2%, máxima de 15% e 13,75% no último mês"
-        className="h-28 border-b border-white/25 pr-2 pt-2 cena:h-auto cena:max-h-42 cena:min-h-8 cena:flex-1"
+        className="h-28 border-b border-white/25 pr-2 pt-2 cena:h-auto cena:max-h-42 cena:min-h-4 cena:flex-1"
       >
         <div className="relative h-full">
           <svg
@@ -245,7 +246,7 @@ function Grafico() {
           />
         </div>
       </div>
-      <p aria-hidden="true" className="mb-2 mt-1.5 text-sm text-white/80 max-sm:[@media(max-height:680px)]:cena:hidden">
+      <p aria-hidden="true" className="mb-2 mt-1.5 text-sm text-white/80 apertada:cena:hidden">
         Meta Selic, de jan/2020 a nov/2026
       </p>
     </>

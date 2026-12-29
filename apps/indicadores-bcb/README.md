@@ -37,8 +37,8 @@ redirects to `/` (`next.config.ts`).
 - The home's tour (`components/Tour.tsx`) follows the meta Selic of November 2026 from the source to the agent's
   answer. Its values, the chart's 83 months included, are a fixed copy of the real rows and of a real answer, with the
   date of the copy on the page: it never queries the warehouse or the agent. To renew it, pick a month whose IPCA is
-  out and change every step, the chart (series, label and caption) and the date together. The bronze and silver snippets repeat `stg_bronze_bcb__selic_meta` and
-  `stg_silver_bcb__selic_meta`: change them when those models change.
+  out and change every step, the chart (series, label and caption) and the date together. The bronze and silver
+  snippets repeat `stg_bronze_bcb__selic_meta` and `stg_silver_bcb__selic_meta`: change them when those models change.
 
 ## Adding an agent
 
@@ -81,7 +81,8 @@ stacked, all complete. Lottie illustrations from LottieFiles live in
 `public/animations/` (recolored, credits and license in its LICENSE.md) and play through
 `components/Lottie.tsx` (light player, lazy, only on screen, or frame-by-frame with the scroll).
 Everything stays static under "reduce motion". Chart colors live
-in `app/globals.css` (`--chart-*`), checked for color blindness in both themes.
+in `app/globals.css` (`--chart-*`), checked for color blindness in both themes; the tour has colors of its own, by Layer
+and the same in both themes, in `components/Tour.tsx`.
 
 ## Local run
 
