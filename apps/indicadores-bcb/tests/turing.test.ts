@@ -129,6 +129,7 @@ it("separa as obras sem data e o legado, sem repetir no legado o que já é obra
   fatos(
     { categoria: "legado", titulo: "Turing Institute", data_inicio: "1983-01-01", url_wikidata: url("Q17056310") },
     { categoria: "legado", titulo: "máquina de Turing", data_inicio: "1936-01-01", url_wikidata: url("Q163310") },
+    { categoria: "legado", titulo: "Alan Turing: The Enigma", data_inicio: "1983-01-01", url_wikidata: url("Q18574712") },
     { categoria: "legado", titulo: "Turochamp", data_inicio: "1948-01-01", url_wikidata: url("Q18592284") },
     { categoria: "legado", titulo: "salto de Turing", url_wikidata: url("Q6128725") },
     { categoria: "obra", titulo: "teste de Turing", url_wikidata: url("Q189223") },
@@ -138,15 +139,15 @@ it("separa as obras sem data e o legado, sem repetir no legado o que já é obra
 
   expect(corpo.obras).toMatchObject([{ titulo: "Máquina de Turing", url: url("Q163310") }, { titulo: "Teste de Turing" }]);
   expect(corpo.legado).toMatchObject({
-    comData: [{ titulo: "Turochamp", ano: 1948 }, { titulo: "Turing Institute", ano: 1983 }],
+    comData: [{ titulo: "Turochamp", ano: 1948 }, { titulo: "Alan Turing: The Enigma", ano: 1983 }, { titulo: "Turing Institute", ano: 1983 }],
     semData: [{ titulo: "Salto de Turing" }],
   });
 });
 
-it("lista as ocupações para a faixa", async () => {
+it("lista as ocupações em ordem alfabética, seja qual for a do warehouse", async () => {
   fatos({ categoria: "ocupação", titulo: "matemático" }, { categoria: "ocupação", titulo: "lógico" });
 
-  expect((await buscar()).corpo.ocupacoes).toEqual(["Matemático", "Lógico"]);
+  expect((await buscar()).corpo.ocupacoes).toEqual(["Lógico", "Matemático"]);
 });
 
 describe("pessoas", () => {

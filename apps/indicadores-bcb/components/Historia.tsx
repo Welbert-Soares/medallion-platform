@@ -21,16 +21,24 @@ const FUNDO_VERDE = "bg-gradient-to-br from-primary/5 to-primary/10 dark:from-pr
 export function Historia() {
   const { dados, falha, tentarDeNovo } = useDados<Turing>("/api/alan-turing");
   const raiz = useRef<HTMLDivElement>(null);
+  const secoes = useRef<HTMLDivElement>(null);
 
-  useGSAP(() => animarAbertura(raiz.current!), { scope: raiz });
+  useGSAP(
+    () => {
+      animarAbertura(raiz.current!);
+      // The timeline's title is there from the start: raising it when the data arrives would make it blink.
+      gsap.matchMedia().add(MOTION, () => animarTitulos(raiz.current!));
+    },
+    { scope: raiz },
+  );
 
-  // Titles, facts and lists rise in as they enter the screen, once the data is there.
+  // Facts and lists rise in as they enter the screen, once the data is there.
   const carregado = dados !== null;
   useGSAP(
     () => {
       if (!carregado) return;
       gsap.matchMedia().add(MOTION, () => {
-        animarTitulos(raiz.current!);
+        animarTitulos(secoes.current!);
         raiz.current!.querySelectorAll("[data-marco]").forEach((el) => reveal(el, el, { y: 24 }));
         raiz.current!.querySelectorAll("[data-grupo]").forEach((grupo) => reveal(grupo.children, grupo, { stagger: 0.05 }));
       });
@@ -42,7 +50,12 @@ export function Historia() {
     <div ref={raiz}>
       <Abertura />
 
-      {dados && dados.ocupacoes.length > 0 && <Faixa itens={dados.ocupacoes} />}
+      {dados && dados.ocupacoes.length > 0 && (
+        <>
+          <p className="sr-only">Ocupações: {dados.ocupacoes.join(", ")}.</p>
+          <Faixa itens={dados.ocupacoes} />
+        </>
+      )}
 
       <section id="vida" className={`py-16 ${LARGURA}`}>
         <Titulo antes="A" destaque="vida" depois="dele" />
@@ -63,11 +76,11 @@ export function Historia() {
       </section>
 
       {dados && (
-        <>
+        <div ref={secoes}>
           <Obras obras={dados.obras} />
           <Pessoas grupos={dados.pessoas} />
           <Legado legado={dados.legado} />
-        </>
+        </div>
       )}
     </div>
   );
@@ -185,6 +198,8 @@ function Cartao({ pessoa: { nome, anos, papel, descricao, link } }: { pessoa: Pe
   );
 }
 
+const ETIQUETA = "inline-block rounded-full bg-gray-100 px-4 py-2 text-gray-700 dark:bg-gray-800 dark:text-gray-200";
+
 function Legado({ legado: { comData, semData } }: { legado: Turing["legado"] }) {
   if (comData.length + semData.length === 0) return null;
   return (
@@ -209,12 +224,13 @@ function Legado({ legado: { comData, semData } }: { legado: Turing["legado"] }) 
             <ul className="mt-4 flex flex-wrap gap-2">
               {semData.map((f) => (
                 <li key={f.id}>
-                  <a
-                    href={f.url ?? undefined}
-                    className="inline-block rounded-full bg-gray-100 px-4 py-2 text-gray-700 transition-colors hover:bg-primary/10 hover:text-primary dark:bg-gray-800 dark:text-gray-200"
-                  >
-                    {f.titulo}
-                  </a>
+                  {f.url ? (
+                    <a href={f.url} className={`${ETIQUETA} transition-colors hover:bg-primary/10 hover:text-primary`}>
+                      {f.titulo}<span className="sr-only"> (abre o Wikidata)</span>
+                    </a>
+                  ) : (
+                    <span className={ETIQUETA}>{f.titulo}</span>
+                  )}
                 </li>
               ))}
             </ul>

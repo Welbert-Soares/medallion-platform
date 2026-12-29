@@ -180,7 +180,7 @@ export const carregarTuring = comCache(async (): Promise<Turing> => {
   const legado = fatos.filter((r) => r.categoria === "legado" && (r.url_wikidata === null || !enderecosDasObras.has(r.url_wikidata)));
 
   return {
-    ocupacoes: fatos.filter((r) => r.categoria === "ocupação").map((r) => maiuscula(String(r.titulo))),
+    ocupacoes: fatos.filter((r) => r.categoria === "ocupação").map((r) => maiuscula(String(r.titulo))).sort((a, b) => a.localeCompare(b, "pt")),
     vida: fatos
       .filter((r) => r.data_inicio !== null && r.categoria !== "legado")
       .sort((a, b) => ordemNaVida(a).localeCompare(ordemNaVida(b)))
@@ -190,7 +190,7 @@ export const carregarTuring = comCache(async (): Promise<Turing> => {
     legado: {
       comData: legado
         .filter((r) => r.data_inicio !== null)
-        .sort((a, b) => String(a.data_inicio).localeCompare(String(b.data_inicio)))
+        .sort((a, b) => `${a.data_inicio}${a.titulo}`.localeCompare(`${b.data_inicio}${b.titulo}`, "pt"))
         .map((r) => ({ ...asItem(r), ano: ano(String(r.data_inicio)) })),
       semData: legado.filter((r) => r.data_inicio === null).map(asItem).sort(porTitulo),
     },
