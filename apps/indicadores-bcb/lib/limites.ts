@@ -114,27 +114,33 @@ async function perguntasNaConversa(space: string, conversationId: string): Promi
   return r.messages?.length ?? 0;
 }
 
+async function verificarConversa(space: string, conversationId: string) {
+  if ((await perguntasNaConversa(space, conversationId)) < LIMITES.porConversa) return;
+  throw new LimiteExcedido({
+    titulo: `Esta conversa chegou a ${perguntas(LIMITES.porConversa)}.`,
+    orientacao: 'Clique em "Nova conversa" para continuar.',
+    volte: null,
+    esperaMin: null,
+  });
+}
+
+async function verificarDia(space: string) {
+  if ((await conversasHoje(space)) < LIMITES.conversasDia) return;
+  throw new LimiteExcedido({
+    titulo: "O agente atingiu o limite de conversas de hoje no site público.",
+    orientacao: "Volte amanhã!",
+    volte: "amanhã",
+    esperaMin: null,
+  });
+}
+
 /** Throws LimiteExcedido when this question would go over a limit; otherwise counts it. */
 export async function verificarLimites(request: Request, space: string, conversationId?: string) {
   if (!sitePublico) return;
-  if (conversationId) {
-    if ((await perguntasNaConversa(space, conversationId)) >= LIMITES.porConversa) {
-      throw new LimiteExcedido({
-        titulo: `Esta conversa chegou a ${perguntas(LIMITES.porConversa)}.`,
-        orientacao: 'Clique em "Nova conversa" para continuar.',
-        volte: null,
-        esperaMin: null,
-      });
-    }
-  } else if ((await conversasHoje(space)) >= LIMITES.conversasDia) {
-    throw new LimiteExcedido({
-      titulo: "O agente atingiu o limite de conversas de hoje no site público.",
-      orientacao: "Volte amanhã!",
-      volte: "amanhã",
-      esperaMin: null,
-    });
-  }
+  if (conversationId) return verificarConversa(space, conversationId);
+
+  await verificarDia(space);
   registrarVisitante(space, visitante(request));
   const contagem = contagens.get(space);
-  if (!conversationId && contagem) contagem.total++;
+  if (contagem) contagem.total++;
 }
